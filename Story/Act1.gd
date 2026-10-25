@@ -112,6 +112,7 @@ func first_encounter() -> void:
     await d.ghost_walk(Locations.UPSTAIRS_HALL)
     await d.ghost_walk(Locations.MASTER_BEDROOM)
     d.ghost.linger(6.0, true)
+    d.ghost.play_voice(SynthSounds.demon_laugh())
     d.say("", "The demon laughs softly.")
     await d.wait(6.0)
     await d.ghost_walk(Locations.FRONT_DOOR_INSIDE, false)

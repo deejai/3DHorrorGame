@@ -20,7 +20,6 @@ var camera_dist: float = camera_dist_first
 const DEFAULT_SPEED: float = 2.5
 var speed = 2.5
 const JUMP_VELOCITY = 4.5
-const mouse_sens: float = 1.0
 
 # Camera flash (needs the "camera" inventory item)
 const FLASH_COOLDOWN: float = 3.0
@@ -131,10 +130,10 @@ func _input(event):
     if not inventory_canvas_node.visible:
         if event is InputEventMouseMotion:
             # up and down camera rotation
-            camera_node.rotation.x = clampf(camera_node.rotation.x - (event.relative.y * mouse_sens * PI/1000), -PI/2, PI/2)
+            camera_node.rotation.x = clampf(camera_node.rotation.x - (event.relative.y * Settings.mouse_sensitivity * PI/1000), -PI/2, PI/2)
 
             # left right body rotation
-            rotation.y = rotation.y - (event.relative.x * mouse_sens * PI/1000)
+            rotation.y = rotation.y - (event.relative.x * Settings.mouse_sensitivity * PI/1000)
 
 func get_prompt_text() -> String:
     if frozen or inventory_canvas_node.visible:
@@ -184,6 +183,11 @@ func try_flash():
         return
     flash_cd = FLASH_COOLDOWN
     gui.flash_screen()
+    var click := AudioStreamPlayer.new()
+    click.stream = SynthSounds.camera_flash()
+    add_child(click)
+    click.play()
+    click.finished.connect(click.queue_free)
     flashed.emit()
 
     var ghost = Main.game.ghost

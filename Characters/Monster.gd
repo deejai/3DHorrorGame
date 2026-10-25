@@ -47,8 +47,37 @@ var can_catch: bool = true
 var sees_player: bool = false
 var hide_spot_target: HideSpot = null
 
+var steps: AudioStreamPlayer3D
+var voice: AudioStreamPlayer3D
+var step_time: float = 0.0
+
 func _ready():
     animation_player.current_animation = "Action"
+    # Placeholder footsteps and voice (see UtilityScripts/SynthSounds.gd)
+    steps = AudioStreamPlayer3D.new()
+    steps.stream = SynthSounds.footstep()
+    steps.unit_size = 4.0
+    steps.volume_db = -2.0
+    add_child(steps)
+    voice = AudioStreamPlayer3D.new()
+    voice.unit_size = 5.0
+    voice.position.y = HEAD_HEIGHT
+    add_child(voice)
+
+func play_voice(stream: AudioStream):
+    voice.stream = stream
+    voice.play()
+
+func update_footsteps(delta):
+    var moving := Vector2(velocity.x, velocity.z).length() > 0.2
+    if not moving:
+        step_time = 0.0
+        return
+    step_time -= delta
+    if step_time <= 0.0:
+        steps.pitch_scale = randf_range(0.85, 1.1)
+        steps.play()
+        step_time = 0.55 / clampf(speed / WALK_SPEED, 1.0, 2.5)
 
 func now() -> float:
     return Time.get_ticks_msec() / 1000.0
@@ -88,6 +117,7 @@ func _physics_process(delta):
         $ladymonstermodel.rotation.y = lerp_angle($ladymonstermodel.rotation.y, target_rotation, 4.0 * delta)
 
     move_and_slide()
+    update_footsteps(delta)
     check_catch()
 
 func update_mode(delta):

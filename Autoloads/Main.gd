@@ -9,7 +9,7 @@ var game
 var in_cutscene: bool = false
 
 func _ready():
-    pass
+    Settings.load_and_apply()
 
 
 func _process(delta):

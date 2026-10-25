@@ -44,8 +44,7 @@ func restore(id: String):
 func rage() -> void:
     # After the last photo: things fly, a screech, run and barricade the bathroom.
     d.objective("")
-    var screech := d.play_sound("res://Audio/Ambience/HORROR_AMBIENCE_stems/spastic_whirly_sound_late_in_track.mp3", 4.0)
-    screech.pitch_scale = 1.6
+    d.play_stream(SynthSounds.screech(), 2.0)
     throw_junk(Locations.LAUNDRY_ROOM, 10)
     await d.say("", "The whole house screams. Things fly off the shelves.")
     d.objective("Get upstairs to the bathroom! Barricade the door!")

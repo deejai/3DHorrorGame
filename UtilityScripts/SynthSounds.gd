@@ -1,0 +1,123 @@
+extends RefCounted
+
+class_name SynthSounds
+
+## Placeholder sound effects synthesized in code, for sounds nobody has
+## recorded yet (SFX-1..3 in docs/ROADMAP.md). Swap each one for a real
+## recording by loading a file instead; call sites only need an AudioStream.
+
+const RATE := 22050
+
+static var _cache: Dictionary = {}
+
+static func _make(samples: PackedFloat32Array) -> AudioStreamWAV:
+    var data := PackedByteArray()
+    data.resize(samples.size() * 2)
+    for i in range(samples.size()):
+        data.encode_s16(i * 2, int(clampf(samples[i], -1.0, 1.0) * 32767.0))
+    var wav := AudioStreamWAV.new()
+    wav.format = AudioStreamWAV.FORMAT_16_BITS
+    wav.mix_rate = RATE
+    wav.stereo = false
+    wav.data = data
+    return wav
+
+static func _cached(key: String, builder: Callable) -> AudioStreamWAV:
+    if not _cache.has(key):
+        _cache[key] = builder.call()
+    return _cache[key]
+
+## Soft thud for the ghost's footsteps.
+static func footstep() -> AudioStreamWAV:
+    return _cached("footstep", func():
+        var n := int(RATE * 0.16)
+        var s := PackedFloat32Array()
+        s.resize(n)
+        var low := 0.0
+        for i in range(n):
+            var t := float(i) / RATE
+            var env := exp(-t * 38.0)
+            low += (randf_range(-1, 1) - low) * 0.08   # crude low-pass on noise
+            s[i] = (sin(TAU * 70.0 * t) * 0.6 + low * 2.5) * env * 0.8
+        return _make(s))
+
+## Camera flash: a rising charge whine, then a pop.
+static func camera_flash() -> AudioStreamWAV:
+    return _cached("flash", func():
+        var n := int(RATE * 0.35)
+        var s := PackedFloat32Array()
+        s.resize(n)
+        var phase := 0.0
+        for i in range(n):
+            var t := float(i) / RATE
+            if t < 0.22:
+                phase += TAU * lerpf(1800.0, 5200.0, t / 0.22) / RATE
+                s[i] = sin(phase) * 0.18 * (t / 0.22)
+            else:
+                s[i] = randf_range(-1, 1) * exp(-(t - 0.22) * 45.0) * 0.9
+        return _make(s))
+
+## Breaking glass: a noisy crack with a ringing tail.
+static func glass_smash() -> AudioStreamWAV:
+    return _cached("glass", func():
+        var n := int(RATE * 1.1)
+        var s := PackedFloat32Array()
+        s.resize(n)
+        var prev := 0.0
+        for i in range(n):
+            var t := float(i) / RATE
+            var noise := randf_range(-1, 1)
+            var high := noise - prev   # crude high-pass
+            prev = noise
+            var v := high * exp(-t * 9.0) * 0.8
+            # ringing shards
+            v += sin(TAU * (3200.0 + 900.0 * sin(t * 37.0)) * t) * exp(-t * 6.0) * 0.15
+            s[i] = v
+        return _make(s))
+
+## A heavy door slamming.
+static func slam() -> AudioStreamWAV:
+    return _cached("slam", func():
+        var n := int(RATE * 0.6)
+        var s := PackedFloat32Array()
+        s.resize(n)
+        var low := 0.0
+        for i in range(n):
+            var t := float(i) / RATE
+            low += (randf_range(-1, 1) - low) * 0.15
+            s[i] = (sin(TAU * 55.0 * t) * 0.8 + low * 1.8) * exp(-t * 11.0)
+        return _make(s))
+
+## The demon's shriek: a detuned sawtooth wobbling in pitch, with breath noise.
+static func screech() -> AudioStreamWAV:
+    return _cached("screech", func():
+        var n := int(RATE * 2.6)
+        var s := PackedFloat32Array()
+        s.resize(n)
+        var p1 := 0.0
+        var p2 := 0.0
+        for i in range(n):
+            var t := float(i) / RATE
+            var f := 950.0 + 380.0 * sin(t * 9.0) + 160.0 * sin(t * 23.0) + t * 120.0
+            p1 = fmod(p1 + f / RATE, 1.0)
+            p2 = fmod(p2 + f * 1.013 / RATE, 1.0)
+            var saw := (p1 * 2.0 - 1.0) + (p2 * 2.0 - 1.0)
+            var env := minf(t / 0.08, 1.0) * clampf((2.6 - t) / 0.5, 0.0, 1.0)
+            s[i] = (saw * 0.22 + randf_range(-1, 1) * 0.12) * env
+        return _make(s))
+
+## A low, breathy chuckle for the demon (three falling pulses).
+static func demon_laugh() -> AudioStreamWAV:
+    return _cached("laugh", func():
+        var n := int(RATE * 1.4)
+        var s := PackedFloat32Array()
+        s.resize(n)
+        var phase := 0.0
+        for i in range(n):
+            var t := float(i) / RATE
+            var pulse := fmod(t, 0.42)
+            var env := exp(-pulse * 9.0) * minf(pulse / 0.02, 1.0)
+            phase += TAU * (95.0 - t * 18.0) / RATE
+            var voice := sin(phase) + 0.5 * sin(phase * 2.01) + 0.3 * sin(phase * 3.02)
+            s[i] = (voice * 0.25 + randf_range(-1, 1) * 0.1) * env
+        return _make(s))

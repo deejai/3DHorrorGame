@@ -2,12 +2,13 @@ extends CanvasLayer
 
 class_name PauseMenu
 
-# Called when the node enters the scene tree for the first time.
+const TITLE_THEME = preload("res://Fonts/Title.tres")
+
 func _ready():
     process_mode = Node.PROCESS_MODE_ALWAYS
     visible = false
+    build_settings()
 
-# Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta):
     if Input.is_action_just_pressed("pause_or_cancel") and not Main.in_cutscene:
         toggle_pause()
@@ -22,3 +23,34 @@ func toggle_pause():
     visible = !visible
     get_tree().paused = visible
     Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if visible else Input.MOUSE_MODE_CAPTURED
+    if not visible:
+        Settings.save()
+
+# Settings sliders, built in code between the quit and cancel buttons
+func build_settings():
+    var box := VBoxContainer.new()
+    box.position = Vector2(380, 210)
+    box.custom_minimum_size = Vector2(500, 0)
+    box.add_theme_constant_override("separation", 14)
+    $Control.add_child(box)
+    add_slider(box, "Mouse sensitivity", 0.2, 3.0, Settings.mouse_sensitivity,
+        func(v): Settings.mouse_sensitivity = v)
+    add_slider(box, "Volume", 0.0, 1.0, Settings.master_volume,
+        func(v):
+            Settings.master_volume = v
+            Settings.apply())
+
+func add_slider(box: VBoxContainer, text: String, min_value: float, max_value: float,
+        value: float, on_change: Callable):
+    var label := Label.new()
+    label.theme = TITLE_THEME
+    label.add_theme_font_size_override("font_size", 22)
+    label.text = text
+    box.add_child(label)
+    var slider := HSlider.new()
+    slider.min_value = min_value
+    slider.max_value = max_value
+    slider.step = 0.05
+    slider.value = value
+    slider.value_changed.connect(on_change)
+    box.add_child(slider)

@@ -122,7 +122,7 @@ func mirror() -> void:
     # Step 9: every door slams; the upstairs bathroom mirror jumpscare.
     for name in StoryDirector.ALL_DOORS:
         d.door(name).set_open(false)
-    d.play_sound("res://Audio/sfx/door_locked_3.ogg", 6.0)
+    d.play_stream(SynthSounds.slam(), 4.0)
     await d.say("", "Every door in the house slams shut at once.")
     d.objective("Something is wrong upstairs")
     var mirror_prop := d.spawn_prop("bathroom mirror", "box", Vector3(0.7, 0.9, 0.05), Color(0.7, 0.8, 0.85),
@@ -132,6 +132,8 @@ func mirror() -> void:
     d.ghost.spawn_at(Locations.BATHROOM_MIRROR + Vector3(0.0, 0.3, 0.6))
     d.ghost.linger(0.0)
     d.player.gui.flash_screen()
+    d.play_stream(SynthSounds.glass_smash(), 2.0)
+    d.play_stream(SynthSounds.screech(), -6.0)
     d.play_sound("res://Audio/Voice/Richard/scared/quick_scream.mp3")
     await d.wait(0.7)
     d.ghost.despawn()

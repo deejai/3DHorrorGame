@@ -98,7 +98,12 @@ func set_open(open: bool):
 func slam():
     set_open(false)
     open_progress = min(open_progress, 0.25)
-    locked_noise_player.play()
+    var boom := AudioStreamPlayer3D.new()
+    boom.stream = SynthSounds.slam()
+    boom.unit_size = 6.0
+    door_node.add_child(boom)
+    boom.play()
+    boom.finished.connect(boom.queue_free)
 
 func lock(key_name: String = ""):
     locked = true

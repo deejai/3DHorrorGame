@@ -145,16 +145,16 @@ Recorded and in the repo: flashbacks A (dance), B (layoff), C (birthday), D (hom
 |---|---|
 | VO-1 | Richard's monologue (step 5) and any new Act 3 lines |
 | VO-2 | Demon voice (Gemory), if WRITE-8 says it speaks |
-| SFX-1 | Front door open/slam, keys set down, washer/dryer stopping, heartbeat (placeholder exists: `firstencountercues.mp3`) |
-| SFX-2 | Camera flash, ghost stun/flee, mirror smash, shrill screech, objects flying, door banging, attic ladder |
-| SFX-3 | Player and ghost footsteps per surface, floor creaks |
+| SFX-1 | ● Synthesized placeholders in `UtilityScripts/SynthSounds.gd` for the slam; still needed as recordings: front door, keys set down, washer and dryer stopping. Heartbeat uses `firstencountercues.mp3` |
+| SFX-2 | ● Synthesized placeholders for camera flash, mirror smash, screech and demon laugh; still needed: objects flying, door banging (uses the locked-door sounds), attic ladder |
+| SFX-3 | ● Ghost footsteps are a synthesized thud; still needed: per-surface footsteps for player and ghost, floor creaks |
 | MUS-1 | Assign music (unused so far: `ambient-horror-vibe`, `halloweenish-theme`, `life-is-strange-ish-theme`; `parasite-eve-ish-calm-buildup` is referenced in a scene) |
 
 ## SHIP
 
 | ID | Task | Size |
 |---|---|---|
-| SHIP-1 | Main menu polish, settings (volume, mouse sensitivity, graphics) | M |
+| SHIP-1 | ● Pause menu has mouse sensitivity and volume (saved). Still to do: graphics options, main menu polish | M |
 | SHIP-2 | Performance pass (occlusion is set up; check the GL Compatibility renderer on low-end hardware) | M |
 | SHIP-3 | Full playtest, then fix | L |
 | SHIP-4 | Export builds (`export_presets.cfg` exists) | S |

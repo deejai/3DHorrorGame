@@ -163,8 +163,11 @@ func say(speaker: String, text: String, audio: String = "") -> void:
     await wait(duration)
 
 func play_sound(path: String, volume_db: float = 0.0) -> AudioStreamPlayer:
+    return play_stream(load(path), volume_db)
+
+func play_stream(stream: AudioStream, volume_db: float = 0.0) -> AudioStreamPlayer:
     var sound := AudioStreamPlayer.new()
-    sound.stream = load(path)
+    sound.stream = stream
     sound.volume_db = volume_db
     add_child(sound)
     sound.play()
