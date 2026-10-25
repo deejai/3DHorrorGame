@@ -1,0 +1,52 @@
+extends RefCounted
+
+class_name Locations
+
+## Story positions, in the Game node's local space (same space as the House scene).
+## Ground floor is y = 0, upstairs is y = 2.5. Props are dropped onto whatever
+## surface is below them at runtime, so y only needs to be the right floor.
+## Front of the house (front door, street) is +z; backyard is -z.
+## Left side (laundry, kids' room, bathrooms) is -x; right side (living room,
+## dining, master bedroom, office) is +x.
+##
+## TODO: replace these with Marker3D nodes in Game.tscn once someone can place
+## them in the editor.
+
+const UP := 2.5
+
+# Outside / doors
+const FRONT_YARD := Vector3(0.0, 0.0, 8.5)
+const FRONT_DOOR_INSIDE := Vector3(1.5, 0.0, 3.8)
+const KITCHEN_DOOR_OUTSIDE := Vector3(5.8, 0.0, -3.6)
+
+# Ground floor
+const LIVING_ROOM := Vector3(2.2, 0.0, 2.2)
+const DINING_TABLE := Vector3(2.7, 0.0, -3.84)
+const FRIDGE_FRONT := Vector3(0.55, 0.0, -4.0)
+const LAUNDRY_ROOM := Vector3(-3.6, 0.0, -1.4)
+const LAUNDRY_SHELF := Vector3(-4.0, 0.0, -0.9)
+
+# Upstairs
+const UPSTAIRS_HALL := Vector3(-0.8, UP, -0.9)
+const OUTSIDE_KIDS_DOOR := Vector3(-1.4, UP, -1.0)
+const MASTER_BEDROOM := Vector3(2.4, UP, 2.6)
+const MASTER_PICTURE := Vector3(1.4, UP, 3.6)
+const MASTER_HIDE := Vector3(0.9, UP, 4.3)
+const MASTER_POLAROID := Vector3(3.3, UP, 3.7)
+const MASTER_BED_POLAROID := Vector3(2.44, UP, 1.19)
+const KIDS_ROOM := Vector3(-2.6, UP, 1.6)
+const KIDS_CRIB := Vector3(-3.0, UP, 0.7)
+const KIDS_HIDE := Vector3(-3.9, UP, 2.5)
+const KIDS_BED_POLAROID := Vector3(-2.4, UP, 3.1)
+const OFFICE_DESK := Vector3(3.7, UP, -3.6)
+const UPSTAIRS_BATHROOM := Vector3(-3.5, UP, -3.2)
+const BATHROOM_MIRROR := Vector3(-3.2, UP, -4.6)
+const ATTIC_CORD := Vector3(-0.48, UP, -0.98)
+
+# Backyard (below the office window)
+const BELOW_OFFICE_WINDOW := Vector3(3.2, 0.0, -6.2)
+const PLAYGROUND := Vector3(0.2, 0.0, -8.4)
+const PLAYGROUND_HIDE := Vector3(2.78, 0.0, -8.82)
+
+# Placeholder attic, built far above the house until the real attic exists
+const ATTIC_ORIGIN := Vector3(0.0, 40.0, 0.0)

@@ -3,18 +3,25 @@ extends Node2D
 var intro_scene: PackedScene = preload("res://Views/Intro/Intro.tscn")
 var game_scene: PackedScene = preload("res://Game.tscn")
 
-# Called when the node enters the scene tree for the first time.
+@onready var enter_button: Button = $CanvasLayerUI/Button
+
 func _ready():
-    pass # Replace with function body.
-
-
-# Called every frame. 'delta' is the elapsed time since the previous frame.
-func _process(delta):
-    pass
-
+    Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+    if GameStateTracker.has_save():
+        # "Continue" is a copy of the Enter button, placed just below it
+        var continue_button: Button = enter_button.duplicate(0)
+        continue_button.text = "Continue"
+        continue_button.position.y += enter_button.size.y + 16
+        enter_button.get_parent().add_child(continue_button)
+        continue_button.pressed.connect(_on_continue_pressed)
 
 func _on_button_pressed():
+    GameStateTracker.clear_save()
     if Main.debug:
         Main.transition_node.transition_to(game_scene)
     else:
         Main.transition_node.transition_to(intro_scene)
+
+func _on_continue_pressed():
+    if GameStateTracker.load_game_state():
+        Main.transition_node.transition_to(game_scene)

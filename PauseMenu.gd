@@ -9,7 +9,7 @@ func _ready():
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta):
-    if Input.is_action_just_pressed("pause_or_cancel"):
+    if Input.is_action_just_pressed("pause_or_cancel") and not Main.in_cutscene:
         toggle_pause()
 
 func _on_quit_button_pressed():

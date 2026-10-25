@@ -1,0 +1,271 @@
+extends Node
+
+class_name StoryDirector
+
+## Runs the story as a list of beats (see Act1.gd, Act2.gd, Act3.gd and
+## docs/STORY.md). Each beat is a coroutine built from the primitives below.
+##
+## Checkpoints: the id of the beat being played is saved when it starts.
+## Getting caught reloads Game.tscn; the director then calls `restore()` for
+## every earlier beat (which rebuilds the world state that beat leaves behind,
+## without playing it) and starts again from the checkpoint beat.
+
+signal beat_started(id: String)
+
+const HEARTBEAT := "res://Audio/Placeholders/firstencountercues.mp3"
+
+var game: Game
+var player: Player
+var ghost: Ghost
+var acts: Array = []
+var current_beat: String = ""
+var failing: bool = false
+## Story-created nodes live here so they're easy to find in the remote tree
+var objects: Node3D
+var heartbeat: AudioStreamPlayer
+
+func _init(game_node: Game):
+    game = game_node
+    name = "StoryDirector"
+
+func _ready():
+    player = game.player
+    ghost = game.ghost
+    objects = Node3D.new()
+    objects.name = "StoryObjects"
+    game.add_child(objects)
+    acts = [Act1.new(self), Act2.new(self), Act3.new(self)]
+    ghost.caught_player.connect(fail)
+
+    heartbeat = AudioStreamPlayer.new()
+    heartbeat.stream = load(HEARTBEAT)
+    heartbeat.volume_db = -4.0
+    add_child(heartbeat)
+
+func all_beats() -> Array:
+    var list := []
+    for act in acts:
+        for id in act.BEATS:
+            list.append({"id": id, "act": act})
+    return list
+
+func start():
+    # Let physics register the house before props are dropped onto it
+    await get_tree().physics_frame
+    await get_tree().physics_frame
+
+    var resume_id: String = GameStateTracker.checkpoint
+    var resuming := resume_id != ""
+    var reached := not resuming
+    for beat in all_beats():
+        if not reached and beat.id == resume_id:
+            reached = true
+            var start_at = beat.act.start_position(beat.id)
+            if start_at:
+                player.teleport(start_at[0], start_at[1])
+        if not reached:
+            if Main.debug or OS.has_feature("headless"):
+                printerr("[story] restore: ", beat.id)
+            beat.act.restore(beat.id)
+            continue
+        current_beat = beat.id
+        GameStateTracker.set_checkpoint(beat.id)
+        beat_started.emit(beat.id)
+        if Main.debug or OS.has_feature("headless"):
+            printerr("[story] beat: ", beat.id)
+        await beat.act.run(beat.id)
+        if not is_inside_tree():
+            return
+
+func _unhandled_input(event):
+    if Main.debug and event.is_action_pressed("DEBUG_next_checkpoint"):
+        skip_to_next_checkpoint()
+
+func skip_to_next_checkpoint():
+    var beats := all_beats()
+    for i in range(beats.size() - 1):
+        if beats[i].id == current_beat:
+            GameStateTracker.set_checkpoint(beats[i + 1].id)
+            reload()
+            return
+
+# ---------------------------------------------------------------- failing
+
+func fail():
+    if failing:
+        return
+    failing = true
+    player.frozen = true
+    play_sound("res://Audio/Voice/Richard/scared/agony.mp3")
+    await game.player.gui.fade_to_black(1.2, "You were caught").finished
+    await wait(1.5)
+    reload()
+
+func reload():
+    get_tree().paused = false
+    Main.in_cutscene = false
+    Main.transition_node.transition_to(load("res://Game.tscn"), 1.5)
+
+# ---------------------------------------------------------------- timing
+
+func wait(seconds: float) -> void:
+    var timer := Timer.new()
+    timer.one_shot = true
+    add_child(timer)
+    timer.start(seconds)
+    await timer.timeout
+    timer.queue_free()
+
+func wait_for_item(lookup_name: String) -> void:
+    while not player.has_item(lookup_name):
+        await player.item_picked_up
+
+func wait_for_trigger(trigger: PlayerTrigger) -> void:
+    await get_tree().physics_frame
+    if trigger.contains_player():
+        return
+    await trigger.player_entered
+
+# ---------------------------------------------------------------- ghost
+
+## Walks the ghost to a point. If it spots the player on the way it chases;
+## if it then loses them it searches, and afterwards carries on to the point.
+func ghost_walk(local_position: Vector3, look_for_player: bool = true) -> void:
+    while true:
+        ghost.walk_to(local_position, look_for_player)
+        var result := await SignalRace.first([ghost.arrived, ghost.search_finished])
+        if result == 0 or not is_inside_tree():
+            return
+
+## Chases until the player flashes it away (returns true) or it gives up (false).
+func ghost_chase_until_gone(high: bool) -> bool:
+    ghost.chase(high)
+    var result := await SignalRace.first([ghost.fled, ghost.search_finished])
+    if result == 1:
+        ghost.flee()
+        await ghost.fled
+        return false
+    return true
+
+# ---------------------------------------------------------------- text & sound
+
+func objective(text: String):
+    player.gui.set_objective(text)
+
+## Shows a subtitle. With `audio`, plays that clip and keeps the line up while it plays.
+func say(speaker: String, text: String, audio: String = "") -> void:
+    var line := text if speaker == "" else speaker + ": " + text
+    var duration: float = max(2.0, text.length() * 0.065)
+    if audio != "":
+        var sound := play_sound(audio)
+        duration = max(duration, sound.stream.get_length())
+    player.gui.show_subtitle(line, duration)
+    await wait(duration)
+
+func play_sound(path: String, volume_db: float = 0.0) -> AudioStreamPlayer:
+    var sound := AudioStreamPlayer.new()
+    sound.stream = load(path)
+    sound.volume_db = volume_db
+    add_child(sound)
+    sound.play()
+    sound.finished.connect(sound.queue_free)
+    return sound
+
+func set_heartbeat(on: bool):
+    if on and not heartbeat.playing:
+        heartbeat.play()
+    elif not on:
+        heartbeat.stop()
+
+func flashback(id: String) -> void:
+    var was_frozen := player.frozen
+    player.frozen = true
+    var fb := FlashbackPlayer.new()
+    game.add_child(fb)
+    await fb.play(Flashbacks.get_data(id))
+    player.frozen = was_frozen
+    GameStateTracker.flags["seen_" + id] = true
+
+# ---------------------------------------------------------------- world
+
+func door(node_name: String) -> DoorAssembly:
+    return game.get_node("NavigationRegion3D/House/" + node_name)
+
+const ALL_DOORS := ["FrontDoor", "CommonInsideDoorBathroomFirstFloor", "CommonInsideDoorMasterBedroom",
+    "CommonInsideDoorSecondFloorBathroom", "CommonInsideDoorKidsRoom", "CommonInsideDoorOffice",
+    "GlassWindowDoor", "HarryPotterClosetDoor", "LaundryRoomDoor"]
+
+func house_node(path: String) -> Node:
+    return game.get_node_or_null("NavigationRegion3D/House/" + path)
+
+## Drops a local position onto the first surface below it (floor, table, bed).
+func on_surface(local_position: Vector3) -> Vector3:
+    var from := game.to_global(local_position + Vector3.UP * 1.2)
+    var to := game.to_global(local_position + Vector3.DOWN * 0.6)
+    var query := PhysicsRayQueryParameters3D.create(from, to)
+    query.exclude = [player.get_rid(), ghost.get_rid()]
+    var hit := game.get_world_3d().direct_space_state.intersect_ray(query)
+    if hit.is_empty():
+        return local_position
+    return game.to_local(hit.position)
+
+func place(node: Node3D, local_position: Vector3, yaw_degrees: float = 0.0, snap: bool = true) -> Node3D:
+    objects.add_child(node)
+    node.position = on_surface(local_position) if snap else local_position
+    node.rotation.y = deg_to_rad(yaw_degrees)
+    return node
+
+func spawn_prop(name_text: String, shape: String, size: Vector3, color: Color, prompt: String,
+        local_position: Vector3, yaw_degrees: float = 0.0) -> StoryProp:
+    var prop := StoryProp.create(name_text, shape, size, color, prompt)
+    place(prop, local_position, yaw_degrees)
+    return prop
+
+func spawn_polaroid(name_text: String, local_position: Vector3) -> StoryProp:
+    return spawn_prop("polaroid (" + name_text + ")", "box", Vector3(0.12, 0.02, 0.14),
+        Color(0.95, 0.93, 0.85), "Look at the photo", local_position)
+
+func spawn_hide_spot(name_text: String, local_position: Vector3, yaw_degrees: float = 0.0) -> HideSpot:
+    var spot := HideSpot.create_placeholder(name_text)
+    place(spot, local_position, yaw_degrees)
+    return spot
+
+func spawn_trigger(name_text: String, local_position: Vector3, size: Vector3) -> PlayerTrigger:
+    var trigger := PlayerTrigger.create(name_text, size)
+    place(trigger, local_position, 0.0, false)
+    return trigger
+
+## A placeholder inventory item the player can pick up (camera, office key).
+func spawn_item(lookup_name: String, display_name: String, size: Vector3, color: Color,
+        local_position: Vector3) -> InventoryItem:
+    var item := InventoryItem.new()
+    item.name = "Item_" + lookup_name
+    item.lookup_name = lookup_name
+    item.display_name = display_name
+    item.camera_offset = Vector3(0, 0, 0.4)
+    Placeholder.dress(item, display_name, "box", size, color)
+    Placeholder.add_interactive_area(item, size, "Pick up")
+    place(item, local_position)
+    return item
+
+func give_item(item: InventoryItem):
+    if item.get_parent() == null:
+        objects.add_child(item)
+    player.pickup_item(item)
+
+func give_placeholder_item(lookup_name: String, display_name: String, color: Color):
+    if player.has_item(lookup_name):
+        return
+    var item := spawn_item(lookup_name, display_name, Vector3(0.15, 0.1, 0.1), color, Vector3.ZERO)
+    give_item(item)
+
+func remove(node: Node):
+    if is_instance_valid(node):
+        node.queue_free()
+
+func set_node_enabled(node: Node3D, enabled: bool):
+    if not is_instance_valid(node):
+        return
+    node.visible = enabled
+    for child in node.find_children("*", "InteractiveArea", true, false):
+        child.enabled = enabled

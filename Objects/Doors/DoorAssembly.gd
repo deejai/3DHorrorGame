@@ -84,9 +84,28 @@ func openclose():
 
     if locked:
         locked_noise_player.play()
+        Main.game.player.gui.generate_feedback("It's locked.")
     else:
         in_motion = true
         state = State.OPENED if state == State.CLOSED else State.CLOSED
+
+# Story controls (used by StoryDirector)
+
+func set_open(open: bool):
+    state = State.OPENED if open else State.CLOSED
+    in_motion = true
+
+func slam():
+    set_open(false)
+    open_progress = min(open_progress, 0.25)
+    locked_noise_player.play()
+
+func lock(key_name: String = ""):
+    locked = true
+    required_key_name = key_name
+
+func unlock():
+    locked = false
 
 func update_door_angle():
     door_node.rotation.y = closed_angle + open_angle_diff * open_progress

@@ -1,0 +1,203 @@
+extends RefCounted
+
+class_name Act3
+
+## Act 3, steps 13-15 in docs/STORY.md: the house turns violent, Richard
+## barricades himself in the bathroom, two memories of Madeline, the attic,
+## and the escape with Madeline.
+
+const BEATS := ["rage", "daughter_memories", "attic", "escape", "ending"]
+
+var d: StoryDirector
+var memories_found: int = 0
+signal memory_found
+
+func _init(director: StoryDirector):
+    d = director
+
+func start_position(id: String):
+    match id:
+        "rage": return [Locations.LAUNDRY_ROOM, 90.0]
+        "daughter_memories", "attic": return [Locations.UPSTAIRS_BATHROOM, 0.0]
+        "escape", "ending": return [Locations.UPSTAIRS_HALL, 180.0]
+    return null
+
+func run(id: String) -> void:
+    match id:
+        "rage": await rage()
+        "daughter_memories": await daughter_memories()
+        "attic": await attic()
+        "escape": await escape()
+        "ending": await ending()
+
+func restore(id: String):
+    match id:
+        "rage":
+            d.door("CommonInsideDoorSecondFloorBathroom").unlock()
+        "daughter_memories", "attic":
+            pass
+        "escape":
+            pass
+
+# ---------------------------------------------------------------- beats
+
+func rage() -> void:
+    # After the last photo: things fly, a screech, run and barricade the bathroom.
+    d.objective("")
+    var screech := d.play_sound("res://Audio/Ambience/HORROR_AMBIENCE_stems/spastic_whirly_sound_late_in_track.mp3", 4.0)
+    screech.pitch_scale = 1.6
+    throw_junk(Locations.LAUNDRY_ROOM, 10)
+    await d.say("", "The whole house screams. Things fly off the shelves.")
+    d.objective("Get upstairs to the bathroom! Barricade the door!")
+    d.set_heartbeat(true)
+    d.ghost.spawn_at(Locations.LIVING_ROOM + Vector3.UP * 0.3)
+    d.ghost.chase(true)
+    var bathroom := d.spawn_trigger("bathroom barricade", Locations.UPSTAIRS_BATHROOM, Vector3(1.6, 2.0, 1.6))
+    await d.wait_for_trigger(bathroom)
+    d.remove(bathroom)
+
+    var bathroom_door := d.door("CommonInsideDoorSecondFloorBathroom")
+    d.ghost.despawn()
+    bathroom_door.slam()
+    bathroom_door.lock()
+    d.objective("")
+    await d.say("", "Richard drags the cabinet across the door.")
+    for i in range(10):
+        bathroom_door.locked_noise_player.play()
+        await d.wait(0.5 + randf() * 0.4)
+    await d.wait(3.0)
+    d.set_heartbeat(false)
+    await d.say("", "It goes quiet.")
+    bathroom_door.unlock()
+    d.objective("Leave the bathroom")
+
+func daughter_memories() -> void:
+    # Closing notes: "a couple flashbacks pertaining to your daughter's experience"
+    d.objective("Look for Madeline")
+    memories_found = 0
+    var police := d.spawn_polaroid("kids' room bed", Locations.KIDS_BED_POLAROID)
+    var drunk := d.spawn_polaroid("master bed", Locations.MASTER_BED_POLAROID)
+    police.interacted.connect(_on_memory.bind(police, "E"))
+    drunk.interacted.connect(_on_memory.bind(drunk, "F"))
+    while memories_found < 2:
+        await memory_found
+
+func _on_memory(prop: StoryProp, id: String):
+    d.remove(prop)
+    await d.flashback(id)
+    memories_found += 1
+    memory_found.emit()
+
+func attic() -> void:
+    # Step 14: the attic cord, the murdered Hicks, Madeline tied to a chair.
+    d.play_sound("res://Audio/sfx/unlock_door.ogg")
+    d.objective("Something creaks above the hallway")
+    var cord := d.spawn_prop("attic cord", "cylinder", Vector3(0.03, 0.9, 0.03), Color(0.8, 0.75, 0.6),
+        "Pull the attic cord", Locations.ATTIC_CORD + Vector3(0, 1.4, 0))
+    await cord.interacted
+    await d.player.gui.fade_to_black(0.6).finished
+    var madeline_trigger := build_attic()
+    d.player.teleport(Locations.ATTIC_ORIGIN + Vector3(0, 0.9, 3.0), 0.0)
+    var fade := d.player.gui.create_tween()
+    fade.tween_property(d.player.gui.fade_rect, "color:a", 0.0, 1.0)
+    d.objective("")
+    await d.say("Richard", "Oh god. Oh god...", "res://Audio/Voice/Richard/scared/oh_fuck.mp3")
+    await d.wait_for_trigger(madeline_trigger)
+    await d.flashback("ATTIC")
+
+func escape() -> void:
+    # Step 15: run out of the house with Madeline.
+    d.player.teleport(Locations.UPSTAIRS_HALL + Vector3.UP * 0.8, 180.0)
+    var madeline := Follower.create()
+    d.place(madeline, Locations.UPSTAIRS_HALL + Vector3(0.6, 0.0, 0.6))
+    d.door("FrontDoor").unlock()
+    d.door("FrontDoor").set_open(true)
+    d.objective("Get Madeline out of the house!")
+    d.set_heartbeat(true)
+    d.ghost.flee_point_local = Locations.UPSTAIRS_HALL
+    d.ghost.spawn_at(Locations.MASTER_BEDROOM + Vector3.UP * 0.3)
+    d.ghost.chase(true)
+    var yard := d.spawn_trigger("front yard escape", Locations.FRONT_YARD, Vector3(10.0, 3.0, 2.0))
+    await d.wait_for_trigger(yard)
+    d.ghost.despawn()
+    d.set_heartbeat(false)
+
+func ending() -> void:
+    d.objective("")
+    await d.flashback("ENDING")
+    GameStateTracker.clear_save()
+    Main.transition_node.transition_to(load("res://Views/MainMenu/MainMenu.tscn"), 3.0)
+
+# ---------------------------------------------------------------- set dressing
+
+## Spawns loose boxes near `local_position` and hurls them around.
+func throw_junk(local_position: Vector3, count: int):
+    for i in range(count):
+        var body := RigidBody3D.new()
+        var size := Vector3(randf_range(0.15, 0.35), randf_range(0.1, 0.3), randf_range(0.15, 0.35))
+        var shape := CollisionShape3D.new()
+        var box := BoxShape3D.new()
+        box.size = size
+        shape.shape = box
+        body.add_child(shape)
+        var mesh := Placeholder.make_mesh("box", size, Color(0.4, 0.35, 0.3))
+        mesh.position = Vector3.ZERO
+        body.add_child(mesh)
+        d.objects.add_child(body)
+        body.position = local_position + Vector3(randf_range(-1, 1), 1.2, randf_range(-1, 1))
+        body.apply_impulse(Vector3(randf_range(-3, 3), randf_range(1, 3), randf_range(-3, 3)))
+
+## Builds a placeholder attic far above the house. Returns the trigger next to Madeline.
+func build_attic() -> PlayerTrigger:
+    var attic := Node3D.new()
+    attic.name = "PlaceholderAttic"
+    d.objects.add_child(attic)
+    attic.position = Locations.ATTIC_ORIGIN
+
+    var room := CSGBox3D.new()
+    room.size = Vector3(8, 2.6, 8)
+    room.flip_faces = true
+    room.use_collision = true
+    room.position.y = 1.3
+    var material := StandardMaterial3D.new()
+    material.albedo_color = Color(0.28, 0.22, 0.17)
+    room.material = material
+    attic.add_child(room)
+
+    var light := OmniLight3D.new()
+    light.light_color = Color(1.0, 0.75, 0.45)
+    light.light_energy = 1.2
+    light.omni_range = 7.0
+    light.position = Vector3(0, 2.2, -1)
+    attic.add_child(light)
+
+    attic.add_child(Placeholder.make_label("attic (real attic not built yet)", 2.2))
+
+    # The Hicks, dead on the floor
+    for i in range(3):
+        var body := Node3D.new()
+        attic.add_child(body)
+        body.position = Vector3(-2.5 + i * 1.6, 0.0, 0.5 + (i % 2) * 0.8)
+        body.rotation.y = randf() * TAU
+        var mesh := Placeholder.make_mesh("capsule", Vector3(0.4, 1.7, 0.4), Color(0.35, 0.1, 0.1))
+        mesh.rotation.z = PI / 2.0
+        mesh.position.y = 0.2
+        body.add_child(mesh)
+        body.add_child(Placeholder.make_label(["Billy", "Merideth", "Peggy"][i] + " (dead)", 0.4))
+
+    # Madeline tied to a chair, bag over her head
+    var madeline := Node3D.new()
+    attic.add_child(madeline)
+    madeline.position = Vector3(0, 0, -2.5)
+    Placeholder.dress(madeline, "Madeline tied to a chair", "box", Vector3(0.5, 0.5, 0.5), Color(0.3, 0.2, 0.15))
+    var person := Placeholder.make_mesh("capsule", Vector3(0.4, 1.2, 0.4), Color(0.45, 0.3, 0.5))
+    person.position.y = 0.9
+    madeline.add_child(person)
+    var bag := Placeholder.make_mesh("sphere", Vector3(0.32, 0.36, 0.32), Color(0.5, 0.42, 0.3))
+    bag.position.y = 1.55
+    madeline.add_child(bag)
+
+    var trigger := PlayerTrigger.create("madeline", Vector3(2.0, 2.0, 2.0))
+    attic.add_child(trigger)
+    trigger.position = Vector3(0, 0, -1.8)
+    return trigger

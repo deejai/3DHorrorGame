@@ -1,0 +1,310 @@
+extends Node
+
+## Headless playthrough of the whole story. A bot does what each beat needs
+## (interact with props, hide, flash the ghost, walk into triggers) and the
+## run fails if any beat doesn't finish in time.
+##
+##   godot --headless --path . res://tests/StoryPlaythrough.tscn --fixed-fps 60
+##   START_BEAT=office godot ...   (start from a checkpoint; uses the beats' restore())
+##
+## Also prints a location report: floor height under each story point, distance
+## to the navmesh, and whether the point is stuck inside geometry.
+## Interactions are called directly (no aiming), so this checks story logic,
+## navigation and placement, not controls or visuals.
+
+const BEAT_TIMEOUT := 300.0   # simulated seconds
+
+var game: Game
+var director: StoryDirector
+var beat: String = ""
+var beat_time: float = 0.0
+var step: int = 0
+var step_wait: float = 0.0
+var total_time: float = 0.0
+var log_lines: Array = []
+
+func _ready():
+    process_mode = Node.PROCESS_MODE_ALWAYS
+    Main.debug = false
+    GameStateTracker.reset_game_state()
+    # START_BEAT=<beat id> resumes from that checkpoint instead of the beginning
+    GameStateTracker.checkpoint = OS.get_environment("START_BEAT")
+    FlashbackPlayer.test_speed = 60.0
+    game = load("res://Game.tscn").instantiate()
+    get_tree().root.add_child.call_deferred(game)
+    await get_tree().process_frame
+    await get_tree().process_frame
+    Main.game = game
+    get_tree().current_scene = game
+    director = game.director
+    await get_tree().physics_frame
+    await get_tree().physics_frame
+    await get_tree().physics_frame
+    probe_locations()
+
+func say(text: String):
+    var line := "[%6.1fs sim, %4ds real] %s" % [total_time, Time.get_ticks_msec() / 1000, text]
+    printerr(line)  # stderr is unbuffered, so the log survives a hang
+    log_lines.append(line)
+
+func _on_beat_started(id: String):
+    if beat != "":
+        say("PASS beat '%s' in %.1fs" % [beat, beat_time])
+    beat = id
+    beat_time = 0.0
+    step = 0
+    step_wait = 0.0
+    say("start beat '%s'" % id)
+
+func finish(ok: bool, reason: String):
+    say(("RESULT: PASS " if ok else "RESULT: FAIL ") + reason)
+    get_tree().quit(0 if ok else 1)
+
+# ---------------------------------------------------------------- location report
+
+func probe_locations():
+    var space := game.get_world_3d().direct_space_state
+    var map := game.get_world_3d().navigation_map
+    var consts: Dictionary = load("res://Story/Locations.gd").get_script_constant_map()
+    say("location report (local x y z | floor y | navmesh distance | inside geometry)")
+    for key in consts:
+        var value = consts[key]
+        if typeof(value) != TYPE_VECTOR3 or key == "ATTIC_ORIGIN":
+            continue
+        var local: Vector3 = value
+        var floor_y = "none"
+        var ray := PhysicsRayQueryParameters3D.create(
+            game.to_global(local + Vector3.UP * 1.2), game.to_global(local + Vector3.DOWN * 0.8))
+        ray.exclude = [game.player.get_rid()]
+        var hit := space.intersect_ray(ray)
+        if not hit.is_empty():
+            floor_y = "%.2f" % game.to_local(hit.position).y
+        var nav_point := NavigationServer3D.map_get_closest_point(map, game.to_global(local))
+        var nav_dist := nav_point.distance_to(game.to_global(local))
+        var sphere := SphereShape3D.new()
+        sphere.radius = 0.2
+        var params := PhysicsShapeQueryParameters3D.new()
+        params.shape = sphere
+        params.transform = Transform3D(Basis(), game.to_global(local + Vector3.UP * 1.0))
+        params.exclude = [game.player.get_rid()]
+        var inside := not space.intersect_shape(params, 1).is_empty()
+        say("  %-22s (%5.2f %5.2f %5.2f) floor %-5s nav %.2f %s" % [key, local.x, local.y, local.z,
+            floor_y, nav_dist, "INSIDE GEOMETRY" if inside else ""])
+        if inside:
+            var better = find_clear_spot(local)
+            if better != null:
+                say("      nearest clear floor spot: Vector3(%.2f, %.2f, %.2f)" % [better.x, better.y, better.z])
+
+func is_clear(local: Vector3) -> bool:
+    var space := game.get_world_3d().direct_space_state
+    var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(
+        game.to_global(local + Vector3.UP * 1.2), game.to_global(local + Vector3.DOWN * 0.8)))
+    if hit.is_empty() or absf(game.to_local(hit.position).y - local.y) > 0.15:
+        return false  # no floor, or standing on furniture
+    var capsule := CapsuleShape3D.new()
+    capsule.radius = 0.3
+    capsule.height = 1.5
+    var params := PhysicsShapeQueryParameters3D.new()
+    params.shape = capsule
+    params.transform = Transform3D(Basis(), game.to_global(local + Vector3.UP * 1.0))
+    params.exclude = [game.player.get_rid()]
+    if not space.intersect_shape(params, 1).is_empty():
+        return false
+    var map := game.get_world_3d().navigation_map
+    var nav_point := NavigationServer3D.map_get_closest_point(map, game.to_global(local))
+    return nav_point.distance_to(game.to_global(local)) < 0.6
+
+## Searches outward in 0.25 m steps (up to 2 m) for a player-sized clear spot.
+func find_clear_spot(local: Vector3):
+    for ring in range(1, 9):
+        var r := ring * 0.25
+        for i in range(ring * 8):
+            var angle := TAU * i / (ring * 8)
+            var candidate := local + Vector3(cos(angle) * r, 0, sin(angle) * r)
+            if is_clear(candidate):
+                return candidate
+    return null
+
+# ---------------------------------------------------------------- bot
+
+func _physics_process(delta):
+    if director == null:
+        return
+    if not is_instance_valid(director):
+        # The ending beat returns to the main menu, which frees Game
+        if beat == "ending":
+            say("PASS beat 'ending'")
+            finish(true, "story completed in %.0f simulated seconds" % total_time)
+        else:
+            finish(false, "Game was freed during '%s'" % beat)
+        set_physics_process(false)
+        return
+    total_time += delta
+    beat_time += delta
+    if director.current_beat != beat:
+        _on_beat_started(director.current_beat)
+    if beat != "" and beat_time > BEAT_TIMEOUT:
+        finish(false, "beat '%s' timed out at step %d (objective: '%s')" % [beat, step, game.player.gui.objective_label.text])
+        return
+    if director.failing:
+        finish(false, "player was caught during '%s'" % beat)
+        return
+    # The ending fades back to the main menu. Reloading the menu (which preloads
+    # Game.tscn) is slow headless, so pass as soon as that transition starts.
+    if beat == "ending" and Main.transition_node.mouse_screen.visible and not get_tree().paused:
+        say("PASS beat 'ending'")
+        finish(true, "story completed in %.0f simulated seconds" % total_time)
+        set_physics_process(false)
+        return
+    if get_tree().paused:
+        return  # flashback playing
+    if step_wait > 0.0:
+        step_wait -= delta
+        return
+    act()
+
+func prop(name_part: String) -> Node:
+    for child in director.objects.get_children():
+        if name_part in String(child.name) and not child.is_queued_for_deletion():
+            return child
+    return null
+
+func teleport(local: Vector3):
+    game.player.teleport(local + Vector3.UP * 0.8, 0.0)
+
+func use_prop(name_part: String) -> bool:
+    var p = prop(name_part)
+    if p == null:
+        return false
+    if p is InventoryItem:
+        game.player.pickup_item(p)
+    else:
+        p.interact()
+    return true
+
+func next(wait: float = 0.5):
+    step += 1
+    step_wait = wait
+
+func act():
+    var player := game.player
+    var ghost := game.ghost
+    match beat:
+        "arrival":
+            if step == 0:
+                teleport(Locations.FRONT_DOOR_INSIDE)
+                next()
+        "explore":
+            if step == 0 and use_prop("framed_photo"):
+                next()
+        "first_encounter":
+            if step == 0 and use_prop("HideSpot_wardrobe"):
+                say("  hid in wardrobe; ghost spawned=%s" % ghost.active)
+                next()
+            elif step == 1 and player.is_hidden() and "Leave" in player.gui.objective_label.text:
+                prop("HideSpot_wardrobe").interact()
+                next()
+        "keys_and_camera":
+            if step == 0:
+                var hatchet = director.house_node("Black and Yellow Axe Hatchet")
+                if hatchet:
+                    player.pickup_item(hatchet)
+                var keys = director.house_node("HouseSkeleton/SetOfKeys")
+                if keys:
+                    player.pickup_item(keys)
+                next()
+            elif step == 1:
+                var planks = director.house_node("PBR Wooden Planks")
+                if planks:
+                    planks.interact()
+                say("  laundry door locked=%s" % director.door("LaundryRoomDoor").locked)
+                next()
+            elif step == 2 and use_prop("Item_camera"):
+                next()
+        "monologue":
+            if step == 0:
+                next(3.0)
+            elif step == 1:
+                teleport(Locations.FRONT_DOOR_INSIDE)
+                next()
+        "kids_room":
+            if step == 0:
+                director.door("CommonInsideDoorKidsRoom").openclose()
+                say("  kids door locked=%s" % director.door("CommonInsideDoorKidsRoom").locked)
+                next()
+            elif step == 1 and use_prop("teddy_bear"):
+                next()
+            elif step == 2 and ghost.active:
+                flash_ghost()
+        "free_explore":
+            pass
+        "two_photos":
+            if use_prop("polaroid_(master"):
+                next(1.0)
+            elif use_prop("polaroid_(dining"):
+                next(1.0)
+        "mirror":
+            if step == 0 and use_prop("bathroom_mirror"):
+                next(1.0)
+            elif step == 1 and use_prop("Item_office_key"):
+                next()
+        "office":
+            if step == 0:
+                director.door("CommonInsideDoorOffice").openclose()
+                say("  office door locked=%s" % director.door("CommonInsideDoorOffice").locked)
+                next()
+            elif step == 1 and use_prop("polaroid_(office"):
+                next(2.0)
+            elif step == 2 and use_prop("HideSpot_playground"):
+                say("  hid in playground; ghost active=%s" % ghost.active)
+                next()
+            elif step == 3 and player.is_hidden() and "Leave" in player.gui.objective_label.text:
+                prop("HideSpot_playground").interact()
+                next()
+        "backyard":
+            if step == 0 and use_prop("polaroid_(playground"):
+                next()
+        "laundry_photo":
+            if use_prop("polaroid_("):
+                next(1.0)
+        "rage":
+            if step == 0:
+                next(2.0)
+            elif step == 1:
+                teleport(Locations.UPSTAIRS_BATHROOM)
+                next()
+        "daughter_memories":
+            if use_prop("polaroid_("):
+                next(1.0)
+        "attic":
+            if step == 0 and use_prop("attic_cord"):
+                next(2.0)
+            elif step == 1:
+                teleport(Locations.ATTIC_ORIGIN + Vector3(0, 0, -1.8))
+                next()
+        "escape":
+            if step == 0:
+                next(2.0)
+            elif step == 1:
+                teleport(Locations.FRONT_YARD)
+                next()
+        "ending":
+            pass  # see the transition check in _physics_process
+
+## Stands 3m in front of the ghost, faces it and fires the camera flash.
+func flash_ghost():
+    var player := game.player
+    var ghost := game.ghost
+    if ghost.mode == Ghost.Mode.STUNNED or ghost.mode == Ghost.Mode.FLEE:
+        return
+    var ghost_local := game.to_local(ghost.global_position)
+    var spot := ghost_local + Vector3(0, 0, 2.0)
+    player.teleport(spot + Vector3.UP * 0.6, 0.0)
+    player.look_at(ghost.global_position, Vector3.UP)
+    player.rotation.x = 0
+    player.rotation.z = 0
+    player.flash_cd = 0.0
+    player.try_flash()
+    say("  flashed: ghost mode=%s" % Ghost.Mode.keys()[ghost.mode])
+    next(1.0)
+    step = 2

@@ -2,6 +2,9 @@ extends CharacterBody3D
 
 class_name Player
 
+signal item_picked_up(lookup_name: String)
+signal flashed
+
 @onready var camera_node: Node3D = $CameraNode/Camera3D
 @onready var grab_ray: RayCast3D = $CameraNode/Camera3D/GrabRay
 var camera_dist_first: float = 0.0
@@ -9,7 +12,7 @@ var camera_dist_third: float = 1.0
 var camera_dist: float = camera_dist_first
 
 @onready var pause_menu: PauseMenu = $PauseMenu
-@onready var gui: CanvasLayer = $GUI
+@onready var gui = $GUI
 @onready var inventory_canvas_node: CanvasLayer = $GUI/Inventory
 @onready var inventory_control_node: SubViewportContainer = $GUI/Inventory/SubViewportContainer
 @onready var inventory_display_node: Node3D = $GUI/Inventory/SubViewportContainer/SubViewport/InventoryDisplay
@@ -18,6 +21,11 @@ const DEFAULT_SPEED: float = 2.5
 var speed = 2.5
 const JUMP_VELOCITY = 4.5
 const mouse_sens: float = 1.0
+
+# Camera flash (needs the "camera" inventory item)
+const FLASH_COOLDOWN: float = 3.0
+const FLASH_RANGE: float = 7.0
+var flash_cd: float = 0.0
 
 # Get the gravity from the project settings to be synced with RigidBody nodes.
 var gravity = ProjectSettings.get_setting("physics/3d/default_gravity")
@@ -29,9 +37,18 @@ var prev_position: Vector3
 @onready var delay_input_timer: Timer = $DelayInputTimer
 
 var hovered_object: Node3D = null
-var hovered_area: Area3D = null
+var hovered_area: InteractiveArea = null
 
 var inventory_items: Dictionary = {}
+
+# Story control: frozen players can look around but not move or interact
+var frozen: bool = false
+
+# Hiding: while hidden the player can't move and the ghost can't see them
+var hide_spot: HideSpot = null
+var pre_hide_transform: Transform3D
+var pre_hide_layer: int
+var pre_hide_mask: int
 
 func _ready():
 #	get_viewport().warp_mouse(Vector2(ProjectSettings.get("display/window/size/viewport_width")/2, ProjectSettings.get("display/window/size/viewport_height")))
@@ -39,57 +56,71 @@ func _ready():
     Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 func _process(delta):
+    flash_cd = max(0.0, flash_cd - delta)
+
     if !delay_input_timer.is_stopped():
         return
 
     if Input.is_action_just_pressed("DEBUG_toggle_perspective"):
         camera_dist = camera_dist_third if camera_dist == camera_dist_first else camera_dist_first
 
-    hovered_area = grab_ray.get_collider()
-    if hovered_area is InteractiveArea:
-        hovered_object = grab_ray.get_parent()
+    var collider = grab_ray.get_collider()
+    if collider is InteractiveArea and collider.enabled:
+        hovered_area = collider
+        hovered_object = hovered_area.get_parent()
     else:
         hovered_object = null
         hovered_area = null
 
-    if not inventory_canvas_node.visible:
-        if Input.is_action_just_pressed("use") and hovered_object:
-            if hovered_object is InventoryItem:
-                print("Its an inventory item!!")
-                pickup_item(hovered_object)
-            else:
-                hovered_area.interact()
+    gui.set_prompt(get_prompt_text())
 
-        if Input.is_action_just_pressed("ui_accept"):
+    if not inventory_canvas_node.visible and not frozen:
+        if Input.is_action_just_pressed("use"):
+            if is_hidden():
+                hide_spot.interact()
+            elif hovered_object:
+                if hovered_object is InventoryItem:
+                    pickup_item(hovered_object)
+                else:
+                    hovered_area.interact()
+
+        if Input.is_action_just_pressed("flash"):
+            try_flash()
+
+        if Main.debug and Input.is_action_just_pressed("DEBUG_toggle_ghost"):
             if Main.game.ghost.active:
                 Main.game.ghost.despawn()
             else:
                 Main.game.ghost.spawn()
 
-    if Input.is_action_just_pressed("open_inventory"):
+    if Input.is_action_just_pressed("open_inventory") and not frozen:
         inventory_canvas_node.visible = !inventory_canvas_node.visible
         Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if inventory_canvas_node.visible else Input.MOUSE_MODE_CAPTURED
 
 func _physics_process(delta):
+    if is_hidden():
+        return
+
     # Add the gravity.
     if not is_on_floor():
         velocity.y -= gravity * delta
 
-    if not inventory_canvas_node.visible:
+    if not inventory_canvas_node.visible and not frozen:
         # Handle Jump.
         if Input.is_action_just_pressed("ui_accept") and is_on_floor():
             velocity.y = JUMP_VELOCITY
 
-        # Get the input direction and handle the movement/deceleration.
-        # As good practice, you should replace UI actions with custom gameplay actions.
         var input_dir = Input.get_vector("strafe_left", "strafe_right", "move_forward", "move_backward")
         direction = (transform.basis * Vector3(input_dir.x, 0, input_dir.y)).normalized()
-        if direction:
-            velocity.x = direction.x * speed
-            velocity.z = direction.z * speed
-        else:
-            velocity.x = move_toward(velocity.x, 0, speed)
-            velocity.z = move_toward(velocity.z, 0, speed)
+    else:
+        direction = Vector3.ZERO
+
+    if direction:
+        velocity.x = direction.x * speed
+        velocity.z = direction.z * speed
+    else:
+        velocity.x = move_toward(velocity.x, 0, speed)
+        velocity.z = move_toward(velocity.z, 0, speed)
 
     move_and_slide()
 
@@ -105,30 +136,89 @@ func _input(event):
             # left right body rotation
             rotation.y = rotation.y - (event.relative.x * mouse_sens * PI/1000)
 
+func get_prompt_text() -> String:
+    if frozen or inventory_canvas_node.visible:
+        return ""
+    if is_hidden():
+        return "[E] Stop hiding"
+    if hovered_object is InventoryItem:
+        return "[E] Pick up " + hovered_object.display_name
+    if hovered_area:
+        return "[E] " + hovered_area.prompt
+    return ""
+
+func has_item(name: String) -> bool:
+    return inventory_items.has(name)
+
 func use_item(name: String):
     var item_to_use = inventory_items.get(name)
     if item_to_use:
         if item_to_use.custom_use_message != "":
-            gui.generate_feedback(item_to_use.custom_message)
+            gui.generate_feedback(item_to_use.custom_use_message)
         else:
             gui.generate_feedback("Used " + item_to_use.display_name + " to unlock")
         inventory_items.erase(name)
+        item_to_use.queue_free()
         position_items_in_inventory()
         return true
     else:
         return false
 
 func pickup_item(item: InventoryItem):
-    var slot: int = len(inventory_items)
     inventory_items[item.lookup_name] = item
     item.reparent(inventory_display_node, false)
     position_items_in_inventory()
     inventory_control_node.go_to_first_item()
+    gui.generate_feedback("Picked up " + item.display_name)
+    item_picked_up.emit(item.lookup_name)
 
 func position_items_in_inventory():
     var keys = inventory_items.keys()
-    print(keys)
     for i in range(len(keys)):
         var item: InventoryItem = inventory_items[keys[i]]
         item.position = Vector3(0.5 * i, 0.0, 0.0)
         item.rotation = item.rotation_offset
+
+func try_flash():
+    if not has_item("camera") or flash_cd > 0.0:
+        return
+    flash_cd = FLASH_COOLDOWN
+    gui.flash_screen()
+    flashed.emit()
+
+    var ghost = Main.game.ghost
+    if ghost.active and ghost.global_position.distance_to(global_position) < FLASH_RANGE:
+        var to_ghost: Vector3 = (ghost.global_position - camera_node.global_position).normalized()
+        var facing: Vector3 = -camera_node.global_transform.basis.z
+        if facing.dot(to_ghost) > 0.6:
+            ghost.stun()
+
+func is_hidden() -> bool:
+    return hide_spot != null
+
+func enter_hiding(spot: HideSpot):
+    hide_spot = spot
+    pre_hide_transform = global_transform
+    pre_hide_layer = collision_layer
+    pre_hide_mask = collision_mask
+    collision_layer = 0
+    collision_mask = 0
+    velocity = Vector3.ZERO
+    global_position = spot.get_view_position()
+    gui.set_hiding(true)
+
+func exit_hiding():
+    if hide_spot == null:
+        return
+    global_transform = pre_hide_transform
+    collision_layer = pre_hide_layer
+    collision_mask = pre_hide_mask
+    hide_spot = null
+    gui.set_hiding(false)
+
+func teleport(local_position: Vector3, yaw_degrees: float):
+    exit_hiding()
+    velocity = Vector3.ZERO
+    position = local_position
+    rotation.y = deg_to_rad(yaw_degrees)
+    camera_node.rotation.x = 0.0

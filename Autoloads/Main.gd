@@ -5,6 +5,8 @@ extends Node
 @onready var transition_node: TransitionNode = $CanvasLayer/TransitionNode
 
 var game
+## True while a flashback is on screen (blocks the pause menu)
+var in_cutscene: bool = false
 
 func _ready():
     pass

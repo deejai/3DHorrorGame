@@ -1,10 +1,11 @@
 extends Node3D
 
-#@onready var front_door_skeleton: Skeleton3D = $front_door_handle_fixed_bone/Armature/Skeleton3D
 class_name Game
 
 @onready var player: Player = $Player
-@onready var ghost = $Monster
+@onready var ghost: Ghost = $Monster
+
+var director: StoryDirector
 
 func _ready():
     AudioManager.ambience_player.play()
@@ -14,9 +15,9 @@ func _ready():
     else:
         player.speed = player.DEFAULT_SPEED / 2.0
 
-func _process(delta):
-#	front_door_skeleton.rotate(Vector3.UP, 5.0 * delta)
-    pass
+    director = StoryDirector.new(self)
+    add_child(director)
+    director.start()
 
 func _on_go_upstairs_trigger_entered():
     AudioManager.ambience_player.set_mode(AmbiencePlayer.Mode.WITH_BASS)
@@ -54,6 +55,5 @@ func _on_callout_trigger_4_body_entered(body):
         GameStateTracker.trigger_event(GameStateTracker.TriggeredEvent.INTRO_CALL_MADDY_4, $CalloutTrigger4)
 
 
-func _on_first_encounter_trigger_body_entered(body):
-    if body is Player:
-        GameStateTracker.trigger_event(GameStateTracker.TriggeredEvent.GHOST_ENTERS_HOME_FIRST_TIME, $FirstEncounterTrigger)
+func _on_first_encounter_trigger_body_entered(_body):
+    pass # replaced by the "first_encounter" beat in Story/Act1.gd; the trigger is removed at startup

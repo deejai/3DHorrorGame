@@ -14,10 +14,7 @@ var set_to_play: bool = false
 
 # Called when the node enters the scene tree for the first time.
 func _ready():
-    heavy_rumbling.volume_db = -12.0 if mode >= Mode.MIN else -100.0
-    bass_line.volume_db = -6.0 if mode >= Mode.WITH_BASS else -100.0
-    eerie_synth.volume_db = -6.0 if mode >= Mode.MAX else -100.0
-    spastic_whirly.volume_db = -10.0 if mode >= Mode.MAX else -100.0
+    update_intensity()
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta):

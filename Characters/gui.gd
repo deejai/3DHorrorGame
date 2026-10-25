@@ -1,12 +1,102 @@
 extends CanvasLayer
 
+# HUD for the player. The labels and overlays below the feedback label are
+# built in code so they don't depend on Player.tscn.
+
+const TITLE_THEME = preload("res://Fonts/Title.tres")
+
 @onready var feedback_label: Label = $FeedbackLabel
 
+var prompt_label: Label
+var objective_label: Label
+var subtitle_label: Label
+var flash_rect: ColorRect
+var hiding_rect: ColorRect
+var fade_rect: ColorRect
+var center_label: Label
+
+var subtitle_time_left: float = 0.0
+
 func _ready():
-    pass
+    prompt_label = make_label(20, HORIZONTAL_ALIGNMENT_CENTER)
+    prompt_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+    prompt_label.position.y += 40
+    prompt_label.size.x = 600
+    prompt_label.position.x -= 300
+
+    objective_label = make_label(20, HORIZONTAL_ALIGNMENT_LEFT)
+    objective_label.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+    objective_label.position = Vector2(24, 20)
+    objective_label.modulate = Color(1, 1, 1, 0.8)
+
+    subtitle_label = make_label(24, HORIZONTAL_ALIGNMENT_CENTER)
+    subtitle_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+    subtitle_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    subtitle_label.size = Vector2(900, 80)
+    subtitle_label.position = Vector2(-450, -150)
+
+    hiding_rect = make_overlay(Color(0, 0, 0, 0.55))
+    flash_rect = make_overlay(Color(1, 1, 1, 0))
+    fade_rect = make_overlay(Color(0, 0, 0, 0))
+
+    center_label = make_label(48, HORIZONTAL_ALIGNMENT_CENTER)
+    center_label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    center_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+    center_label.visible = false
 
 func _process(delta):
-    pass
+    if subtitle_time_left > 0.0:
+        subtitle_time_left -= delta
+        if subtitle_time_left <= 0.0:
+            subtitle_label.text = ""
+
+func make_label(font_size: int, align: HorizontalAlignment) -> Label:
+    var label := Label.new()
+    label.theme = TITLE_THEME
+    label.add_theme_font_size_override("font_size", font_size)
+    label.add_theme_color_override("font_outline_color", Color.BLACK)
+    label.add_theme_constant_override("outline_size", 6)
+    label.horizontal_alignment = align
+    label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    add_child(label)
+    return label
+
+func make_overlay(color: Color) -> ColorRect:
+    var rect := ColorRect.new()
+    rect.color = color
+    rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    rect.visible = color.a > 0.0
+    add_child(rect)
+    return rect
 
 func generate_feedback(text: String):
     feedback_label.generate_feedback(text)
+
+func set_prompt(text: String):
+    prompt_label.text = text
+
+func set_objective(text: String):
+    objective_label.text = text
+
+func show_subtitle(text: String, duration: float):
+    subtitle_label.text = text
+    subtitle_time_left = duration
+
+func set_hiding(on: bool):
+    hiding_rect.visible = on
+
+func flash_screen():
+    flash_rect.visible = true
+    flash_rect.color.a = 1.0
+    var tween := create_tween()
+    tween.tween_property(flash_rect, "color:a", 0.0, 0.6)
+    tween.tween_callback(func(): flash_rect.visible = false)
+
+func fade_to_black(duration: float, text: String = "") -> Tween:
+    fade_rect.visible = true
+    center_label.text = text
+    center_label.visible = text != ""
+    var tween := create_tween()
+    tween.tween_property(fade_rect, "color:a", 1.0, duration)
+    return tween

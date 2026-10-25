@@ -11,6 +11,7 @@ var credits_playing: bool = true
 var credits_index: int = 0
 @onready var credits_array: Array[CanvasItem] = [
     $Credits/GameTitle,
+    $Credits/CreditMark,
     $Credits/CreditSam,
     $Credits/Credit4v,
     $Credits/CreditCorndog,
