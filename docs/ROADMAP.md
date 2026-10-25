@@ -35,8 +35,8 @@ Build the systems first. Every story step is a combination of the same handful o
 | F-4 | Gate the Space-toggles-ghost hack behind `Main.debug` | S |
 | F-5 | Add `$Credits/CreditMark` to `credits_array` in `CarTransition.gd` (Mark's credit never shows) | S |
 | F-6 | `AmbiencePlayer`: make `_ready` call `update_intensity()` instead of duplicating volumes | S |
-| F-7 | Remove the redundant zips in `Audio/Voice/polaroids/` (byte-identical to the LFS WAVs, about 200 MB); decide whether `THIS_IS_THE_FIGMA_EXPORT.jpg` goes in LFS or stays out of git | S |
-| F-8 | Clean up root leftovers (`Item.*`, `test.tscn`, `wall.*`, `key.glb`, root `.blend`) once confirmed unused | S |
+| F-7 | ✅ Removed the duplicate voice zips (byte-identical to the WAVs in LFS, ~85 MB); the Figma export is in `docs/`, tracked by LFS | S |
+| F-8 | ✅ Removed `test.tscn` (physics sandbox). Kept `Item.tscn` (used in `Game.tscn`) and the root `.blend`/`.dae`/`key.glb` (source art; move into `3D_Imports/` when someone has the editor open) | S |
 | F-9 | Consider moving `*.tscn` out of LFS so scene changes can be diffed and reviewed | M |
 
 ## SYS — Core systems

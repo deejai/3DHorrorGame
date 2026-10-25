@@ -86,7 +86,7 @@ Placeholders: anything without real art is built by `UtilityScripts/Placeholder.
 - `Views/`: main menu, intro (voicemail with subtitles), credits, inventory GUI, `Flashback/FlashbackPlayer.gd`.
 - `tests/`: the headless playthrough.
 - Assets: `Shaders/`, `Materials/`, `Textures/`, `Images/`, `Fonts/`, `Audio/`, `3D_Imports/` (raw source models).
-- `Item.gd/.tscn`, `test.tscn`, `wall.*`, `key.glb` and `horror_single_family_home_v2.blend` at the root are leftovers.
+- `Item.gd/.tscn` (a spinning sprite still placed in `Game.tscn`), and source art at the root: `wall.*`, `key.glb`, `horror_single_family_home_v2.blend`.
 
 ## Core mechanics
 
