@@ -1,0 +1,171 @@
+# Roadmap
+
+Work remaining to take the game from its current state to a shippable build. Story references (steps 0–15, flashbacks A–I) point to [STORY.md](STORY.md).
+
+Size: **S** ≈ under a day, **M** ≈ a few days, **L** ≈ a week or more (part-time estimates, rough). IDs are stable so tasks can be referenced in commits and issues.
+
+## Status (2026-10-24)
+
+**Done:** F-1 to F-6, SYS-1 to SYS-8, and every story step (ACT1, ACT2, ACT3) playable end to end with placeholder art. The headless playthrough (`tests/StoryPlaythrough.tscn`) completes the whole story. Also fixed: Mark's credit; added voicemail subtitles and a Continue button.
+
+**What "done" means here:** the logic, ghost behaviour, doors, items, checkpoints and flashbacks work. Everything that needs art, writing or recording is a labelled placeholder, so the open work is now mostly the WRITE, ART and AUDIO tracks plus a real playtest (SHIP-3). Nobody has played it with a mouse and keyboard yet; tuning (ghost speed, vision, timings, prop positions) needs a human pass in the editor.
+
+**Next:** F-7 to F-9, the WRITE decisions, then replacing placeholders. `Story/Locations.gd` should become Marker3D nodes placed in the editor.
+
+## Critical path
+
+```
+F (fixes) ─► SYS-1 sequencer ─┬─► SYS-2 ghost AI ─┬─► SYS-3 hiding ──┐
+                              │                   └─► SYS-4 camera ──┤
+                              └─► SYS-5 flashbacks ──────────────────┼─► ACT1 ─► ACT2 ─► ACT3 ─► SHIP
+                                  SYS-6 checkpoints ─────────────────┘
+WRITE (decisions) ── needed before ACT2/ACT3 content
+ART / AUDIO ── run in parallel; each ACT task lists what it consumes
+```
+
+Build the systems first. Every story step is a combination of the same handful of primitives, so after SYS-1…6 the act work is mostly scripting and placing things in levels.
+
+## F — Fixes and repo hygiene (do first)
+
+| ID | Task | Size |
+|---|---|---|
+| F-1 | Fix item pickup: `Player._process` uses `grab_ray.get_parent()` instead of `hovered_area.get_parent()` | S |
+| F-2 | `Player.use_item` reads `custom_message`; should be `custom_use_message` | S |
+| F-3 | `GameStateTracker`: unify on one dict (`eventDict`) and one key type; `is_triggered` currently never returns true | S |
+| F-4 | Gate the Space-toggles-ghost hack behind `Main.debug` | S |
+| F-5 | Add `$Credits/CreditMark` to `credits_array` in `CarTransition.gd` (Mark's credit never shows) | S |
+| F-6 | `AmbiencePlayer`: make `_ready` call `update_intensity()` instead of duplicating volumes | S |
+| F-7 | Remove the redundant zips in `Audio/Voice/polaroids/` (byte-identical to the LFS WAVs, about 200 MB); decide whether `THIS_IS_THE_FIGMA_EXPORT.jpg` goes in LFS or stays out of git | S |
+| F-8 | Clean up root leftovers (`Item.*`, `test.tscn`, `wall.*`, `key.glb`, root `.blend`) once confirmed unused | S |
+| F-9 | Consider moving `*.tscn` out of LFS so scene changes can be diffed and reviewed | M |
+
+## SYS — Core systems
+
+### SYS-1 Sequencer / story-state system — L
+Replace the hand-written `match` in `GameStateTracker.trigger_event` with data-driven steps. Provide the primitives the board lists:
+- spawn / despawn the ghost; give it a command (see SYS-2)
+- spawn / remove an object; enable / disable an interactable (flashback, speech, pickup)
+- lock / unlock / slam a door
+- play a scene, then return to the player, optionally moving the player or changing their state
+- play audio (voice line, sting, ambience mode)
+- wait for: trigger volume, interaction, item picked up, N-of-M flags, timer, ghost lost the player
+
+Story flags must be serializable (feeds SYS-6). Done when steps 0–2 are expressed in the new system with no special-case code in `Game.gd`.
+
+### SYS-2 Ghost AI — L
+- Vision: field-of-view cone plus line-of-sight raycast; "lost player" after 5 s without vision
+- Action queue: `move_to` (interrupted on sight; avoid recently used destinations), `chase_high` (resets recent moves), `chase_low`, `idle` (picks a `move_to`)
+- Spawn points, uptime/downtime, despawn when the player escapes
+- Search behaviour around hiding spots (pairs with SYS-3)
+- Footstep and floor-creak audio tied to movement; heartbeat intensity by distance
+- Keep the existing door traversal (`DoorNavLink`)
+
+### SYS-3 Hiding — M
+Hide spots (closets, under the bed, etc.) with enter/exit interaction and a camera change; the ghost can search them. Being caught → fail → restart from the beat's checkpoint (step 2 explicitly requires "restarts with the front door opening").
+
+### SYS-4 Camera item — M
+Equip from the inventory, flash with a cooldown, stun the ghost and make it flee. Needs a first-person held-item view (none exists yet). The tutorial moment is step 6.
+
+### SYS-5 Flashback / cutscene system — M
+Generalise `Cutscene.gd`: an image sequence or parallax layers (reuse `ThreePieceParallax.gd`), a voice track, a timeline of image changes, and subtitles. Polaroid pickup → flashback. Support "find in any order, play in fixed order" (the Act 2 rule: the Nth polaroid found always plays flashback N). Includes the glowing edge-line / sepia visual treatment and optionally the "demon faking the interaction" glow effect.
+
+### SYS-6 Checkpoints and save/load — M
+Implement the `save_game_state` / `load_game_state` stubs: story flags, inventory, door lock states, player transform, ghost state. Checkpoint at each milestone banner and before each fail-able beat.
+
+### SYS-7 Interaction UX — S
+Hover prompt ("E — Open", "E — Pick up"), crosshair, feedback text. `feedback_label` already exists.
+
+### SYS-8 Subtitles — S
+The game is driven by voice, so captions are needed for flashbacks, phone calls and Richard's lines. Shares its timeline data with SYS-5.
+
+## ACT1 — Steps 0–6
+
+| ID | Step | Work | Needs |
+|---|---|---|---|
+| A1-0 | 0 Voicemail | Exists (`Intro` + `phonecall.1.mp3` over the parallax art). Swap in final art | ART-1 |
+| A1-1 | 1 Arrival | Exists (car transition → house). Make sure the front door starts open | — |
+| A1-2 | 2 Explore | Set initial lock states (office, kid's room, side door locked) | SYS-1 |
+| A1-3 | 2 Wife picture | Master bedroom picture → flashback A; place the crowbar by the bed | SYS-5, ART-3, crowbar model |
+| A1-4 | 2 First encounter | Front door opens, keys set down, ghost walks upstairs; heartbeat; hide or restart; ghost lingers, laughs, leaves; washer and dryer stop | SYS-2, SYS-3, SYS-6, SFX |
+| A1-5 | 3/4 Keys & laundry | Keys on the living-room table; crowbar opens the laundry room; pick up the camera → flashback B | SYS-4, SYS-5 |
+| A1-6 | 5 Monologue walk | Richard's monologue timed to the walk to the front door; door slams | WRITE-4, VO-1, SFX |
+| A1-7 | 6 Kid's room | Crib + bear → flashback C; ghost corners the player; flash it with the camera; ghost flees; hide | SYS-2/3/4/5 |
+
+## ACT2 — Steps 7–12
+
+| ID | Step | Work | Needs |
+|---|---|---|---|
+| A2-1 | Free explore | Ghost despawns; unlock all doors except the side door and the office | SYS-1 |
+| A2-2 | 7/8 Polaroids | Place polaroids (master bedroom, dining room, fridge); fixed flashback order; after the 2nd, all doors close and the office opens | SYS-5, WRITE-3, ART-3 |
+| A2-3 | 9 Mirror | Upstairs bathroom mirror jumpscare; the mirror breaks and drops the office key | breakable mirror, SFX |
+| A2-4 | 10 Office | Office polaroid (phone call with the wife). Rule: the 3rd polaroid is upstairs and ends with the player pushed out of a window → hide in the playground | window-push sequence, playground area |
+| A2-5 | 11 Backyard | Backyard polaroid (Madeline being watched) | backyard/playground dressing |
+| A2-6 | 12 Laundry | Laundry polaroid (Billy's death) → "found all the pictures" | — |
+
+## ACT3 — Steps 13–15
+
+| ID | Step | Work | Needs |
+|---|---|---|---|
+| A3-1 | Rage | Objects fly around (physics impulses on props), shrill screech | SFX |
+| A3-2 | 13 Barricade | Run to the bathroom and barricade; ghost bangs on the door, goes quiet; prompt to leave | SYS-2, SFX |
+| A3-3 | 14 Attic | Dangling cord → attic; murdered Hicks; Madeline tied to a chair with a bag over her head; approach → final cutscene | attic level, character models/poses |
+| A3-4 | 15 Chase | Father and daughter run out of the house; ghost in `chase_high`; win condition | SYS-2, companion follow (new) |
+| A3-5 | Ending | Parallax + voiceover end cutscenes, credits | SYS-5, ART-1, VO |
+
+## WRITE — Open decisions (block content, not systems)
+
+| ID | Decision |
+|---|---|
+| WRITE-1 | Richard's surname (Mulligan vs Campbell) |
+| WRITE-2 | Act 2 → Act 3 transition and the Act 3 beats (board: "finish writing the flashbacks and game sequence") |
+| WRITE-3 | Which polaroid plays which flashback (D, E, F and the accident take have no assigned trigger) |
+| WRITE-4 | Richard's step-5 monologue script |
+| WRITE-5 | Crowbar (board) vs hatchet (code) |
+| WRITE-6 | Office: lockbox (act table) vs mirror key (flowchart) |
+| WRITE-7 | Opening: voicemail only, or keep the in-house callout triggers too |
+| WRITE-8 | What the demon says, if anything (Sam Grein is credited as Gemory) |
+
+## ART
+
+| ID | Asset |
+|---|---|
+| ART-1 | Final intro and ending parallax art (current intro uses placeholder sepia layers) |
+| ART-2 | Polaroid textures (front image per flashback, back) |
+| ART-3 | Flashback imagery for A–I in the edge-line / sepia style (only experiments exist in `Images/stable_diffusion/`) |
+| ART-4 | Models: crowbar, camera (held + pickup), teddy bear, crib, breakable mirror, attic ladder/cord, chair + bound figure, Hicks corpses |
+| ART-5 | Attic interior; backyard playground |
+| ART-6 | Demon refinement (current model: `ladymonstermodel`), stun/flee animations |
+| ART-7 | Lighting pass, flashlight decision |
+
+## AUDIO
+
+Recorded and in the repo: flashbacks A (dance), B (layoff), C (birthday), D (home late), E (police), F (drunk), the accident, G/H/I (Hicks scenes plus Merideth pickups), the voicemail, Richard's call-outs, scared lines and grunts. A full transcript-vs-script check is still pending.
+
+| ID | Work |
+|---|---|
+| VO-1 | Richard's monologue (step 5) and any new Act 3 lines |
+| VO-2 | Demon voice (Gemory), if WRITE-8 says it speaks |
+| SFX-1 | Front door open/slam, keys set down, washer/dryer stopping, heartbeat (placeholder exists: `firstencountercues.mp3`) |
+| SFX-2 | Camera flash, ghost stun/flee, mirror smash, shrill screech, objects flying, door banging, attic ladder |
+| SFX-3 | Player and ghost footsteps per surface, floor creaks |
+| MUS-1 | Assign music (unused so far: `ambient-horror-vibe`, `halloweenish-theme`, `life-is-strange-ish-theme`; `parasite-eve-ish-calm-buildup` is referenced in a scene) |
+
+## SHIP
+
+| ID | Task | Size |
+|---|---|---|
+| SHIP-1 | Main menu polish, settings (volume, mouse sensitivity, graphics) | M |
+| SHIP-2 | Performance pass (occlusion is set up; check the GL Compatibility renderer on low-end hardware) | M |
+| SHIP-3 | Full playtest, then fix | L |
+| SHIP-4 | Export builds (`export_presets.cfg` exists) | S |
+| SHIP-5 | Credits completion (title currently "Made Up Studio Name") | S |
+
+## Suggested order
+
+1. **F-1…F-6** (an afternoon).
+2. **SYS-1** sequencer, then port the existing steps 0–2 onto it.
+3. **SYS-2** ghost AI and **SYS-3** hiding together; prove them on A1-4 (first encounter), which is the core loop of the game.
+4. **SYS-5** flashbacks + **SYS-8** subtitles; prove them on A1-3 with the recorded dance take.
+5. **SYS-4** camera, then finish **ACT1** end-to-end. Playtest here, because Act 1 shows whether the game is fun.
+6. Meanwhile, resolve the **WRITE** items and start **ART-3** / **SFX**.
+7. **SYS-6** checkpoints, then **ACT2**, **ACT3**, **SHIP**.
