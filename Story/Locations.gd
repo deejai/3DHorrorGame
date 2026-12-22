@@ -46,7 +46,7 @@ const ATTIC_CORD := Vector3(-0.48, UP, -0.98)
 # Backyard (below the office window)
 const BELOW_OFFICE_WINDOW := Vector3(3.2, 0.0, -6.2)
 const PLAYGROUND := Vector3(0.2, 0.0, -8.4)
-const PLAYGROUND_HIDE := Vector3(2.78, 0.0, -8.82)
+const PLAYGROUND_HIDE := Vector3(1.75, 0.0, -9.5) # the solid part of the playhouse
 
 # Placeholder attic, built far above the house until the real attic exists
 const ATTIC_ORIGIN := Vector3(0.0, 40.0, 0.0)

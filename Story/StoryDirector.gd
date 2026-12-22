@@ -86,7 +86,8 @@ func start():
         if Main.debug or OS.has_feature("headless"):
             printerr("[story] beat: ", beat.id)
         await beat.act.run(beat.id)
-        if not is_inside_tree():
+        # Caught as the beat ended: don't start or save the next one
+        if failing or not is_inside_tree():
             return
 
 func _unhandled_input(event):

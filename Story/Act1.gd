@@ -20,10 +20,10 @@ func _init(director: StoryDirector):
 ## Where to put the player when a checkpoint resumes at this beat: [position, yaw]
 func start_position(id: String):
     match id:
-        "explore": return [Locations.FRONT_DOOR_INSIDE, 180.0]
+        "explore": return [Locations.FRONT_DOOR_INSIDE, 0.0]
         "first_encounter": return [Locations.MASTER_BEDROOM, 0.0]
         "keys_and_camera", "monologue": return [Locations.UPSTAIRS_HALL, 180.0]
-        "kids_room": return [Locations.FRONT_DOOR_INSIDE, 180.0]
+        "kids_room": return [Locations.FRONT_DOOR_INSIDE, 0.0]
     return null
 
 func run(id: String) -> void:
@@ -235,4 +235,3 @@ func kids_room() -> void:
     d.objective("")
     await d.say("Richard", "Okay.", "res://Audio/Voice/Richard/sighs_oks_etc/ok.mp3")
     d.remove(hide)
-    d.remove(crib)

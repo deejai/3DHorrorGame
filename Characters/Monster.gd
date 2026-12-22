@@ -32,6 +32,7 @@ const HEAD_HEIGHT: float = 1.4
 
 var is_traversing_door: bool = false
 var door_assembly_being_traversed: DoorAssembly = null
+var clock: float = 0.0
 var door_traversal_points: Array[Vector3]
 # How close to the far side counts as through: half a metre past the door
 var door_exit_distance: float = 1.0
@@ -82,10 +83,12 @@ func update_footsteps(delta):
         steps.play()
         step_time = 0.55 / clampf(speed / WALK_SPEED, 1.0, 2.5)
 
+# Game time, so pausing doesn't make it lose the player
 func now() -> float:
-    return Time.get_ticks_msec() / 1000.0
+    return clock
 
 func _physics_process(delta):
+    clock += delta
     if not active:
         return
 

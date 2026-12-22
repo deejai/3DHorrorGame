@@ -12,7 +12,7 @@ extends Node
 ## Interactions are called directly (no aiming), so this checks story logic,
 ## navigation and placement, not controls or visuals.
 
-const BEAT_TIMEOUT := 300.0   # simulated seconds
+var beat_timeout: float = 300.0   # simulated seconds
 
 var game: Game
 var game_scene: PackedScene # kept so the menu at the end doesn't load it again
@@ -148,7 +148,7 @@ func _physics_process(delta):
     beat_time += delta
     if director.current_beat != beat:
         _on_beat_started(director.current_beat)
-    if beat != "" and beat_time > BEAT_TIMEOUT:
+    if beat != "" and beat_time > beat_timeout:
         finish(false, "beat '%s' timed out at step %d (objective: '%s')" % [beat, step, game.player.gui.objective_label.text])
         return
     if director.failing:
@@ -231,6 +231,8 @@ func act():
                 if planks:
                     use_node(planks)
                 next()
+            elif step == 3 and director.house_node("PBR Wooden Planks"):
+                step = 0 # an E didn't register, for example with the inventory open
             elif step == 3 and use_prop("Item_camera"):
                 next()
         "monologue":
@@ -246,6 +248,8 @@ func act():
                     return
                 open_door(director.door("CommonInsideDoorKidsRoom"))
                 next()
+            elif step == 1 and director.door("CommonInsideDoorKidsRoom").locked:
+                step = 0 # E didn't register, for example with the inventory open
             elif step == 1 and use_prop("teddy_bear"):
                 next()
             elif step == 2 and ghost.active:

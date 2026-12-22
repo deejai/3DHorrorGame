@@ -35,7 +35,7 @@ func interact():
         player_exited.emit()
     else:
         occupied = true
-        entered_at = Time.get_ticks_msec() / 1000.0
+        entered_at = Main.game.ghost.now()
         player.enter_hiding(self)
         player_entered.emit()
 

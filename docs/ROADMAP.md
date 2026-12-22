@@ -18,6 +18,8 @@ Size: **S** ≈ under a day, **M** ≈ a few days, **L** ≈ a week or more (par
 
 **2026-12-22, whole-project review:** about 35 issues found and fixed (see the commits of that day). Nobody has played these changes by hand yet.
 
+**2026-12-22, second round:** a careless-player bot (`tests/WanderingPlaythrough.tscn`) and another review found nine more, now fixed: fences without collision, the mirror scare appearing behind the player, a hiding prompt that vanished up close, the crib disappearing, pausing making the demon give up, found photos not saved.
+
 ## Critical path
 
 ```

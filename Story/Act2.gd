@@ -104,6 +104,8 @@ func _on_set_photo(spot: String):
     if found.size() == 1:
         await d.say("Richard", "This is ours. It was in Christy's car.")
     await d.flashback(memory)
+    # The next checkpoint is only after the third photo
+    GameStateTracker.save_game_state()
     d.player.frozen = false
     set_photo_found.emit()
 
@@ -126,9 +128,9 @@ func free_explore() -> void:
 func family_photos() -> void:
     d.objective("Look for photographs")
     while set_found_count() < SET_SPOTS.size():
-        await set_photo_found
         if set_found_count() == 2:
             glimpse_christina()
+        await set_photo_found
 
 func mirror() -> void:
     # Step 9: every door slams. Christina looks out of the bathroom mirror, then
@@ -154,6 +156,9 @@ func mirror() -> void:
     await d.wait(0.6)
 
     # Jumpscare: the demon's face in the glass, a flash, the mirror breaks
+    # Back a step if he's right up against the glass, or it would appear behind him. The flash hides it.
+    if d.player.position.x < -3.3:
+        d.player.teleport(Locations.UPSTAIRS_BATHROOM + Vector3(0.6, 0.8, -0.2), 90.0)
     d.ghost.spawn_at(Locations.BATHROOM_MIRROR + Vector3(0.9, 0.3, 0.0))
     d.ghost.can_catch = false
     d.ghost.linger(0.0)
@@ -189,7 +194,9 @@ func office() -> void:
     fade.tween_property(d.player.gui.fade_rect, "color:a", 0.0, 0.8)
 
     # Hide in the playground until it gives up
-    var hide: HideSpot = d.spawn_hide_spot("playground house", Locations.PLAYGROUND_HIDE, Vector3(1.6, 1.8, 1.6))
+    var hide: HideSpot = d.spawn_hide_spot("playground house", Locations.PLAYGROUND_HIDE, Vector3(2.6, 1.8, 0.8))
+    # Crouching behind the top of the slide, where he can see out
+    hide.view_offset = Vector3(-0.25, 0.33, 0.0)
     d.set_heartbeat(true)
     d.objective("Hide in the playground!")
     # A few seconds to get out of sight, then it comes out of the kitchen door

@@ -15,8 +15,8 @@ func _init(director: StoryDirector):
 
 func start_position(id: String):
     match id:
-        "rage": return [Locations.LAUNDRY_ROOM, 90.0]
-        "fake_family", "attic": return [Locations.UPSTAIRS_BATHROOM, 0.0]
+        "rage": return [Locations.LAUNDRY_ROOM, -60.0]
+        "fake_family", "attic": return [Locations.UPSTAIRS_BATHROOM, -90.0]
         "escape", "ending": return [Locations.UPSTAIRS_HALL, 180.0]
     return null
 
@@ -121,6 +121,9 @@ func escape() -> void:
     d.place(madeline, Locations.UPSTAIRS_HALL + Vector3(0.6, 0.0, 0.6))
     d.door("FrontDoor").unlock()
     d.door("FrontDoor").set_open(true)
+    # The fenced backyard is a dead end
+    d.door("GlassWindowDoor").set_open(false)
+    d.door("GlassWindowDoor").lock()
     d.objective("Get Madeline out of the house!")
     d.play_music("res://Audio/Music/halloweenish-theme.mp3")
     d.set_heartbeat(true)
@@ -145,7 +148,6 @@ func ending() -> void:
 
 # ---------------------------------------------------------------- set dressing
 
-## Spawns loose boxes near `local_position` and hurls them around.
 # What flies off the shelves, and its size
 const JUNK: Dictionary = {
     "Soup Jar": Vector3(0.08, 0.12, 0.08),
@@ -153,6 +155,7 @@ const JUNK: Dictionary = {
     "Trash can": Vector3(0.31, 0.61, 0.31),
 }
 
+## Spawns loose things near `local_position` and hurls them around.
 func throw_junk(local_position: Vector3, count: int):
     for i in range(count):
         var body := RigidBody3D.new()
