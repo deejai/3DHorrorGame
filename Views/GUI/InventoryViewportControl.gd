@@ -62,6 +62,9 @@ func go_to_first_item():
     set_nextprev_buttons()
 
 func go_to_item_relative(offset: int):
+    if Main.game.player.inventory_items.is_empty():
+        return
+
     if is_instance_valid(object):
         object.rotation = object.rotation_offset
     var current_slot = Main.game.player.inventory_items.values().find(object)

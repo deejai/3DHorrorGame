@@ -162,10 +162,10 @@ func _input(event):
     if not inventory_canvas_node.visible:
         if event is InputEventMouseMotion:
             # up and down camera rotation
-            camera_node.rotation.x = clampf(camera_node.rotation.x - (event.relative.y * Settings.mouse_sensitivity * PI/1000), -PI/2, PI/2)
+            camera_node.rotation.x = clampf(camera_node.rotation.x - (event.screen_relative.y * Settings.mouse_sensitivity * PI/1000), -PI/2, PI/2)
 
             # left right body rotation
-            rotation.y = rotation.y - (event.relative.x * Settings.mouse_sensitivity * PI/1000)
+            rotation.y = rotation.y - (event.screen_relative.x * Settings.mouse_sensitivity * PI/1000)
 
 # False when a wall, floor or closed door is between the camera and the thing
 func can_reach(area: InteractiveArea):
@@ -204,6 +204,7 @@ func use_item(name: String):
         inventory_items.erase(name)
         item_to_use.queue_free()
         position_items_in_inventory()
+        inventory_control_node.go_to_first_item()
         return true
     else:
         return false
@@ -240,9 +241,12 @@ func try_flash():
 
     var ghost = Main.game.ghost
     if ghost.active and ghost.global_position.distance_to(global_position) < FLASH_RANGE:
-        var to_ghost: Vector3 = (ghost.global_position - camera_node.global_position).normalized()
+        var to_ghost: Vector3 = ghost.global_position - camera_node.global_position
         var facing: Vector3 = -camera_node.global_transform.basis.z
-        if facing.dot(to_ghost) > 0.6:
+        # Only the direction along the floor counts: the demon's origin is at its feet
+        to_ghost.y = 0.0
+        facing.y = 0.0
+        if facing.normalized().dot(to_ghost.normalized()) > 0.6:
             ghost.stun()
 
 func is_hidden() -> bool:

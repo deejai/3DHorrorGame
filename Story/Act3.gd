@@ -47,7 +47,8 @@ func rage() -> void:
     await d.say("", "The whole house screams. Things fly off the shelves.")
     d.objective("Get upstairs to the bathroom! Barricade the door!")
     d.set_heartbeat(true)
-    var bathroom := d.spawn_trigger("bathroom barricade", Locations.UPSTAIRS_BATHROOM, Vector3(1.6, 2.0, 1.6))
+    # Small and away from the doorway, so the door never slams with Richard outside
+    var bathroom := d.spawn_trigger("bathroom barricade", Locations.UPSTAIRS_BATHROOM, Vector3(0.6, 2.0, 0.8))
     chase_from_behind(bathroom)
     await d.wait_for_trigger(bathroom)
     d.remove(bathroom)
@@ -96,7 +97,7 @@ func attic() -> void:
     # The cord hangs from the hall ceiling down to eye level
     var cord: StoryProp = StoryProp.create("attic cord", "cylinder", Vector3(0.03, 0.9, 0.03), Color(0.8, 0.75, 0.6),
         "Pull the attic cord")
-    d.place(cord, d.ceiling_above(Locations.ATTIC_CORD) + Vector3.DOWN * 0.9, 0.0, false)
+    d.place(cord, d.ceiling_above(Locations.ATTIC_CORD) + Vector3.DOWN * 1.2, 0.0, false)
     await cord.interacted
     # The ladder creaks down (a door creak from the cue track) and hits the floor
     await d.play_clip(StoryDirector.FIRST_ENCOUNTER_CUES, 20.3, 21.3)
@@ -108,7 +109,7 @@ func attic() -> void:
     var fade := d.player.gui.create_tween()
     fade.tween_property(d.player.gui.fade_rect, "color:a", 0.0, 1.0)
     d.objective("")
-    await d.say("Richard", "Oh god. Oh god...", "res://Audio/Voice/Richard/scared/oh_fuck.mp3")
+    await d.say("Richard", "Oh, fuck.", "res://Audio/Voice/Richard/scared/oh_fuck.mp3")
     await d.wait_for_trigger(madeline_trigger)
     await d.flashback("ATTIC")
 
@@ -135,6 +136,10 @@ func ending() -> void:
     d.objective("")
     await d.flashback("ENDING")
     GameStateTracker.clear_save()
+    AudioManager.ambience_player.stop()
+    # If the game was resumed at this beat, the fade from loading may still be running
+    while Main.transition_node.mouse_screen.visible:
+        await d.wait(0.2)
     Main.transition_node.transition_to(load("res://Views/MainMenu/MainMenu.tscn"), 3.0)
 
 # ---------------------------------------------------------------- set dressing

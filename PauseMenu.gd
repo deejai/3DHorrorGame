@@ -6,6 +6,7 @@ const TITLE_THEME = preload("res://Fonts/Title.tres")
 
 func _ready():
     process_mode = Node.PROCESS_MODE_ALWAYS
+    layer = 60 # above the HUD's fades
     visible = false
     build_settings()
 
@@ -14,6 +15,7 @@ func _process(delta):
         toggle_pause()
 
 func _on_quit_button_pressed():
+    Settings.save()
     get_tree().quit()
 
 func _on_cancel_button_pressed():
@@ -22,7 +24,8 @@ func _on_cancel_button_pressed():
 func toggle_pause():
     visible = !visible
     get_tree().paused = visible
-    Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if visible else Input.MOUSE_MODE_CAPTURED
+    var inventory_open: bool = get_parent().inventory_canvas_node.visible
+    Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if visible or inventory_open else Input.MOUSE_MODE_CAPTURED
     if not visible:
         Settings.save()
 

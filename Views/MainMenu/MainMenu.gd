@@ -7,6 +7,7 @@ var game_scene: PackedScene = preload("res://Game.tscn")
 
 func _ready():
     Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+    AudioManager.ambience_player.stop()
     if GameStateTracker.has_save():
         # "Continue" is a copy of the Enter button, placed just below it
         var continue_button: Button = enter_button.duplicate(0)

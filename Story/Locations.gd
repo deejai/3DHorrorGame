@@ -38,7 +38,7 @@ const KIDS_CRIB := Vector3(-3.0, UP, 0.7)
 const KIDS_HIDE := Vector3(-3.9, UP, 2.5)
 const KIDS_BED_POLAROID := Vector3(-2.4, UP, 3.1)
 const OFFICE_DESK := Vector3(3.7, UP, -3.6)
-const UPSTAIRS_BATHROOM := Vector3(-3.5, UP, -3.2)
+const UPSTAIRS_BATHROOM := Vector3(-3.6, UP, -4.1) # the middle of the floor between the door, the sink and the tub
 const BATHROOM_MIRROR := Vector3(-4.8, UP, -4.3) # on the wall above the sink cabinet
 const ATTIC_CORD := Vector3(-0.48, UP, -0.98)
 

@@ -10,6 +10,7 @@ const BEATS := ["arrival", "explore", "first_encounter", "keys_and_camera", "mon
 
 var d: StoryDirector
 var washer_dryer: AudioStreamPlayer3D = null
+var wardrobe: HideSpot = null
 
 func _init(director: StoryDirector):
     d = director
@@ -41,10 +42,11 @@ func restore(id: String):
             set_initial_locks()
             start_washer_dryer()
         "explore":
-            pass
+            spawn_wardrobe()
         "first_encounter":
             d.set_node_enabled(keys_node(), true)
             d.remove(washer_dryer)
+            d.remove(wardrobe)
         "keys_and_camera":
             d.remove(d.house_node("PBR Wooden Planks"))
             d.door("LaundryRoomDoor").unlock()
@@ -73,6 +75,11 @@ func start_washer_dryer():
     washer_dryer.unit_size = 4.0
     d.place(washer_dryer, Locations.LAUNDRY_ROOM)
     washer_dryer.play()
+
+# In the room before the player is, so a solid box never appears on top of him
+func spawn_wardrobe():
+    if wardrobe == null:
+        wardrobe = d.spawn_hide_spot("wardrobe", Locations.MASTER_HIDE, 180.0)
 
 func set_initial_locks():
     # Board, step 2: office and kid's room locked, both bathrooms open,
@@ -105,6 +112,7 @@ func arrival() -> void:
 func explore() -> void:
     # Step 2: nothing downstairs; the picture of Christina in the master bedroom.
     d.objective("Search the house for Madeline")
+    spawn_wardrobe()
     var picture := d.spawn_prop("framed photo of Christina", "box", Vector3(0.3, 0.4, 0.05),
         Color(0.55, 0.42, 0.3), "Look at the photo", Locations.MASTER_PICTURE, 200.0)
     await picture.interacted
@@ -115,7 +123,8 @@ func explore() -> void:
 func first_encounter() -> void:
     # Step 2, continued: someone comes in the front door. Hide or start over.
     d.objective("")
-    var hide := d.spawn_hide_spot("wardrobe", Locations.MASTER_HIDE, 180.0)
+    spawn_wardrobe()
+    var hide: HideSpot = wardrobe
     # The cue track opens with the front door, three steps and the keys
     d.door("FrontDoor").set_open(true)
     d.set_heartbeat(true)

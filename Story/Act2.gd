@@ -189,10 +189,13 @@ func office() -> void:
     d.ghost.flee_point_local = Locations.KITCHEN_DOOR_OUTSIDE
     d.ghost.spawn_at(Locations.KITCHEN_DOOR_OUTSIDE + Vector3.UP * 0.3)
     await d.ghost_walk(Locations.PLAYGROUND)
-    d.ghost.linger(5.0, true)
-    await d.wait(5.0)
-    d.ghost.flee()
-    await d.ghost.fled
+    # A camera flash sends it away early
+    if d.ghost.active:
+        d.ghost.linger(5.0, true)
+        await d.wait(5.0)
+    if d.ghost.active:
+        d.ghost.flee()
+        await d.ghost.fled
     d.set_heartbeat(false)
     if d.player.is_hidden():
         d.objective("Leave the hiding spot")

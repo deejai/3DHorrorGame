@@ -5,11 +5,15 @@ class_name Game
 @onready var player: Player = $Player
 @onready var ghost: Ghost = $Monster
 @onready var environment: Environment = $WorldEnvironment.environment
-@onready var scene_brightness: float = environment.adjustment_brightness
+# Every load of this scene shares one environment, so its own brightness is read once
+static var scene_brightness: float = -1.0
 
 var director: StoryDirector
 
 func _ready():
+    Main.game = self
+    if scene_brightness < 0.0:
+        scene_brightness = environment.adjustment_brightness
     AudioManager.ambience_player.play()
 
     if Main.debug:

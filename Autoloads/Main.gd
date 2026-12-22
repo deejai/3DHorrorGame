@@ -1,6 +1,7 @@
 extends Node
 
-@export var debug: bool = true
+# Skips the intro, speeds the player up and turns on the debug keys. Never on in a release build.
+@export var debug: bool = false
 
 @onready var transition_node: TransitionNode = $CanvasLayer/TransitionNode
 
@@ -9,6 +10,7 @@ var game
 var in_cutscene: bool = false
 
 func _ready():
+    debug = debug and OS.is_debug_build()
     Settings.load_and_apply()
 
 

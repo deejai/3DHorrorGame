@@ -136,6 +136,7 @@ func play(data: Dictionary) -> void:
     await tween.finished
 
     if data.has("track"):
+        hint_label.text = "[Space] skip scene"
         await play_track(data)
     else:
         for i in range(data.lines.size()):

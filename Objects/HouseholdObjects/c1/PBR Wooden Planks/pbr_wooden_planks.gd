@@ -3,7 +3,8 @@ extends Node3D
 @export var blocked_door: DoorAssembly = null
 
 func _ready():
-    pass
+    for area in find_children("*", "InteractiveArea", true, false):
+        area.prompt = "Pry off the boards"
 
 func _process(delta):
     pass
@@ -11,10 +12,15 @@ func _process(delta):
 func interact():
     if Main.game.player.use_item("hatchet"):
         if blocked_door:
-            # TODO: Play breaking noise
-            # TODO: Unlock door
             blocked_door.locked = false
+
+        # Placeholder for the boards breaking
+        var crack: AudioStreamPlayer = AudioStreamPlayer.new()
+        crack.stream = SynthSounds.slam()
+        crack.pitch_scale = 1.8
+        Main.game.add_child(crack)
+        crack.play()
+        crack.finished.connect(crack.queue_free)
         queue_free()
     else:
-        #TODO: Play other noise
-        pass
+        Main.game.player.gui.generate_feedback("Boarded up. I need something to pry these off.")

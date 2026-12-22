@@ -33,6 +33,8 @@ const HEAD_HEIGHT: float = 1.4
 var is_traversing_door: bool = false
 var door_assembly_being_traversed: DoorAssembly = null
 var door_traversal_points: Array[Vector3]
+# How close to the far side counts as through: half a metre past the door
+var door_exit_distance: float = 1.0
 var active = false
 
 var mode: Mode = Mode.INACTIVE
@@ -94,10 +96,11 @@ func _physics_process(delta):
     if is_traversing_door:
         var mypos_2d: Vector2 = Vector2(global_position.x, global_position.z)
         var targetpos_2d: Vector2 = Vector2(door_traversal_points[0].x, door_traversal_points[0].z)
-        if mypos_2d.distance_squared_to(targetpos_2d) < 0.03 + (1.0 if len(door_traversal_points) == 1 else 0.0):
-            door_assembly_being_traversed.being_traversed_by_npc = false
+        if mypos_2d.distance_to(targetpos_2d) < (door_exit_distance if len(door_traversal_points) == 1 else 0.17):
             door_traversal_points.pop_front()
+            # The door is held open until the demon is all the way through
             if door_traversal_points.is_empty():
+                door_assembly_being_traversed.being_traversed_by_npc = false
                 is_traversing_door = false
 
     if mode in [Mode.LINGER, Mode.STUNNED]:
@@ -288,6 +291,7 @@ func _on_navigation_agent_3d_link_reached(details):
         door_assembly_being_traversed = link.door_assembly
         door_assembly_being_traversed.being_traversed_by_npc = true
         door_traversal_points = [details.link_entry_position, details.link_exit_position]
+        door_exit_distance = maxf(0.17, flat_distance(link.global_position, details.link_exit_position) - 0.5)
 
 func despawn():
     if is_traversing_door and door_assembly_being_traversed:

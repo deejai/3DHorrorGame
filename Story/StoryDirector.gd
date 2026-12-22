@@ -143,8 +143,9 @@ func wait_for_trigger(trigger: PlayerTrigger) -> void:
 func ghost_walk(local_position: Vector3, look_for_player: bool = true) -> void:
     while true:
         ghost.walk_to(local_position, look_for_player)
-        var result := await SignalRace.first([ghost.arrived, ghost.search_finished])
-        if result == 0 or not is_inside_tree():
+        var result := await SignalRace.first([ghost.arrived, ghost.search_finished, ghost.fled])
+        # Arrived, or flashed away. After a search it carries on to the point.
+        if result != 1 or not is_inside_tree():
             return
 
 ## Chases until the player flashes it away (returns true) or it gives up (false).
@@ -335,6 +336,9 @@ func give_placeholder_item(lookup_name: String, display_name: String, color: Col
 
 func remove(node: Node):
     if is_instance_valid(node):
+        # Never delete a hiding place with the player still inside
+        if node == player.hide_spot:
+            player.exit_hiding()
         node.queue_free()
 
 func set_node_enabled(node: Node3D, enabled: bool):

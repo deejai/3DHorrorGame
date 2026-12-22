@@ -26,9 +26,10 @@ If a `.tscn` starts with `version https://git-lfs...`, LFS has not been pulled. 
 
 - Open `project.godot` in the Godot 4.3 editor and press F5. The main scene is `res://Views/MainMenu/MainMenu.tscn`.
 - **Automated playthrough:** `godot --headless --path . res://tests/StoryPlaythrough.tscn --fixed-fps 60`. A bot plays the whole story (interactions, hiding, flashing the ghost, triggers) and exits non-zero if a beat stalls or the player gets caught. It also prints a location report (floor height, navmesh distance, stuck-in-geometry) for every point in `Story/Locations.gd`. Run it after any story, ghost or level change. It calls interactions directly, so it doesn't test aiming, controls or visuals.
+- **Use Godot 4.3.** `godot` on Dave's desktop is 4.8; the 4.3 binary is `~/.cache/godot43/Godot_v4.3-stable_linux.x86_64`.
 - **Walking playthrough:** `godot --headless --path . res://tests/WalkingPlaythrough.tscn --fixed-fps 60`. The same bot, but it uses the real controls: it walks, opens doors, aims, presses E and F, and runs from the demon. It lists every place a player would get stuck (`STUCK` lines) and fails if there are any. `START_BEAT=<beat id>` works for both bots. Run both after any story, ghost, door or level change.
 - Parse check everything: `godot --headless --path . --editor --quit` and look for `SCRIPT ERROR` / `Parse Error`.
-- `Main.debug` (exported on `Autoloads/Main.tscn`, defaults to `true`) skips the intro, sets player speed to 8, and enables debug keys: **N** jumps to the next story checkpoint (reloads the game there), **G** toggles the ghost, **V** toggles third person.
+- `Main.debug` (a checkbox on `Autoloads/Main.tscn`, off by default and always off in release builds) skips the intro, sets player speed to 8, and enables debug keys: **N** jumps to the next story checkpoint (reloads the game there), **G** toggles the ghost, **V** toggles third person.
 
 ## Scene flow
 

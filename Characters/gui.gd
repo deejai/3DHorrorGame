@@ -43,6 +43,8 @@ func _ready():
     move_child(hiding_rect, 0)
     flash_rect = make_overlay(Color(1, 1, 1, 0))
     fade_rect = make_overlay(Color(0, 0, 0, 0))
+    # Subtitles stay readable over a fade to black
+    move_child(subtitle_label, get_child_count() - 1)
 
     center_label = make_label(48, HORIZONTAL_ALIGNMENT_CENTER)
     center_label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
