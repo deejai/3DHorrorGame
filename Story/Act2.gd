@@ -22,6 +22,7 @@ const SET_SPOTS := {
 
 var d: StoryDirector
 var set_props: Dictionary = {}
+var offering_box: StoryProp = null
 signal set_photo_found
 
 func _init(director: StoryDirector):
@@ -61,6 +62,10 @@ func restore(id: String):
         "laundry_photo":
             d.give_placeholder_item("necklace", "Christina's Necklace", Color(0.75, 0.77, 0.8))
             d.use_scene(d.player.inventory_items["necklace"], "Necklace")
+            d.player.use_item("mystery_key")
+            spawn_offering_box()
+            offering_box.interactive_area.enabled = false
+            offering_box.get_node("OfferingBox/Lid").rotation.x = -1.9
 
 # ---------------------------------------------------------------- helpers
 
@@ -69,6 +74,31 @@ func unlock_house():
     for name in StoryDirector.ALL_DOORS:
         if name not in ["GlassWindowDoor", "CommonInsideDoorOffice", "FrontDoor"]:
             d.door(name).unlock()
+
+func spawn_offering_box():
+    offering_box = d.spawn_prop("offering box", "box", Vector3(0.34, 0.14, 0.22), Color(0.13, 0.07, 0.05), "Open the box",
+        Locations.OFFERING_BOX, Locations.OFFERING_BOX_YAW)
+    d.use_scene(offering_box, "OfferingBox")
+
+# The Hicks locked away what they took from Christina for the ritual
+func open_offering_box():
+    offering_box.interactive_area.enabled = true
+    d.objective("Open the box")
+    await offering_box.interacted
+    while not d.player.use_item("mystery_key"):
+        d.objective("Find the heart-shaped key on the dining table")
+        await d.say("", "It's locked. The keyhole is shaped like a heart.")
+        if not d.player.has_item("mystery_key"):
+            await d.wait_for_item("mystery_key")
+            d.objective("Open the box in the laundry room")
+        await offering_box.interacted
+
+    offering_box.interactive_area.enabled = false
+    d.play_clip(StoryDirector.FIRST_ENCOUNTER_CUES, 20.3, 21.3)
+    var lid: Node3D = offering_box.get_node("OfferingBox/Lid")
+    while lid.rotation.x > -1.9:
+        lid.rotation.x -= 0.08
+        await d.wait(0.02)
 
 func spawn_broken_mirror():
     var mirror_prop: StoryProp = d.spawn_prop("broken mirror", "box", Vector3(0.7, 0.9, 0.05), Color(0.3, 0.33, 0.35), "",
@@ -236,13 +266,17 @@ func laundry_photo() -> void:
     # Step 12, then the turning point: Richard takes back the necklace the Hicks
     # stole from the car, and the demon loses its temper.
     d.objective("Go in through the kitchen and check the laundry room")
+    spawn_offering_box()
+    offering_box.interactive_area.enabled = false
     var photo: StoryTrigger = d.spawn_polaroid("laundry room", Locations.LAUNDRY_ROOM)
     await photo.interacted
     d.remove(photo)
     await d.flashback("I")
+    await open_offering_box()
     var necklace: InventoryItem = d.spawn_item("necklace", "Christina's Necklace", Vector3(0.12, 0.02, 0.12), Color(0.75, 0.77, 0.8),
         Locations.LAUNDRY_ROOM)
     d.use_scene(necklace, "Necklace")
+    necklace.position = offering_box.position + Vector3.UP * 0.07
     d.objective("Take Christina's necklace")
     await d.wait_for_item("necklace")
     await d.say("Richard", "She never took this off.")

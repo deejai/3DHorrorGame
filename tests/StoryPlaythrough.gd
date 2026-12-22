@@ -283,6 +283,10 @@ func act():
         "laundry_photo":
             if use_prop("Polaroid_") or use_prop("Item_necklace"):
                 next(1.0)
+            elif prop("Prop_offering_box") and prop("Prop_offering_box").interactive_area.enabled:
+                if player.has_item("mystery_key") or not use_prop("Key2"):
+                    use_prop("Prop_offering_box")
+                next(1.0)
         "rage":
             if step == 0:
                 next(2.0)

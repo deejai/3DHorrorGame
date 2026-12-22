@@ -83,7 +83,21 @@ func spawn_wardrobe():
     if wardrobe == null:
         wardrobe = d.spawn_hide_spot_in("wardrobe", d.house_node("Old closet"))
 
+# It lies on the dining table from the start and opens the offering box in Act 2.
+# In Game.tscn it belongs to the planks, and would disappear with them.
+func place_heart_key():
+    var key: InventoryItem = d.house_node("PBR Wooden Planks/Key2")
+    key.reparent(d.objects)
+    if GameStateTracker.flags.get("heart_key", false):
+        d.give_item(key)
+        return
+
+    await d.wait_for_item("mystery_key")
+    GameStateTracker.flags["heart_key"] = true
+    GameStateTracker.save_game_state()
+
 func set_initial_locks():
+    place_heart_key()
     kids_wardrobe = d.spawn_furniture("res://Objects/HouseholdObjects/c1/Old closet/Old closet.tscn", Locations.KIDS_HIDE, 90.0)
     crib = d.spawn_furniture("res://Objects/StoryProps/Crib.tscn", Locations.KIDS_CRIB, 0.0)
     # Board, step 2: office and kid's room locked, both bathrooms open,
