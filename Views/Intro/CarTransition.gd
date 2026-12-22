@@ -21,6 +21,7 @@ var credits_index: int = 0
 var skipped: bool = false
 
 func _ready():
+    SkipHint.add_to(self)
     for label in credits_array:
         label.modulate.a = 0.0
         label.visible = true
@@ -58,7 +59,7 @@ func _process(delta):
         $CarSounds.volume_db -= 6.5 * delta
 
 func _input(event):
-    if event is InputEventMouseButton:
+    if event is InputEventMouseButton or event.is_action_pressed("ui_accept"):
         Main.transition_node.transition_to(house_scene)
 
 

@@ -17,6 +17,7 @@ const SUBTITLES := [
 var subtitle_label: Label
 
 func _ready():
+    SkipHint.add_to(self)
     var layer := CanvasLayer.new()
     add_child(layer)
     subtitle_label = Label.new()
@@ -46,5 +47,5 @@ func _on_timer_timeout():
     Main.transition_node.transition_to(car_transition_scene)
 
 func _input(event: InputEvent):
-    if event is InputEventMouseButton:
+    if event is InputEventMouseButton or event.is_action_pressed("ui_accept"):
         Main.transition_node.transition_to(car_transition_scene)
