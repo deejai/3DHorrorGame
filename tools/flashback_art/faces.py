@@ -8,7 +8,7 @@ rec = cv2.FaceRecognizerSF.create(D + "/sface.onnx", "")
 def faces(path):
     i = cv2.imread(path); i = cv2.resize(i, None, fx=2, fy=2, interpolation=cv2.INTER_CUBIC)
     det = cv2.FaceDetectorYN.create(D + "/yunet.onnx", "", (i.shape[1], i.shape[0]), 0.6); _, f = det.detect(i)
-    return [(x[:2] + x[2:4] / 2, x[2], rec.feature(rec.alignCrop(i, x)).copy()) for x in (f if f is not None else [])]
+    return [(x[:2] + x[2:4] / 2, x[2], rec.feature(rec.alignCrop(i, x)).copy()) for x in (f if f is not None else []) if x[-1] > 0.8]
 a, b = faces(sys.argv[1]), faces(sys.argv[2]); ok = True
 for c, size, v in a:
     near = [(rec.match(v, w, cv2.FaceRecognizerSF_FR_COSINE), np.linalg.norm(c - d)) for d, _, w in b if np.linalg.norm(c - d) < size * 1.2]
