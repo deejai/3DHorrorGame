@@ -19,7 +19,7 @@
    "c1.png",
    "christina.png"
   ],
-  "prompt": "Edit image 1: add one woman kneeling just behind the girl on the left side, one hand on the girl's back, smiling warmly at the dollhouse. She is exactly the woman from image 2: her round freckled face, hazel eyes and shoulder-length wavy light brown hair, wearing a thin silver necklace with a small diamond-shaped pendant, in a soft blue blouse. There are exactly two people in the picture now: the girl and the woman. Change nothing else: keep every other person, their faces, their hands, the room and the light of image 1 exactly as they are. A real 35mm film photograph, natural skin, correct hands with five fingers. Keep the room, the furniture, the camera position and the light of image 1 exactly as they are."
+  "prompt": "Edit image 1: add one woman standing on the right between the fireplace and the bookshelf, just behind the girl, bending forward with her hands on her knees and smiling warmly down at the girl. She is seen from the knees up behind the sofa. She is exactly the woman from image 2: her round freckled face, hazel eyes and shoulder-length wavy light brown hair, wearing a soft blue blouse and a thin silver necklace with a small diamond-shaped pendant. There are exactly two people in the picture now: the girl and the woman. Change nothing else: keep every other person, their faces, their hands, the room and the light of image 1 exactly as they are. A real 35mm film photograph, natural skin, correct hands with five fingers. Keep the room, the furniture, the camera position and the light of image 1 exactly as they are."
  },
  {
   "name": "c3",
@@ -30,7 +30,7 @@
    "c2.png",
    "richard.png"
   ],
-  "prompt": "Edit image 1: add one man standing behind them on the right side, bending forward with his hands on his knees and laughing. He is exactly the man from image 2: his face, side-parted dark brown hair, black-framed glasses and stubble, in a white shirt with an open collar. There are exactly three people in the picture now: the girl, the woman and the man. Change nothing else: keep every other person, their faces, their hands, the room and the light of image 1 exactly as they are. A real 35mm film photograph, natural skin, correct hands with five fingers. Keep the room, the furniture, the camera position and the light of image 1 exactly as they are."
+  "prompt": "Edit image 1: add one man standing on the left in front of the arched door, next to the dollhouse, clapping his hands and laughing, looking at the girl. He is exactly the man from image 2: his face, side-parted dark brown hair, black-framed glasses and stubble, in a white shirt with an open collar. There are exactly three people in the picture now: the girl, the woman and the man. Change nothing else: keep every other person, their faces, their hands, the room and the light of image 1 exactly as they are. A real 35mm film photograph, natural skin, correct hands with five fingers. Keep the room, the furniture, the camera position and the light of image 1 exactly as they are."
  },
  {
   "name": "e1",
@@ -176,6 +176,17 @@
   "prompt": "Edit image 1: add one woman kneeling at the right side of the chalk circle, her hands clasped in prayer and her eyes shut tight. She is exactly the woman from image 2: her wide ruddy face and short, tightly permed greying blonde hair, in a faded floral blouse. There are exactly three people in the picture now. Change nothing else: keep every other person, their faces, their hands, the room and the light of image 1 exactly as they are. A real 35mm film photograph, natural skin, correct hands with five fingers. Keep the room, the furniture, the camera position and the light of image 1 exactly as they are."
  },
  {
+  "name": "i4",
+  "seed": 84,
+  "width": 1024,
+  "height": 576,
+  "refs": [
+   "i3.png",
+   "demon.png"
+  ],
+  "prompt": "Edit image 1: the ghostly woman from image 2 rises out of the chalk circle in the centre and floats above it in the air, larger than the people, her arms stretched out towards the camera, her mouth open in a scream. She has the deathly pale grey skin, white blank eyes, long tangled white-grey hair and torn white gown of image 2, and she glows with cold light. The candles have blown out and smoke. The three people around the circle keep their places, but now recoil from her in terror. There are exactly four figures in the picture now. A real 35mm film photograph, cold light from the ghost on the rafters, deep shadows."
+ },
+ {
   "name": "n1",
   "seed": 77,
   "width": 1024,
@@ -184,7 +195,7 @@
    "p_dinner.png",
    "billy.png"
   ],
-  "prompt": "Edit image 1: one man sits in the left chair on the far side of the table, facing the camera, upright, with a wide, fixed, friendly smile and his hands flat on the table. He is exactly the man from image 2: his weathered sunburned face, grey stubble, pale blue eyes, faded red cap and denim overalls. He is the only person in the picture. A real 35mm film photograph, natural skin, correct hands with five fingers. Keep the room, the furniture, the camera position and the light of image 1 exactly as they are."
+  "prompt": "Edit image 1: one man sits at the far end of the table in the middle, behind the roast chicken, facing the camera, stiff and upright, with a wide, fixed, friendly smile, his hands flat on the table, staring straight at the camera. He is exactly the man from image 2: his weathered sunburned face, grey stubble, pale blue eyes, faded red cap and denim overalls. He is the only person in the picture. A real 35mm film photograph, natural skin, correct hands with five fingers. Keep the room, the furniture, the camera position and the light of image 1 exactly as they are."
  },
  {
   "name": "n2",
@@ -195,7 +206,7 @@
    "n1.png",
    "merideth.png"
   ],
-  "prompt": "Edit image 1: add one woman sitting in the middle chair on the far side of the table, facing the camera, upright, with a wide, fixed, friendly smile and folded hands. She is exactly the woman from image 2: her wide ruddy face and short, tightly permed greying blonde hair, in a faded floral blouse. There are exactly two people in the picture now. Change nothing else: keep every other person, their faces, their hands, the room and the light of image 1 exactly as they are. A real 35mm film photograph, natural skin, correct hands with five fingers. Keep the room, the furniture, the camera position and the light of image 1 exactly as they are."
+  "prompt": "Edit image 1: add one woman sitting on the left side of the table on the wooden chair, stiff and upright, her head turned towards the camera, with a wide, fixed, friendly smile and folded hands. She is exactly the woman from image 2: her wide ruddy face and short, tightly permed greying blonde hair, in a faded floral blouse. There are exactly two people in the picture now. Change nothing else: keep every other person, their faces, their hands, the room and the light of image 1 exactly as they are. A real 35mm film photograph, natural skin, correct hands with five fingers. Keep the room, the furniture, the camera position and the light of image 1 exactly as they are."
  },
  {
   "name": "n3",
@@ -206,7 +217,7 @@
    "n2.png",
    "peggy.png"
   ],
-  "prompt": "Edit image 1: add one young woman sitting in the right chair on the far side of the table, facing the camera, upright, with a wide, fixed, friendly smile and her hands flat on the table. She is exactly the young woman from image 2: her narrow freckled face, pale eyebrows and dirty-blonde high ponytail, in an oversized dark green T-shirt. There are exactly three people in the picture now. Change nothing else: keep every other person, their faces, their hands, the room and the light of image 1 exactly as they are. A real 35mm film photograph, natural skin, correct hands with five fingers. Keep the room, the furniture, the camera position and the light of image 1 exactly as they are."
+  "prompt": "Edit image 1: add one young woman sitting on the right side of the table on the wooden chair, stiff and upright, her head turned towards the camera, with a wide, fixed, friendly smile and her hands flat on the table. She is exactly the young woman from image 2: her narrow freckled face, pale eyebrows and dirty-blonde high ponytail, in an oversized dark green T-shirt. There are exactly three people in the picture now. Change nothing else: keep every other person, their faces, their hands, the room and the light of image 1 exactly as they are. A real 35mm film photograph, natural skin, correct hands with five fingers. Keep the room, the furniture, the camera position and the light of image 1 exactly as they are."
  },
  {
   "name": "n4",
@@ -216,7 +227,7 @@
   "refs": [
    "n3.png"
   ],
-  "prompt": "Edit image 1: add one young woman sitting on the near chair in the foreground, seen from behind: only the back of her head with long dark brown hair, her shoulders in a dark plaid shirt and the chair back are visible. There are exactly four people in the picture now. Change nothing else: keep every other person, their faces, their hands, the room and the light of image 1 exactly as they are. A real 35mm film photograph, natural skin, correct hands with five fingers. Keep the room, the furniture, the camera position and the light of image 1 exactly as they are."
+  "prompt": "Edit image 1: add one young woman sitting on the empty chair in the foreground, seen from behind: the back of her head with long dark brown hair, her shoulders in a dark plaid shirt, and the back of the chair in front of her body. Her face is not visible. There are exactly four people in the picture now. Change nothing else: keep every other person, their faces, their hands, the room and the light of image 1 exactly as they are. A real 35mm film photograph, natural skin, correct hands with five fingers. Keep the room, the furniture, the camera position and the light of image 1 exactly as they are."
  },
  {
   "name": "t1",
@@ -248,6 +259,6 @@
   "refs": [
    "p_street.png"
   ],
-  "prompt": "Edit image 1: an old station wagon drives straight towards the camera in the middle of the street, headlights on, with a man with glasses at the wheel and a young woman with long dark hair beside him, both staring ahead. Behind them, a warm light now shines in the small attic window of the wooden house, with the thin dark shape of a woman standing in it. The rest of the house stays dark. Keep the street, the houses, the trees and the camera position of image 1 exactly as they are. A real 35mm film photograph before dawn, mist, wet asphalt."
+  "prompt": "Edit image 1: an old dark station wagon drives straight towards the camera in the middle of the street, headlights on, with a man with black-framed glasses at the wheel and a young woman with long dark hair beside him, both staring ahead. Behind them, a warm yellow light now shines in the small window under the roof of the blue house, with the thin dark shape of a woman standing in it. All other windows stay dark. It is still dark, just before dawn. Keep the street, the houses, the trees and the camera position of image 1 exactly as they are. A real 35mm film photograph, mist, wet asphalt."
  }
 ]
