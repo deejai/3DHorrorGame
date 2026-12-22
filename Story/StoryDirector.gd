@@ -301,6 +301,16 @@ func spawn_item(lookup_name: String, display_name: String, size: Vector3, color:
     place(item, local_position)
     return item
 
+# Swaps an item's placeholder box for a real model that's already in the house
+func use_model(item: InventoryItem, model: Node3D):
+    if not is_instance_valid(model):
+        return
+    for child in item.get_children():
+        if child is MeshInstance3D or child is Label3D:
+            child.queue_free()
+    model.reparent(item, false)
+    model.position = Vector3.ZERO
+
 func give_item(item: InventoryItem):
     if item.get_parent() == null:
         objects.add_child(item)

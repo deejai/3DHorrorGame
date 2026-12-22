@@ -50,6 +50,7 @@ func restore(id: String):
             d.door("LaundryRoomDoor").unlock()
             d.remove(d.house_node("Black and Yellow Axe Hatchet"))
             d.give_placeholder_item("camera", "Polaroid Camera", Color(0.2, 0.2, 0.22))
+            d.use_model(d.player.inventory_items["camera"], d.house_node("Polaroid Camera"))
             var keys := keys_node()
             if keys:
                 d.give_item(keys)
@@ -150,6 +151,7 @@ func keys_and_camera() -> void:
     d.objective("Get into the laundry room")
     var camera := d.spawn_item("camera", "Polaroid Camera", Vector3(0.16, 0.12, 0.1),
         Color(0.2, 0.2, 0.22), Locations.LAUNDRY_SHELF)
+    d.use_model(camera, d.house_node("Polaroid Camera"))
     await d.wait_for_item("camera")
     d.say("", "A photo is tucked into the camera strap.")
     await d.wait(1.5)
