@@ -166,6 +166,12 @@ func ghost_chase_until_gone(high: bool) -> bool:
 func objective(text: String):
     player.gui.set_objective(text)
 
+# Tells him to hide, and once he's inside, to stay there
+func objective_hide(text: String, hide: HideSpot):
+    objective(text)
+    hide.player_entered.connect(objective.bind("Stay hidden until it's gone"))
+    hide.player_exited.connect(objective.bind(text))
+
 ## Shows a subtitle. With `audio`, plays that clip and keeps the line up while it plays.
 func say(speaker: String, text: String, audio: String = "", volume_db: float = 0.0) -> void:
     var line := text if speaker == "" else speaker + ": " + text

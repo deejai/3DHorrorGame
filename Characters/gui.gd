@@ -26,7 +26,7 @@ func _ready():
     prompt_label.size.x = 600
     prompt_label.position.x -= 300
 
-    objective_label = make_label(20, HORIZONTAL_ALIGNMENT_LEFT)
+    objective_label = make_label(24, HORIZONTAL_ALIGNMENT_LEFT)
     objective_label.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
     objective_label.position = Vector2(24, 20)
     objective_label.modulate = Color(1, 1, 1, 0.8)
@@ -49,8 +49,8 @@ func _ready():
     photo_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
     photo_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
     photo_rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-    photo_rect.anchor_top = 0.08
-    photo_rect.anchor_bottom = 0.78
+    photo_rect.anchor_top = 0.05
+    photo_rect.anchor_bottom = 0.73
     photo_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
     photo_rect.visible = false
     add_child(photo_rect)

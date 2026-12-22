@@ -240,7 +240,7 @@ func office() -> void:
     # Crouching behind the top of the slide, where he can see out
     hide.view_offset = Vector3(-0.25, 0.33, 0.0)
     d.set_heartbeat(true)
-    d.objective("Hide in the playground!")
+    d.objective_hide("Hide in the playground!", hide)
     # A few seconds to get out of sight, then it comes out of the kitchen door
     # and searches the playground. It only chases if it actually sees Richard.
     await d.wait(5.0)

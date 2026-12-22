@@ -147,7 +147,7 @@ func first_encounter() -> void:
     # The cue track opens with the front door, three steps and the keys
     d.door("FrontDoor").set_open(true)
     d.set_heartbeat(true)
-    d.objective("Hide in the wardrobe!")
+    d.objective_hide("Hide in the wardrobe!", hide)
     d.say("", "Downstairs, the front door opens.")
     await d.play_clip(StoryDirector.FIRST_ENCOUNTER_CUES, 0.0, 5.0)
     d.set_node_enabled(keys_node(), true)
