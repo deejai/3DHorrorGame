@@ -299,6 +299,9 @@ func act():
         "attic":
             if step == 0 and use_prop("attic_cord"):
                 next(2.0)
+            elif step == 1 and player.position.y < 20.0 and beat_time > 40.0:
+                step = 0 # E didn't register, for example with the inventory open
+                beat_time = 0.0
             elif step == 1 and player.position.y > 20.0:
                 teleport(Locations.ATTIC_ORIGIN + Vector3(0, 0, -1.8))
                 next()
