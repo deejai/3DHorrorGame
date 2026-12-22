@@ -263,12 +263,17 @@ func enter_hiding(spot: HideSpot):
     collision_mask = 0
     velocity = Vector3.ZERO
     global_position = spot.get_view_position()
+    # He climbed in facing it, so turn him round to look out at the room
+    var way_out: Vector3 = pre_hide_transform.origin - spot.global_position
+    rotation.y = atan2(-way_out.x, -way_out.z)
+    camera_node.rotation.x = 0.0
     gui.set_hiding(true)
 
 func exit_hiding():
     if hide_spot == null:
         return
-    global_transform = pre_hide_transform
+    # Back to where he stood, still facing the way he was looking
+    global_position = pre_hide_transform.origin
     collision_layer = pre_hide_layer
     collision_mask = pre_hide_mask
     hide_spot = null

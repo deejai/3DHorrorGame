@@ -53,6 +53,7 @@ func restore(id: String):
             pass
         "mirror":
             open_office()
+            spawn_broken_mirror()
         "office":
             d.door("GlassWindowDoor").unlock()
         "backyard":
@@ -67,6 +68,11 @@ func unlock_house():
     for name in StoryDirector.ALL_DOORS:
         if name not in ["GlassWindowDoor", "CommonInsideDoorOffice", "FrontDoor"]:
             d.door(name).unlock()
+
+func spawn_broken_mirror():
+    var mirror_prop: StoryProp = d.spawn_prop("broken mirror", "box", Vector3(0.7, 0.9, 0.05), Color(0.3, 0.33, 0.35), "",
+        Locations.BATHROOM_MIRROR + Vector3(0.0, 1.1, 0.0), 90.0)
+    mirror_prop.interactive_area.enabled = false
 
 func open_office():
     d.door("CommonInsideDoorOffice").unlock()
@@ -157,8 +163,7 @@ func mirror() -> void:
     await d.wait(1.0)
     d.ghost.despawn()
     d.remove(mirror_prop)
-    d.spawn_prop("broken mirror", "box", Vector3(0.7, 0.9, 0.05), Color(0.3, 0.33, 0.35), "",
-        mirror_position, 90.0).interactive_area.enabled = false
+    spawn_broken_mirror()
 
     await d.wait(1.5)
     open_office()

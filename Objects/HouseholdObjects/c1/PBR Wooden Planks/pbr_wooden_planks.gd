@@ -11,6 +11,7 @@ func _process(delta):
 
 func interact():
     if Main.game.player.use_item("hatchet"):
+        Main.game.player.gui.generate_feedback("The boards come off")
         if blocked_door:
             blocked_door.locked = false
 

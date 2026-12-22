@@ -161,7 +161,7 @@ Recorded and in the repo: flashbacks A (dance), B (layoff), C (birthday), D (hom
 | ID | Task | Size |
 |---|---|---|
 | SHIP-1 | ● Pause menu has mouse sensitivity, volume, brightness, render quality, fog and fullscreen (saved). Still to do: main menu polish | M |
-| SHIP-2 | ● Load time cut from about 2 minutes to a few seconds by moving furniture meshes into binary `.scn` files. Still to do: frame rate pass (occlusion is set up; desktop runs Forward+ with volumetric fog, so check low-end hardware) | M |
+| SHIP-2 | ● Load time cut from about 2 minutes to a few seconds by moving furniture meshes into binary `.scn` files. Frame rate measured 2026-12-22 on an RX 580 at 1080p: 260 to 430 fps with fog, 1.5 GB of video memory. Still to do: check a weak laptop (occlusion is set up; desktop runs Forward+ with volumetric fog, so check low-end hardware) | M |
 | SHIP-3 | Full playtest, then fix | L |
 | SHIP-4 | Export builds (`export_presets.cfg` exists) | S |
 | SHIP-5 | Credits completion (title currently "Made Up Studio Name") | S |
