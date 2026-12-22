@@ -36,6 +36,8 @@ var jump_frames: int = 0
 
 func _ready():
     await super()
+    # Newer Godot versions connect the links a moment later
+    await get_tree().create_timer(1.0).timeout
     report_links()
 
 # Each door has a navigation link for the demon. A broken one means it can't follow through that door.
@@ -361,6 +363,11 @@ func follow_path(delta):
     stuck_count += 1
     note_stuck(next_point)
     if try_door():
+        return
+    # The map may be out of date, for example from before the planks were broken
+    if stuck_count == 4:
+        bake_human_map()
+        plan()
         return
     # What a person would do: back away from whatever he walked into and look for another way.
     # Every third time, hop instead.

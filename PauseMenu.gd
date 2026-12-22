@@ -11,7 +11,9 @@ func _ready():
     build_settings()
 
 func _process(delta):
-    if Input.is_action_just_pressed("pause_or_cancel") and not Main.in_cutscene:
+    # Pausing behind a fade to black would look like a freeze
+    var fading: bool = Main.transition_node.mouse_screen.visible and not visible
+    if Input.is_action_just_pressed("pause_or_cancel") and not Main.in_cutscene and not fading:
         toggle_pause()
 
 func _on_quit_button_pressed():
