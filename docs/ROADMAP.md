@@ -14,6 +14,8 @@ Size: **S** ≈ under a day, **M** ≈ a few days, **L** ≈ a week or more (par
 
 **2026-12-21:** the approved story plan in STORY.md is built: six polaroids, the office opening by itself, the necklace, the monologue and Christina's appearances. It replaces the older A2 and A3 rows below where they differ.
 
+**2026-12-22:** a second bot (`tests/WalkingPlaythrough.tscn`) plays with the real controls and finishes the story from the start and from every checkpoint. It exposed and we fixed: using things through walls and floors, respawning half inside the floor at checkpoints, the attic cord hidden in the ceiling, the demon catching through walls, the demon's invisible body left behind wherever it vanished, flying junk trapping the player in the laundry room, and a rage chase that couldn't be outrun.
+
 ## Critical path
 
 ```

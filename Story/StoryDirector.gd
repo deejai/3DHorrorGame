@@ -71,7 +71,8 @@ func start():
             reached = true
             var start_at = beat.act.start_position(beat.id)
             if start_at:
-                player.teleport(start_at[0], start_at[1])
+                # Locations are on the floor; the player's centre is 0.8 m above his feet
+                player.teleport(start_at[0] + Vector3.UP * 0.8, start_at[1])
         if not reached:
             if Main.debug or OS.has_feature("headless"):
                 printerr("[story] restore: ", beat.id)
@@ -236,6 +237,16 @@ func on_surface(local_position: Vector3) -> Vector3:
     var hit := game.get_world_3d().direct_space_state.intersect_ray(query)
     if hit.is_empty():
         return local_position
+    return game.to_local(hit.position)
+
+# The ceiling above a local position on the floor
+func ceiling_above(local_position: Vector3):
+    var from: Vector3 = game.to_global(local_position + Vector3.UP * 1.0)
+    var query: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(from, from + Vector3.UP * 4.0)
+    query.exclude = [player.get_rid(), ghost.get_rid()]
+    var hit: Dictionary = game.get_world_3d().direct_space_state.intersect_ray(query)
+    if hit.is_empty():
+        return local_position + Vector3.UP * 2.4
     return game.to_local(hit.position)
 
 func place(node: Node3D, local_position: Vector3, yaw_degrees: float = 0.0, snap: bool = true) -> Node3D:

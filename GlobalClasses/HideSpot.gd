@@ -38,4 +38,6 @@ static func create_placeholder(name_text: String) -> HideSpot:
     var size := Vector3(0.9, 1.9, 0.6)
     Placeholder.dress(spot, "hiding spot (" + name_text + ")", "box", size, Color(0.25, 0.18, 0.12))
     Placeholder.add_interactive_area(spot, size, "Hide in " + name_text)
+    # Solid, so the player stands in front of it instead of walking inside, where there's no prompt
+    Placeholder.add_collider(spot, size)
     return spot

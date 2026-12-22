@@ -27,6 +27,7 @@ const STUN_TIME: float = 2.5
 const HEAD_HEIGHT: float = 1.4
 
 @onready var nav_agent: NavigationAgent3D = $NavigationAgent3D
+@onready var collision_shape: CollisionShape3D = $CollisionShape3D
 @onready var animation_player: AnimationPlayer = $ladymonstermodel/AnimationPlayer
 
 var is_traversing_door: bool = false
@@ -215,9 +216,18 @@ func check_catch():
             return
         target = hide_spot_target.global_position
     if flat_distance(global_position, target) < CATCH_DISTANCE and absf(global_position.y - target.y) < 1.6:
+        # Not through a wall or a closed door
+        if not player.is_hidden() and is_wall_between(target):
+            return
         can_catch = false
         velocity = Vector3.ZERO
         caught_player.emit()
+
+func is_wall_between(point: Vector3):
+    var query: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(global_position + Vector3.UP * 0.4, point)
+    query.collision_mask = collision_mask
+    query.exclude = [get_rid(), Main.game.player.get_rid()]
+    return not get_world_3d().direct_space_state.intersect_ray(query).is_empty()
 
 func flat_distance(a: Vector3, b: Vector3) -> float:
     return Vector2(a.x, a.z).distance_to(Vector2(b.x, b.z))
@@ -285,6 +295,8 @@ func despawn():
     is_traversing_door = false
     position.y = -10.0
     set("axis_lock_linear_y", true)
+    # The axis lock leaves the physics body where it stood, so switch its shape off
+    collision_shape.disabled = true
     active = false
     mode = Mode.INACTIVE
     sees_player = false
@@ -293,6 +305,7 @@ func spawn():
     if position.y < -5.0:
         position.y = 0.3
     set("axis_lock_linear_y", false)
+    collision_shape.disabled = false
     active = true
     can_catch = true
     if mode == Mode.INACTIVE:

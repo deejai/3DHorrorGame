@@ -80,7 +80,7 @@ func _process(delta):
         camera_dist = camera_dist_third if camera_dist == camera_dist_first else camera_dist_first
 
     var collider = grab_ray.get_collider()
-    if collider is InteractiveArea and collider.enabled:
+    if collider is InteractiveArea and collider.enabled and can_reach(collider):
         hovered_area = collider
         hovered_object = hovered_area.get_parent()
     else:
@@ -166,6 +166,19 @@ func _input(event):
 
             # left right body rotation
             rotation.y = rotation.y - (event.relative.x * Settings.mouse_sensitivity * PI/1000)
+
+# False when a wall, floor or closed door is between the camera and the thing
+func can_reach(area: InteractiveArea):
+    var query: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(
+        camera_node.global_position, grab_ray.get_collision_point(), collision_mask)
+    query.exclude = [get_rid()]
+    var hit: Dictionary = get_world_3d().direct_space_state.intersect_ray(query)
+    if hit.is_empty():
+        return true
+
+    # The thing's own collider doesn't block it
+    var thing: Node = area.owner if area.owner else area.get_parent()
+    return thing == hit.collider or thing.is_ancestor_of(hit.collider)
 
 func get_prompt_text() -> String:
     if frozen or inventory_canvas_node.visible:

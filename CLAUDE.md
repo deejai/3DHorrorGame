@@ -26,6 +26,7 @@ If a `.tscn` starts with `version https://git-lfs...`, LFS has not been pulled. 
 
 - Open `project.godot` in the Godot 4.3 editor and press F5. The main scene is `res://Views/MainMenu/MainMenu.tscn`.
 - **Automated playthrough:** `godot --headless --path . res://tests/StoryPlaythrough.tscn --fixed-fps 60`. A bot plays the whole story (interactions, hiding, flashing the ghost, triggers) and exits non-zero if a beat stalls or the player gets caught. It also prints a location report (floor height, navmesh distance, stuck-in-geometry) for every point in `Story/Locations.gd`. Run it after any story, ghost or level change. It calls interactions directly, so it doesn't test aiming, controls or visuals.
+- **Walking playthrough:** `godot --headless --path . res://tests/WalkingPlaythrough.tscn --fixed-fps 60`. The same bot, but it uses the real controls: it walks, opens doors, aims, presses E and F, and runs from the demon. It lists every place a player would get stuck (`STUCK` lines) and fails if there are any. `START_BEAT=<beat id>` works for both bots. Run both after any story, ghost, door or level change.
 - Parse check everything: `godot --headless --path . --editor --quit` and look for `SCRIPT ERROR` / `Parse Error`.
 - `Main.debug` (exported on `Autoloads/Main.tscn`, defaults to `true`) skips the intro, sets player speed to 8, and enables debug keys: **N** jumps to the next story checkpoint (reloads the game there), **G** toggles the ghost, **V** toggles third person.
 
@@ -49,6 +50,8 @@ All scene changes go through `Main.transition_node.transition_to(scene_or_node, 
 - `run(id)`: the beat as a coroutine, written with director primitives. It should read like the step in STORY.md.
 - `restore(id)`: rebuilds the world state the beat leaves behind *without playing it* (unlock doors, give items, remove props). Used when resuming from a checkpoint.
 - `start_position(id)`: where to put the player when resuming at that beat.
+
+`Story/Locations.gd` holds floor positions. Anything that moves the player there adds `Vector3.UP * 0.8`, or he ends up half inside the floor.
 
 **Checkpoints:** the director saves the id of each beat as it starts (`GameStateTracker.set_checkpoint` → `user://savegame.json`). Getting caught reloads `Game.tscn`; the director runs `restore()` for every earlier beat and replays from the checkpoint. **If a beat changes the world, its `restore()` must reproduce that change**, or resuming later will break.
 
@@ -93,7 +96,7 @@ Placeholders: anything without real art is built by `UtilityScripts/Placeholder.
 
 ## Core mechanics
 
-**Interaction.** `Player` casts `GrabRay` against layer 3. On an enabled `InteractiveArea`, it shows `[E] <prompt>`; **E** picks up an `InventoryItem` or calls `area.interact()`, which forwards to `get_parent().interact()`.
+**Interaction.** `Player` casts `GrabRay` against layer 3. On an enabled `InteractiveArea` that isn't behind a wall, floor or closed door (`Player.can_reach`), it shows `[E] <prompt>`; **E** picks up an `InventoryItem` or calls `area.interact()`, which forwards to `get_parent().interact()`.
 
 **Inventory.** `Player.inventory_items` is keyed by `InventoryItem.lookup_name`. `use_item(name)` consumes an item (locked doors call it with `required_key_name`); `has_item(name)` checks without consuming. Lookup names in use: `set_of_keys`, `hatchet`, `camera`, `necklace`, `mystery_key`.
 
@@ -101,7 +104,7 @@ Placeholders: anything without real art is built by `UtilityScripts/Placeholder.
 
 **Camera flash.** **F** or right mouse, needs the `camera` item, 3 s cooldown. Stuns the ghost if it's within 7 m and roughly in front of the camera; a stunned ghost flees to `flee_point_local` and despawns.
 
-**Ghost.** Vision is a ~140° cone with a line-of-sight raycast; it loses the player after 5 s without sight, searches for 8 s, then emits `search_finished`. Catching emits `caught_player` → `StoryDirector.fail()`. Door traversal through `DoorNavLink` is unchanged.
+**Ghost.** Vision is a ~140° cone with a line-of-sight raycast; it loses the player after 5 s without sight, searches for 8 s, then emits `search_finished`. Catching needs a clear line to the player, so it can't happen through a wall or a closed door, and emits `caught_player` → `StoryDirector.fail()`. `despawn()` moves the node underground and switches its collision shape off; without that the physics body stays behind as an invisible obstacle. Door traversal through `DoorNavLink` is unchanged.
 
 **Flashbacks.** Most scenes were recorded one actor at a time, so `Story/Flashbacks.gd` assembles them line by line from slices of the takes (`[speaker, text, clip, from, to]`). Lines nobody has recorded yet (Christina, the Officer) are subtitle-only. The Hicks scenes are pre-mixed tracks with timed subtitles.
 

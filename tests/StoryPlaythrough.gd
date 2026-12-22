@@ -30,6 +30,9 @@ func _ready():
     GameStateTracker.reset_game_state()
     # START_BEAT=<beat id> resumes from that checkpoint instead of the beginning
     GameStateTracker.checkpoint = OS.get_environment("START_BEAT")
+    # A real save from this far in has all three family photos found
+    if GameStateTracker.checkpoint in ["mirror", "office", "backyard", "laundry_photo", "rage", "fake_family", "attic", "escape", "ending"]:
+        GameStateTracker.flags["set_found"] = ["master bedroom", "dining room", "fridge"]
     FlashbackPlayer.test_speed = 60.0
     game_scene = load("res://Game.tscn")
     game = game_scene.instantiate()
@@ -178,11 +181,17 @@ func use_prop(name_part: String) -> bool:
     var p = prop(name_part)
     if p == null:
         return false
-    if p is InventoryItem:
-        game.player.pickup_item(p)
-    else:
-        p.interact()
+    use_node(p)
     return true
+
+func use_node(node: Node3D):
+    if node is InventoryItem:
+        game.player.pickup_item(node)
+    else:
+        node.interact()
+
+func open_door(door: DoorAssembly):
+    door.openclose()
 
 func next(wait: float = 0.5):
     step += 1
@@ -204,24 +213,25 @@ func act():
                 say("  hid in wardrobe; ghost spawned=%s" % ghost.active)
                 next()
             elif step == 1 and player.is_hidden() and "Leave" in player.gui.objective_label.text:
-                prop("HideSpot_wardrobe").interact()
+                use_node(prop("HideSpot_wardrobe"))
                 next()
         "keys_and_camera":
             if step == 0:
                 var hatchet = director.house_node("Black and Yellow Axe Hatchet")
                 if hatchet:
-                    player.pickup_item(hatchet)
-                var keys = director.house_node("HouseSkeleton/SetOfKeys")
-                if keys and keys.visible:
-                    player.pickup_item(keys)
+                    use_node(hatchet)
                 next()
             elif step == 1:
+                var keys = director.house_node("HouseSkeleton/SetOfKeys")
+                if keys and keys.visible:
+                    use_node(keys)
+                next()
+            elif step == 2:
                 var planks = director.house_node("PBR Wooden Planks")
                 if planks:
-                    planks.interact()
-                say("  laundry door locked=%s" % director.door("LaundryRoomDoor").locked)
+                    use_node(planks)
                 next()
-            elif step == 2 and use_prop("Item_camera"):
+            elif step == 3 and use_prop("Item_camera"):
                 next()
         "monologue":
             if step == 0:
@@ -234,8 +244,7 @@ func act():
                 if not player.has_item("set_of_keys"):
                     finish(false, "the player never got the keys")
                     return
-                director.door("CommonInsideDoorKidsRoom").openclose()
-                say("  kids door locked=%s" % director.door("CommonInsideDoorKidsRoom").locked)
+                open_door(director.door("CommonInsideDoorKidsRoom"))
                 next()
             elif step == 1 and use_prop("teddy_bear"):
                 next()
@@ -262,7 +271,7 @@ func act():
                 say("  hid in playground; ghost active=%s" % ghost.active)
                 next()
             elif step == 3 and player.is_hidden() and "Leave" in player.gui.objective_label.text:
-                prop("HideSpot_playground").interact()
+                use_node(prop("HideSpot_playground"))
                 next()
         "backyard":
             if step == 0 and use_prop("Polaroid_playground"):
@@ -282,7 +291,7 @@ func act():
         "attic":
             if step == 0 and use_prop("attic_cord"):
                 next(2.0)
-            elif step == 1:
+            elif step == 1 and player.position.y > 20.0:
                 teleport(Locations.ATTIC_ORIGIN + Vector3(0, 0, -1.8))
                 next()
         "escape":

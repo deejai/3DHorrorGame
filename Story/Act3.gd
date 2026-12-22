@@ -47,9 +47,8 @@ func rage() -> void:
     await d.say("", "The whole house screams. Things fly off the shelves.")
     d.objective("Get upstairs to the bathroom! Barricade the door!")
     d.set_heartbeat(true)
-    d.ghost.spawn_at(Locations.LIVING_ROOM + Vector3.UP * 0.3)
-    d.ghost.chase(true)
     var bathroom := d.spawn_trigger("bathroom barricade", Locations.UPSTAIRS_BATHROOM, Vector3(1.6, 2.0, 1.6))
+    chase_from_behind(bathroom)
     await d.wait_for_trigger(bathroom)
     d.remove(bathroom)
 
@@ -68,6 +67,20 @@ func rage() -> void:
     bathroom_door.unlock()
     d.objective("Leave the bathroom")
 
+# The demon comes out of the laundry room once Richard has run from it, so a player
+# who keeps moving stays ahead. If he doesn't run, it comes for him anyway.
+func chase_from_behind(bathroom: PlayerTrigger):
+    var waited: float = 0.0
+    while d.player.position.distance_to(Locations.LAUNDRY_ROOM) < 5.0 and waited < 8.0:
+        await d.wait(0.2)
+        waited += 0.2
+    if not is_instance_valid(bathroom):
+        return
+
+    var behind: bool = d.player.position.distance_to(Locations.LAUNDRY_ROOM) >= 5.0
+    d.ghost.spawn_at((Locations.LAUNDRY_ROOM if behind else Locations.LIVING_ROOM) + Vector3.UP * 0.3)
+    d.ghost.chase(true)
+
 func fake_family() -> void:
     # Madeline's own words from the voicemail, over what she was really looking at
     d.objective("Look for Madeline")
@@ -80,8 +93,10 @@ func attic() -> void:
     # Step 14: the attic cord, the murdered Hicks, Madeline tied to a chair.
     d.play_sound("res://Audio/sfx/unlock_door.ogg")
     d.objective("Something creaks above the hallway")
-    var cord := d.spawn_prop("attic cord", "cylinder", Vector3(0.03, 0.9, 0.03), Color(0.8, 0.75, 0.6),
-        "Pull the attic cord", Locations.ATTIC_CORD + Vector3(0, 1.4, 0))
+    # The cord hangs from the hall ceiling down to eye level
+    var cord: StoryProp = StoryProp.create("attic cord", "cylinder", Vector3(0.03, 0.9, 0.03), Color(0.8, 0.75, 0.6),
+        "Pull the attic cord")
+    d.place(cord, d.ceiling_above(Locations.ATTIC_CORD) + Vector3.DOWN * 0.9, 0.0, false)
     await cord.interacted
     # The ladder creaks down (a door creak from the cue track) and hits the floor
     await d.play_clip(StoryDirector.FIRST_ENCOUNTER_CUES, 20.3, 21.3)
@@ -128,6 +143,8 @@ func ending() -> void:
 func throw_junk(local_position: Vector3, count: int):
     for i in range(count):
         var body := RigidBody3D.new()
+        # On its own layer, so junk in a doorway can't trap Richard
+        body.collision_layer = 2
         var size := Vector3(randf_range(0.15, 0.35), randf_range(0.1, 0.3), randf_range(0.15, 0.35))
         var shape := CollisionShape3D.new()
         var box := BoxShape3D.new()
