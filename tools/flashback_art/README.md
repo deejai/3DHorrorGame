@@ -33,7 +33,8 @@ blender -b --factory-startup -P stage.py -- stage_example.json
   stands and how large they are, such as a small figure in a doorway. It doesn't hold poses where
   people touch; describe those in words instead.
 - A new person can change somebody already in the picture: the police officer became a second Maddy.
-  `merge.py` keeps the last good picture and takes only the new person's area. Do this after every step.
+  After every step, `faces.py` checks that everyone else is still themselves. If not, `merge.py` cuts out
+  only the new person and puts them into the last good picture.
 - `polaroid.py` makes the photos the player finds in the house from the unpainted pictures.
 - Two references at most, at 1024x576, with `--max-vram 4.3`. Three references, or two at 1280x720
   without the limit, fill an 8 GB card.
