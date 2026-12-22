@@ -1,0 +1,64 @@
+[
+ {
+  "name": "richard",
+  "seed": 11,
+  "refs": [
+   "../../Images/placeholder/dad_listening_to_voicemail.png"
+  ],
+  "prompt": "Turn the illustrated man in image 1 into a real person. A real passport-style photograph on slightly grainy 35mm film, head and shoulders, head upright, looking straight at the camera, neutral relaxed expression, mouth closed, plain light grey wall behind, soft even daylight, natural skin texture, sharp focus. An ordinary person, not a model or a celebrity. He is a tired office worker of about 42 with short dark brown hair parted at the side, a slightly receding hairline, thick dark eyebrows, a long straight nose, light stubble, heavy black-framed rectangular glasses, white button-up shirt and a loosened dark tie. No drawing, no illustration, no desk, no telephone, no hands.",
+  "width": 720,
+  "height": 960
+ },
+ {
+  "name": "maddy",
+  "seed": 12,
+  "refs": [
+   "../../Images/placeholder/daughter_on_phone.png"
+  ],
+  "prompt": "Turn the illustrated young woman in image 1 into a real person. A real passport-style photograph on slightly grainy 35mm film, head and shoulders, head upright, looking straight at the camera, neutral relaxed expression, mouth closed, plain light grey wall behind, soft even daylight, natural skin texture, sharp focus. An ordinary person, not a model or a celebrity. She is an 18-year-old high-school senior with long, dark brown, slightly wavy hair parted in the middle, full dark eyebrows, brown eyes, an oval face and a small straight nose, wearing a plain grey crew-neck T-shirt under an open dark flannel shirt. No drawing, no illustration, no telephone, no hands.",
+  "width": 720,
+  "height": 960
+ },
+ {
+  "name": "christina",
+  "seed": 13,
+  "prompt": "A real passport-style photograph on slightly grainy 35mm film, head and shoulders, head upright, looking straight at the camera, neutral relaxed expression, mouth closed, plain light grey wall behind, soft even daylight, natural skin texture, sharp focus. An ordinary person, not a model or a celebrity. She is a warm, kind-looking woman of about 40 with shoulder-length wavy light brown hair parted in the middle, hazel eyes, soft laugh lines, a round chin and a few freckles, wearing a plain cream V-neck sweater and a thin silver necklace with a small diamond-shaped silver pendant.",
+  "width": 720,
+  "height": 960,
+  "refs": []
+ },
+ {
+  "name": "billy",
+  "seed": 14,
+  "prompt": "A real passport-style photograph on slightly grainy 35mm film, head and shoulders, head upright, looking straight at the camera, neutral relaxed expression, mouth closed, plain light grey wall behind, soft even daylight, natural skin texture, sharp focus. An ordinary person, not a model or a celebrity. He is a wiry, weathered rural man of about 52 with sunburned skin, deep wrinkles, grey stubble, a crooked nose, pale blue eyes and thinning grey hair under a dirty faded red trucker cap without any text, wearing worn denim overalls over a stained white undershirt.",
+  "width": 720,
+  "height": 960,
+  "refs": []
+ },
+ {
+  "name": "merideth",
+  "seed": 15,
+  "prompt": "A real passport-style photograph on slightly grainy 35mm film, head and shoulders, head upright, looking straight at the camera, neutral relaxed expression, mouth closed, plain light grey wall behind, soft even daylight, natural skin texture, sharp focus. An ordinary person, not a model or a celebrity. She is a heavyset rural woman of about 50 with short, tightly permed greying blonde hair, a wide face, small dark eyes, ruddy cheeks and thin lips, wearing a faded floral button-up blouse with a collar.",
+  "width": 720,
+  "height": 960,
+  "refs": []
+ },
+ {
+  "name": "peggy",
+  "seed": 16,
+  "prompt": "A real passport-style photograph on slightly grainy 35mm film, head and shoulders, head upright, looking straight at the camera, neutral relaxed expression, mouth closed, plain light grey wall behind, soft even daylight, natural skin texture, sharp focus. An ordinary person, not a model or a celebrity. She is a rural woman of about 21 with straight dirty-blonde hair pulled back in a high ponytail, a narrow freckled face, pale eyebrows, grey eyes and slightly crooked teeth hidden behind closed lips, wearing an oversized plain dark green T-shirt.",
+  "width": 720,
+  "height": 960,
+  "refs": []
+ },
+ {
+  "name": "maddy_child",
+  "seed": 17,
+  "width": 720,
+  "height": 960,
+  "refs": [
+   "maddy.png"
+  ],
+  "prompt": "A real passport-style school photograph on slightly grainy 35mm film of the girl from image 1 when she was eight years old: a child's round face, the same full dark eyebrows, brown eyes and long dark brown hair parted in the middle, a small nose, a shy closed-mouth smile. Head and shoulders, head upright, looking straight at the camera, plain light grey wall, soft even daylight. She wears a yellow knitted sweater with a white collar and a small ribbon in her hair."
+ }
+]

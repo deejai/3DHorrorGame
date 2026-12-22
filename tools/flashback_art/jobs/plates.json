@@ -1,0 +1,58 @@
+[
+ {
+  "name": "p_kitchen",
+  "seed": 51,
+  "width": 1024,
+  "height": 576,
+  "prompt": "The kitchen of a modest American family home late in the evening, 1990s. A round wooden table with four chairs stands in the centre foreground under a low hanging lamp that lights only the table; cream cabinets, a window over the sink with darkness outside, an open doorway at the left leading to a dark hall, a fridge with children's drawings at the right, a cup of cold coffee and a pile of papers on the table. Lonely, worried mood, deep shadows. A real 35mm film photograph, slightly grainy, believable and lived-in, wide view at eye height. The place is empty: no people, no animals. No text, no logos."
+ },
+ {
+  "name": "p_stairs",
+  "seed": 52,
+  "width": 1024,
+  "height": 576,
+  "prompt": "A dim living room of a modest American family home at night, 1990s. At the right in the foreground a worn brown armchair stands turned three-quarters towards the camera beside a small table with a lamp, an empty glass and a whisky bottle without a label; at the left in the background a wooden staircase with a banister goes up along the wall, lit weakly from above. Untidy: old newspapers on the floor, closed curtains. One lamp, long shadows. A real 35mm film photograph, slightly grainy, believable and lived-in, wide view at eye height. The place is empty: no people, no animals. No text, no logos."
+ },
+ {
+  "name": "p_hicks_kitchen",
+  "seed": 53,
+  "width": 1024,
+  "height": 576,
+  "prompt": "The cluttered kitchen of a poor rural family in Louisiana at night, 1990s. A long scratched wooden table fills the foreground, covered with old books, melted candles, small animal bones, jars of dried herbs and a hand-drawn chart of circles and stars; three mismatched chairs stand behind it facing the camera. Peeling floral wallpaper, a rusty stove, a bare light bulb hanging over the table, a dirty window. Greasy yellow light, black corners. A real 35mm film photograph, slightly grainy, believable and lived-in, wide view at eye height. The place is empty: no people, no animals. No text, no logos."
+ },
+ {
+  "name": "p_road",
+  "seed": 54,
+  "width": 1024,
+  "height": 576,
+  "prompt": "A narrow two-lane country road in Louisiana at night, seen from low in the bushes beside it. The empty road comes out of the dark from a bend in the centre and passes close by on the right; tall wet grass and a fallen log fill the left foreground, oak trees with hanging moss lean over the road, mist over the asphalt, weak moonlight. No cars. A real 35mm film photograph, slightly grainy, believable and lived-in, wide view at eye height. The place is empty: no people, no animals. No text, no logos."
+ },
+ {
+  "name": "p_attic",
+  "seed": 55,
+  "width": 1024,
+  "height": 576,
+  "prompt": "The bare attic of an old wooden house at night. Steep rafters meet overhead, rough floorboards, a small round window at the far end with moonlight. On the floor in the centre a large circle with a star is drawn in white chalk, with nine burning candles standing around it; old trunks and a covered chair stand in the dark at the sides. Warm candlelight from below, deep black shadows. A real 35mm film photograph, slightly grainy, believable and lived-in, wide view at eye height. The place is empty: no people, no animals. No text, no logos."
+ },
+ {
+  "name": "p_dinner",
+  "seed": 56,
+  "width": 1024,
+  "height": 576,
+  "prompt": "The dining room of an old Louisiana house in the evening, 1990s. A long dinner table with a white cloth runs from the foreground into the room, set for four with plates, glasses, a roast chicken and a bowl of potatoes; three high-backed wooden chairs stand on the far side facing the camera and the back of one chair stands on the near side in the foreground. Dark green wallpaper, an old chandelier with dim bulbs, a cabinet with china, everything a little too neat. Uneasy, still mood. A real 35mm film photograph, slightly grainy, believable and lived-in, wide view at eye height. The place is empty: no people, no animals. No text, no logos."
+ },
+ {
+  "name": "p_attic_chair",
+  "seed": 57,
+  "width": 1024,
+  "height": 576,
+  "prompt": "The bare attic of an old wooden house before dawn. Steep rafters, rough floorboards, a small round window at the far end with pale blue light. A single plain wooden chair stands in the centre facing the camera, with a loose rope lying on the floor beside it; burnt-out candles and a smudged chalk circle around it. Dust in the air, one weak bare bulb. A real 35mm film photograph, slightly grainy, believable and lived-in, wide view at eye height. The place is empty: no people, no animals. No text, no logos."
+ },
+ {
+  "name": "p_street",
+  "seed": 58,
+  "width": 1024,
+  "height": 576,
+  "prompt": "A quiet residential street in the Bywater in New Orleans just before dawn, seen from the middle of the road. At the centre back stands a two-storey wooden house with blue-grey peeling paint, a front porch and a single small attic window in the gable; neighbouring shotgun houses and oak trees at both sides, utility poles and wires overhead, wet asphalt, mist. All windows are dark. A real 35mm film photograph, slightly grainy, believable and lived-in, wide view at eye height. The place is empty: no people, no animals. No text, no logos."
+ }
+]

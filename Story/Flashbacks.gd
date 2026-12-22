@@ -32,8 +32,8 @@ const CALLING_OUT: String = "res://Audio/Voice/Richard/__raw/calling_out_to_madd
 const DATA := {
     "A": {
         "title": "The dance",
-        "images": ["res://Images/stable_diffusion/00093-2461515663.png",
-                   "res://Images/stable_diffusion/hubwifedaughterdancinglivingroom_w_daughter.png"],
+        "images": ["res://Images/flashbacks/dance.png",
+                   "res://Images/flashbacks/dance_doorway.png"],
         "image_at": {4: 1},
         "lines": [
             ["Richard", "(singing) Oh, when the saints go marching in...", SAINTS, 0.0, 9.0],
