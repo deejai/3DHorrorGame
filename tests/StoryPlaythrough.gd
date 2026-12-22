@@ -303,7 +303,7 @@ func act():
         "ending":
             pass  # see the transition check in _physics_process
 
-## Stands 3m in front of the ghost, faces it and fires the camera flash.
+## Stands 2m from the ghost with nothing in between, faces it and fires the camera flash.
 func flash_ghost():
     var player := game.player
     var ghost := game.ghost
@@ -311,6 +311,10 @@ func flash_ghost():
         return
     var ghost_local := game.to_local(ghost.global_position)
     var spot := ghost_local + Vector3(0, 0, 2.0)
+    for direction in [Vector3.BACK, Vector3.FORWARD, Vector3.LEFT, Vector3.RIGHT]:
+        if not ghost.is_wall_between(game.to_global(ghost_local + direction * 2.0 + Vector3.UP * 1.4), Ghost.HEAD_HEIGHT):
+            spot = ghost_local + direction * 2.0
+            break
     player.teleport(spot + Vector3.UP * 0.6, 0.0)
     player.look_at(ghost.global_position, Vector3.UP)
     player.rotation.x = 0

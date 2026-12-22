@@ -59,6 +59,12 @@ func build_settings():
             Settings.fullscreen = on
             Settings.apply_fullscreen())
 
+    var controls: Label = Label.new()
+    controls.theme = TITLE_THEME
+    controls.add_theme_font_size_override("font_size", 18)
+    controls.text = "WASD move   E use   I inventory   F camera flash   Space jump"
+    box.add_child(controls)
+
 func add_checkbox(box: VBoxContainer, text: String, on: bool, on_change: Callable):
     var checkbox: CheckBox = CheckBox.new()
     checkbox.theme = TITLE_THEME

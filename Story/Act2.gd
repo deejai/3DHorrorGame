@@ -31,7 +31,7 @@ func start_position(id: String):
     match id:
         "free_explore", "family_photos": return [Locations.KIDS_ROOM, 0.0]
         "mirror", "office": return [Locations.UPSTAIRS_HALL, 0.0]
-        "backyard": return [Locations.BELOW_OFFICE_WINDOW, 180.0]
+        "backyard": return [Locations.BELOW_OFFICE_WINDOW, 0.0]
         "laundry_photo": return [Locations.PLAYGROUND, 0.0]
     return null
 
@@ -113,7 +113,7 @@ func glimpse_christina():
 func free_explore() -> void:
     unlock_house()
     spawn_set_photos()
-    await d.say("Richard", "Where the hell is this girl?", "res://Audio/Voice/Richard/calling_out/where_the_hell_is_this_girl.mp3")
+    await d.say("Richard", "Where the hell is this girl?", "res://Audio/Voice/Richard/calling_out/where_the_hell_is_this_girl.mp3", 16.0) # a very quiet take
 
 func family_photos() -> void:
     d.objective("Look for photographs")
@@ -148,11 +148,13 @@ func mirror() -> void:
     d.ghost.spawn_at(Locations.BATHROOM_MIRROR + Vector3(0.9, 0.3, 0.0))
     d.ghost.can_catch = false
     d.ghost.linger(0.0)
+    var to_player: Vector3 = d.player.global_position - d.ghost.global_position
+    d.ghost.get_node("ladymonstermodel").rotation.y = atan2(to_player.x, to_player.z)
     d.player.gui.flash_screen()
     d.play_stream(SynthSounds.glass_smash(), 2.0)
     d.play_stream(SynthSounds.screech(), -6.0)
     d.play_sound("res://Audio/Voice/Richard/scared/quick_scream.mp3")
-    await d.wait(0.7)
+    await d.wait(1.0)
     d.ghost.despawn()
     d.remove(mirror_prop)
     d.spawn_prop("broken mirror", "box", Vector3(0.7, 0.9, 0.05), Color(0.3, 0.33, 0.35), "",
@@ -173,21 +175,21 @@ func office() -> void:
 
     await d.player.gui.fade_to_black(0.3).finished
     d.play_sound("res://Audio/Voice/Richard/scared/uagh.mp3")
-    d.player.teleport(Locations.BELOW_OFFICE_WINDOW + Vector3.UP * 0.8, 180.0)
+    d.player.teleport(Locations.BELOW_OFFICE_WINDOW + Vector3.UP * 0.8, 0.0) # facing the playground
     await d.say("", "Something throws Richard through the office window.")
     var fade := d.player.gui.create_tween()
     fade.tween_property(d.player.gui.fade_rect, "color:a", 0.0, 0.8)
 
     # Hide in the playground until it gives up
     var hide := d.spawn_hide_spot("playground tube", Locations.PLAYGROUND_HIDE, 0.0)
-    d.door("GlassWindowDoor").unlock()
     d.set_heartbeat(true)
     d.objective("Hide in the playground!")
     # A few seconds to get out of sight, then it comes out of the kitchen door
     # and searches the playground. It only chases if it actually sees Richard.
     await d.wait(5.0)
     d.ghost.flee_point_local = Locations.KITCHEN_DOOR_OUTSIDE
-    d.ghost.spawn_at(Locations.KITCHEN_DOOR_OUTSIDE + Vector3.UP * 0.3)
+    d.door("GlassWindowDoor").unlock()
+    d.ghost.spawn_at(Locations.KITCHEN_DOOR_INSIDE + Vector3.UP * 0.3)
     await d.ghost_walk(Locations.PLAYGROUND)
     # A camera flash sends it away early
     if d.ghost.active:
@@ -213,7 +215,7 @@ func backyard() -> void:
 func laundry_photo() -> void:
     # Step 12, then the turning point: Richard takes back the necklace the Hicks
     # stole from the car, and the demon loses its temper.
-    d.objective("Go back inside through the kitchen")
+    d.objective("Go in through the kitchen and check the laundry room")
     var photo: StoryTrigger = d.spawn_polaroid("laundry room", Locations.LAUNDRY_ROOM)
     await photo.interacted
     d.remove(photo)

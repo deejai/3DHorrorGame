@@ -130,13 +130,14 @@ func play(data: Dictionary) -> void:
     Main.in_cutscene = true
     get_tree().paused = true
     show_image(data, 0)
+    if data.has("track"):
+        hint_label.text = "[Space] skip scene"
 
     var tween := create_tween()
     tween.tween_property(fade_rect, "color:a", 0.0, 1.2 / test_speed)
     await tween.finished
 
     if data.has("track"):
-        hint_label.text = "[Space] skip scene"
         await play_track(data)
     else:
         for i in range(data.lines.size()):
@@ -188,6 +189,7 @@ func play_line(line: Array) -> void:
     voice.stop()
 
 func play_track(data: Dictionary) -> void:
+    skip_line = false
     voice.stream = load(data.track)
     voice.play()
     var subs: Array = data.get("subs", [])

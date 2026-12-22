@@ -271,7 +271,7 @@ Every step is a beat in `Story/Act1.gd`, `Act2.gd` or `Act3.gd`, run by `Story/S
 | 2 First encounter | `first_encounter` | The start and end of the cue track (door, steps, keys; door slam), heartbeat, demon walks upstairs and searches the master bedroom; hide in the wardrobe or get caught and restart | Laugh and washer/dryer are subtitles only; wardrobe placeholder |
 | 3/4 Keys & camera | `keys_and_camera` | Keys on the living room table; hatchet breaks the laundry planks; camera pickup → flashback B | Hatchet stands in for the crowbar (WRITE-5); camera model |
 | 5 Monologue | `monologue` | Lines over the building ambience; front door opens, slams and locks | Subtitles only until Mark records it (VO-1) |
-| 6 Kid's room | `kids_room` | Keys open the room; crib + bear → flashback C; demon chases; camera flash stuns it and it flees | Crib/bear models |
+| 6 Kid's room | `kids_room` | Keys open the room; crib + bear → flashback C; the demon comes up the stairs; camera flash stuns it and it flees | Crib/bear models |
 | 7/8 | `free_explore`, `family_photos` | Three photos in any order, memories in fixed order (D → E → F); Christina stands in the upstairs hall after the second | Christina is a glowing drawing |
 | 9 Mirror | `mirror` | Doors slam; Christina in the mirror, then the demon; the office opens by itself | Mirror model, scare sound |
 | 10 Office | `office` | Office photo → flashback G (the Hicks' plan); thrown out of the window; hide in the playground while the demon searches | — |

@@ -17,6 +17,7 @@ const UP := 2.5
 # Outside / doors
 const FRONT_YARD := Vector3(0.0, 0.0, 8.5)
 const FRONT_DOOR_INSIDE := Vector3(1.5, 0.0, 3.8)
+const KITCHEN_DOOR_INSIDE := Vector3(4.3, 0.0, -3.3)
 const KITCHEN_DOOR_OUTSIDE := Vector3(5.8, 0.0, -3.6)
 
 # Ground floor

@@ -166,7 +166,7 @@ const DATA := {
             [17.2, "Merideth", "Don't panic now, Peggy, you can do..."],
             [20.4, "Peggy", "Oh shoot. Here we go, I guess."],
             [22.4, "Billy", "That's right, baby. Go on, get her!"],
-            [25.8, "", "Christina's car swerves and crashes"],
+            [24.4, "", "Christina's car swerves and crashes"],
             [26.7, "Billy", "Yeehaw!"],
         ],
     },

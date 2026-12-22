@@ -20,6 +20,7 @@ func _process(delta):
 
 func generate_feedback(text: String):
     self.text = text
+    LIFETIME = max(2.0, text.length() * 0.065)
     time_elapsed = 0.0
     modulate.a = 1.0
     visible = true

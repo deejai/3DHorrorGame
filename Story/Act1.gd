@@ -162,8 +162,7 @@ func keys_and_camera() -> void:
         Color(0.2, 0.2, 0.22), Locations.LAUNDRY_SHELF)
     d.use_model(camera, d.house_node("Polaroid Camera"))
     await d.wait_for_item("camera")
-    d.say("", "A photo is tucked into the camera strap.")
-    await d.wait(1.5)
+    await d.say("", "A photo is tucked into the camera strap.")
     await d.flashback("B")
 
 func monologue() -> void:
@@ -197,7 +196,11 @@ func kids_room() -> void:
     # Step 6: the keys open Peggy's room. Maddy's bear, taken from Christina's
     # car, is in the crib. It plays flashback C, then
     # the demon corners Richard and the camera flash drives it off.
-    d.objective("Get into the locked bedroom")
+    # He may already have used the keys on this door
+    if d.door("CommonInsideDoorKidsRoom").locked and not d.player.has_item("set_of_keys"):
+        d.objective("Find the keys in the living room")
+        await d.wait_for_item("set_of_keys")
+    d.objective("Get into the locked bedroom upstairs")
     var crib := d.spawn_prop("crib", "box", Vector3(0.7, 0.9, 1.2), Color(0.85, 0.82, 0.75), "Look in the crib",
         Locations.KIDS_CRIB)
     crib.interactive_area.enabled = false
@@ -214,13 +217,14 @@ func kids_room() -> void:
 
     d.set_heartbeat(true)
     d.ghost.flee_point_local = Locations.FRONT_DOOR_INSIDE
-    d.ghost.spawn_at(Locations.OUTSIDE_KIDS_DOOR + Vector3.UP * 0.3)
-    d.objective("Use the camera! [F] to flash")
+    # It comes up the stairs, so there's time to hear it, turn round and raise the camera
+    d.ghost.spawn_at(Locations.FRONT_DOOR_INSIDE + Vector3.UP * 0.3)
+    d.objective("It's coming up the stairs! Flash it with the camera [F] when you see it")
     d.say("Richard", "Get the fuck away from me!")
     d.play_clip("res://Audio/Voice/Richard/__raw/screams_and_exclamations_1.mp3", 46.1, 48.0)
     await d.ghost_chase_until_gone(true)
     d.set_heartbeat(false)
     d.objective("")
-    await d.say("Richard", "Okay. Okay. Get it together.", "res://Audio/Voice/Richard/sighs_oks_etc/ok.mp3")
+    await d.say("Richard", "Okay.", "res://Audio/Voice/Richard/sighs_oks_etc/ok.mp3")
     d.remove(hide)
     d.remove(crib)

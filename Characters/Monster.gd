@@ -167,6 +167,8 @@ func update_mode(delta):
             elif mode_time_left <= 0.0:
                 mode = Mode.LINGER
                 mode_time_left = 0.0
+                # Standing still after a search, it still notices the player walking past
+                interrupt_on_sight = true
                 search_finished.emit()
             elif nav_agent.is_navigation_finished():
                 var offset := Vector3(randf_range(-2.0, 2.0), 0.0, randf_range(-2.0, 2.0))
@@ -226,8 +228,8 @@ func check_catch():
         velocity = Vector3.ZERO
         caught_player.emit()
 
-func is_wall_between(point: Vector3):
-    var query: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(global_position + Vector3.UP * 0.4, point)
+func is_wall_between(point: Vector3, height: float = 0.4):
+    var query: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(global_position + Vector3.UP * height, point)
     query.collision_mask = collision_mask
     query.exclude = [get_rid(), Main.game.player.get_rid()]
     return not get_world_3d().direct_space_state.intersect_ray(query).is_empty()
@@ -276,6 +278,11 @@ func stun():
 ## Runs to the flee point (set by the story, defaults to the front door) and vanishes.
 var flee_point_local: Vector3 = Vector3(0, 0, 4.0)
 func flee():
+    # Let go of the door it was coming through, and don't get stuck against the player
+    if is_traversing_door:
+        door_assembly_being_traversed.being_traversed_by_npc = false
+        is_traversing_door = false
+    add_collision_exception_with(Main.game.player)
     mode = Mode.FLEE
     speed = FLEE_SPEED
     walk_target = get_parent().to_global(flee_point_local)
@@ -299,8 +306,9 @@ func despawn():
     is_traversing_door = false
     position.y = -10.0
     set("axis_lock_linear_y", true)
-    # The axis lock leaves the physics body where it stood, so switch its shape off
-    collision_shape.disabled = true
+    # The axis lock leaves the physics body where it stood, so switch its shape off.
+    # Deferred, because a trigger can call this in the middle of a physics step.
+    collision_shape.set_deferred("disabled", true)
     active = false
     mode = Mode.INACTIVE
     sees_player = false
@@ -309,7 +317,8 @@ func spawn():
     if position.y < -5.0:
         position.y = 0.3
     set("axis_lock_linear_y", false)
-    collision_shape.disabled = false
+    collision_shape.set_deferred("disabled", false)
+    remove_collision_exception_with(Main.game.player)
     active = true
     can_catch = true
     if mode == Mode.INACTIVE:

@@ -240,7 +240,9 @@ func try_flash():
     flashed.emit()
 
     var ghost = Main.game.ghost
-    if ghost.active and ghost.global_position.distance_to(global_position) < FLASH_RANGE:
+    # Not through walls or floors. A hiding place is a solid box around the camera, so it doesn't count.
+    var blocked: bool = not is_hidden() and ghost.is_wall_between(camera_node.global_position, Ghost.HEAD_HEIGHT)
+    if ghost.active and not blocked and ghost.global_position.distance_to(global_position) < FLASH_RANGE:
         var to_ghost: Vector3 = ghost.global_position - camera_node.global_position
         var facing: Vector3 = -camera_node.global_transform.basis.z
         # Only the direction along the floor counts: the demon's origin is at its feet

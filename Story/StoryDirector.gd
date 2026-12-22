@@ -77,6 +77,8 @@ func start():
             if Main.debug or OS.has_feature("headless"):
                 printerr("[story] restore: ", beat.id)
             beat.act.restore(beat.id)
+            # Getting items back isn't news to the player
+            player.gui.feedback_label.visible = false
             continue
         current_beat = beat.id
         GameStateTracker.set_checkpoint(beat.id)
@@ -164,11 +166,11 @@ func objective(text: String):
     player.gui.set_objective(text)
 
 ## Shows a subtitle. With `audio`, plays that clip and keeps the line up while it plays.
-func say(speaker: String, text: String, audio: String = "") -> void:
+func say(speaker: String, text: String, audio: String = "", volume_db: float = 0.0) -> void:
     var line := text if speaker == "" else speaker + ": " + text
     var duration: float = max(2.0, text.length() * 0.065)
     if audio != "":
-        var sound := play_sound(audio)
+        var sound := play_sound(audio, volume_db)
         duration = max(duration, sound.stream.get_length())
     player.gui.show_subtitle(line, duration)
     await wait(duration)

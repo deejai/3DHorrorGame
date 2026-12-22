@@ -8,3 +8,7 @@ class_name DoorNavLink
 func _ready():
     if door_assembly == null:
         printerr("Door assembly for door nav link with description '%s' not set" % description)
+
+# The demon can't use a locked door
+func _process(delta):
+    enabled = door_assembly != null and not door_assembly.locked

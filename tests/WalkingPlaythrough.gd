@@ -46,7 +46,8 @@ func report_links():
         var to: Vector3 = link.get_global_end_position()
         var route: PackedVector3Array = NavigationServer3D.map_get_path(map, from, to, true)
         var short: float = flat_distance(route[route.size() - 1], to) if not route.is_empty() else 99.0
-        if short > 0.8 or route.size() > 4:
+        # Links of locked doors are switched off on purpose
+        if link.enabled and (short > 0.8 or route.size() > 4):
             say("  NAV LINK %s (enabled %s) from %s to %s is not connected: route has %d points and ends %.1f m short" % [
                 link.name, link.enabled, from.snapped(Vector3.ONE * 0.1), to.snapped(Vector3.ONE * 0.1), route.size(), short])
 

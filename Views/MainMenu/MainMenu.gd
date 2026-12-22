@@ -15,6 +15,7 @@ func _ready():
         continue_button.position.y += enter_button.size.y + 16
         enter_button.get_parent().add_child(continue_button)
         continue_button.pressed.connect(_on_continue_pressed)
+        enter_button.text = "New Game"
 
 func _on_button_pressed():
     GameStateTracker.clear_save()
