@@ -88,6 +88,7 @@ func attic() -> void:
     d.play_stream(SynthSounds.slam(), -6.0)
     await d.player.gui.fade_to_black(0.6).finished
     var madeline_trigger := build_attic()
+    d.play_music("res://Audio/Music/ambient-horror-vibe.mp3")
     d.player.teleport(Locations.ATTIC_ORIGIN + Vector3(0, 0.9, 3.0), 0.0)
     var fade := d.player.gui.create_tween()
     fade.tween_property(d.player.gui.fade_rect, "color:a", 0.0, 1.0)
@@ -104,12 +105,14 @@ func escape() -> void:
     d.door("FrontDoor").unlock()
     d.door("FrontDoor").set_open(true)
     d.objective("Get Madeline out of the house!")
+    d.play_music("res://Audio/Music/halloweenish-theme.mp3")
     d.set_heartbeat(true)
     d.ghost.flee_point_local = Locations.UPSTAIRS_HALL
     d.ghost.spawn_at(Locations.MASTER_BEDROOM + Vector3.UP * 0.3)
     d.ghost.chase(true)
     var yard := d.spawn_trigger("front yard escape", Locations.FRONT_YARD, Vector3(10.0, 3.0, 2.0))
     await d.wait_for_trigger(yard)
+    d.play_music("res://Audio/Music/life-is-strange-ish-theme.mp3")
     d.ghost.despawn()
     d.set_heartbeat(false)
 

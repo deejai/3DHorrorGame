@@ -24,6 +24,7 @@ var failing: bool = false
 ## Story-created nodes live here so they're easy to find in the remote tree
 var objects: Node3D
 var heartbeat: AudioStreamPlayer
+var music: AudioStreamPlayer = null
 
 func _init(game_node: Game):
     game = game_node
@@ -179,6 +180,16 @@ func play_stream(stream: AudioStream, volume_db: float = 0.0) -> AudioStreamPlay
     sound.play()
     sound.finished.connect(sound.queue_free)
     return sound
+
+# Background music for a beat. Replaces whatever was playing.
+func play_music(path: String, volume_db: float = -10.0):
+    remove(music)
+    music = AudioStreamPlayer.new()
+    music.stream = load(path)
+    music.volume_db = volume_db
+    music.process_mode = Node.PROCESS_MODE_ALWAYS
+    add_child(music)
+    music.play()
 
 # Plays part of a recording and waits for it to finish
 func play_clip(path: String, from: float, to: float):
