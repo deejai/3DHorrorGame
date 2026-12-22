@@ -35,6 +35,8 @@ blender -b --factory-startup -P stage.py -- stage_example.json
 - A new person can change somebody already in the picture: the police officer became a second Maddy.
   After every step, `faces.py` checks that everyone else is still themselves. If not, `merge.py` cuts out
   only the new person and puts them into the last good picture.
+- People added to a night scene come out lit like a studio photo. `moonlight.py` darkens them; do it
+  before adding the next person. `glow_eyes.py` makes everyone's eyes glow in a painted picture.
 - `polaroid.py` makes the photos the player finds in the house from the unpainted pictures.
 - Two references at most, at 1024x576, with `--max-vram 4.3`. Three references, or two at 1280x720
   without the limit, fill an 8 GB card.
