@@ -20,6 +20,13 @@ const SET_SPOTS := {
     "fridge": Locations.FRIDGE_FRONT,
 }
 
+# These three are family photos. Which memory plays depends on the order, not on the photo.
+const SET_PICTURES: Dictionary = {
+    "master bedroom": "dance",
+    "dining room": "birthday",
+    "fridge": "maddy",
+}
+
 var d: StoryDirector
 var set_props: Dictionary = {}
 var offering_box: StoryProp = null
@@ -118,7 +125,7 @@ func spawn_set_photos():
     for spot in SET_SPOTS:
         if spot in found:
             continue
-        var prop: StoryTrigger = d.spawn_polaroid(spot, SET_SPOTS[spot])
+        var prop: StoryTrigger = d.spawn_polaroid(spot, SET_SPOTS[spot], SET_PICTURES[spot])
         set_props[spot] = prop
         prop.interacted.connect(_on_set_photo.bind(spot))
 
@@ -216,7 +223,7 @@ func mirror() -> void:
 func office() -> void:
     # Step 10: the office photo, then Richard is thrown out of the window.
     d.objective("Look in the office")
-    var photo: StoryTrigger = d.spawn_polaroid("office desk", Locations.OFFICE_DESK)
+    var photo: StoryTrigger = d.spawn_polaroid("office desk", Locations.OFFICE_DESK, "plan")
     await photo.interacted
     d.remove(photo)
     await d.flashback("G")
@@ -257,7 +264,7 @@ func office() -> void:
 func backyard() -> void:
     # Step 11
     d.objective("Search the backyard")
-    var photo: StoryTrigger = d.spawn_polaroid("playground", Locations.PLAYGROUND)
+    var photo: StoryTrigger = d.spawn_polaroid("playground", Locations.PLAYGROUND, "crash")
     await photo.interacted
     d.remove(photo)
     await d.flashback("H")
@@ -268,7 +275,7 @@ func laundry_photo() -> void:
     d.objective("Go in through the kitchen and check the laundry room")
     spawn_offering_box()
     offering_box.interactive_area.enabled = false
-    var photo: StoryTrigger = d.spawn_polaroid("laundry room", Locations.LAUNDRY_ROOM)
+    var photo: StoryTrigger = d.spawn_polaroid("laundry room", Locations.LAUNDRY_ROOM, "summoning")
     await photo.interacted
     d.remove(photo)
     await d.flashback("I")

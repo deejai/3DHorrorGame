@@ -85,7 +85,7 @@ func chase_from_behind(bathroom: PlayerTrigger):
 func fake_family() -> void:
     # Madeline's own words from the voicemail, over what she was really looking at
     d.objective("Look for Madeline in the bedrooms")
-    var photo: StoryTrigger = d.spawn_polaroid("kids' room bed", Locations.KIDS_BED_POLAROID)
+    var photo: StoryTrigger = d.spawn_polaroid("kids' room bed", Locations.KIDS_BED_POLAROID, "dinner")
     await photo.interacted
     d.remove(photo)
     await d.flashback("DINNER")

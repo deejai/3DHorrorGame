@@ -265,11 +265,17 @@ func spawn_prop(name_text: String, shape: String, size: Vector3, color: Color, p
     place(prop, local_position, yaw_degrees)
     return prop
 
-func spawn_polaroid(name_text: String, local_position: Vector3) -> StoryTrigger:
+# picture is a file in Images/polaroids. Without one it stays a dark, unreadable photo.
+func spawn_polaroid(name_text: String, local_position: Vector3, picture: String = "") -> StoryTrigger:
     var polaroid: StoryTrigger = POLAROID_SCENE.instantiate()
     polaroid.name = "Polaroid_" + name_text.replace(" ", "_")
     polaroid.use_director = true
     polaroid.get_node("InteractiveArea").prompt = "Look at the photo"
+    var picture_path: String = "res://Images/polaroids/%s.png" % picture
+    if ResourceLoader.exists(picture_path):
+        var material: StandardMaterial3D = StandardMaterial3D.new()
+        material.albedo_texture = load(picture_path)
+        polaroid.get_node("MeshInstance3DFront").material_override = material
     place(polaroid, local_position)
     polaroid.position.y += 0.01
     return polaroid

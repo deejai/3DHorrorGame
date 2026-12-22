@@ -53,12 +53,9 @@
  },
  {
   "name": "maddy_child",
-  "seed": 17,
+  "seed": 18,
   "width": 720,
   "height": 960,
-  "refs": [
-   "maddy.png"
-  ],
-  "prompt": "A real passport-style school photograph on slightly grainy 35mm film of the girl from image 1 when she was eight years old: a child's round face, the same full dark eyebrows, brown eyes and long dark brown hair parted in the middle, a small nose, a shy closed-mouth smile. Head and shoulders, head upright, looking straight at the camera, plain light grey wall, soft even daylight. She wears a yellow knitted sweater with a white collar and a small ribbon in her hair."
+  "prompt": "A real school photograph on slightly grainy 35mm film of a small eight-year-old girl in second grade. She clearly is a little child: a small round face with full soft cheeks, a tiny button nose, a short chin, a thin neck and narrow shoulders, one missing front tooth in a shy open smile. She has large brown eyes, noticeably full dark eyebrows and long dark brown hair parted in the middle with a small white ribbon. Head and shoulders, head upright, looking straight at the camera, plain light grey wall, soft even daylight, natural skin. She wears a yellow knitted sweater with a white collar. An ordinary child, no make-up."
  }
 ]
