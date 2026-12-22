@@ -115,7 +115,9 @@ func flash_ghost():
         return
     look_at_point(ghost.global_position + Vector3.UP * 1.2)
     var distance: float = game.player.global_position.distance_to(ghost.global_position)
-    if distance < 5.0 and game.player.flash_cd <= 0.0 and flash_frames == 0:
+    # A player wouldn't waste the flash on a wall with the demon behind it
+    var in_view: bool = game.player.is_hidden() or not ghost.is_wall_between(game.player.camera_node.global_position, Ghost.HEAD_HEIGHT)
+    if in_view and distance < 5.0 and game.player.flash_cd <= 0.0 and flash_frames == 0:
         Input.action_press("flash")
         flash_frames = 3
         say("  pressed F with the ghost %.1f m away" % distance)

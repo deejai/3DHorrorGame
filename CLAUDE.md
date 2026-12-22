@@ -88,7 +88,7 @@ Placeholders: anything without real art is built by `UtilityScripts/Placeholder.
 - `Game.gd/.tscn`: gameplay root (`class_name Game`). Places the house, player, ghost, ambience and call-out triggers; creates the `StoryDirector`.
 - `Story/`: the director, the three acts, flashback data, locations, `StoryProp`, `PlayerTrigger`, `Follower` (Madeline in the escape), `SignalRace`.
 - `Characters/`: `Player` (FPS controller, interaction ray, inventory, hiding, camera flash), `Monster.gd` (`class_name Ghost`: vision, walk/linger/chase/search/stun/flee, catching, door traversal), `gui.gd` (HUD: prompt, objective, subtitles, flash/fade overlays, all built in code).
-- `GlobalClasses/`: `InteractiveArea` (anything you press **E** on; has `prompt` and `enabled`), `HideSpot`, `Settings` (mouse sensitivity and volume, saved to `user://settings.cfg`, edited in the pause menu).
+- `GlobalClasses/`: `InteractiveArea` (anything you press **E** on; has `prompt` and `enabled`), `HideSpot`, `Settings` (mouse sensitivity and volume, saved to `user://settings.cfg`, edited in `Views/GUI/SettingsPanel.gd`, which both the pause menu and the main menu show).
 - `UtilityScripts/`: `Placeholder` (stand-in props), `SynthSounds` (placeholder sound effects generated in code: ghost footsteps, demon laugh, camera flash, door slam, glass smash, screech; replace with recordings when they exist), `ThreePieceParallax`.
 - `Objects/Doors/`: `DoorAssembly` (open/close/lock, key check, story controls), `DoorNavLink` (makes the ghost open the door), `OpenDoorInteractiveArea`.
 - `Objects/StoryProps/`: the props the story spawns. `Objects/Attic/`: the attic. Both were first built by the scripts in `tools/prop_builders/`; running those again overwrites edits made in the editor.

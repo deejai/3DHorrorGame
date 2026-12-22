@@ -3,7 +3,7 @@ extends RefCounted
 class_name Settings
 
 ## Player settings, saved to user://settings.cfg. Loaded by Main at startup;
-## edited from the pause menu.
+## edited from the pause menu and the main menu.
 
 const PATH := "user://settings.cfg"
 
