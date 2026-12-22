@@ -75,6 +75,24 @@ static func glass_smash() -> AudioStreamWAV:
             s[i] = v
         return _make(s))
 
+# An old floorboard giving under someone's weight: a run of clicks that slows down
+static func floor_creak():
+    return _cached("floor_creak", func():
+        var count: int = int(RATE * 0.55)
+        var samples: PackedFloat32Array = PackedFloat32Array()
+        samples.resize(count)
+        var click: float = 0.0
+        var phase: float = 0.0
+        for i in range(count):
+            var t: float = float(i) / RATE
+            phase += lerpf(95.0, 38.0, t / 0.55) / RATE
+            if phase >= 1.0:
+                phase -= 1.0
+                click = 1.0
+            click *= 0.985
+            samples[i] = click * sin(TAU * 620.0 * t) * sin(PI * t / 0.55) * 0.5
+        return _make(samples))
+
 # Washer and dryer running: a motor hum with a slow tumble. Loops every 2 s,
 # so every part fits a whole number of cycles.
 static func washer_dryer():

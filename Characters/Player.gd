@@ -40,6 +40,12 @@ var hovered_area: InteractiveArea = null
 
 var inventory_items: Dictionary = {}
 
+const STEP_LENGTH: float = 1.1
+const CREAK_CHANCE: float = 0.08
+var step_distance: float = 0.0
+var steps: AudioStreamPlayer
+var creak: AudioStreamPlayer
+
 # Story control: frozen players can look around but not move or interact
 var frozen: bool = false
 
@@ -53,6 +59,16 @@ func _ready():
 #	get_viewport().warp_mouse(Vector2(ProjectSettings.get("display/window/size/viewport_width")/2, ProjectSettings.get("display/window/size/viewport_height")))
     prev_position = position
     Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+    # Placeholder footsteps (see UtilityScripts/SynthSounds.gd)
+    steps = AudioStreamPlayer.new()
+    steps.stream = SynthSounds.footstep()
+    steps.volume_db = -14.0
+    add_child(steps)
+    creak = AudioStreamPlayer.new()
+    creak.stream = SynthSounds.floor_creak()
+    creak.volume_db = -12.0
+    add_child(creak)
 
 func _process(delta):
     flash_cd = max(0.0, flash_cd - delta)
@@ -122,6 +138,22 @@ func _physics_process(delta):
         velocity.z = move_toward(velocity.z, 0, speed)
 
     move_and_slide()
+    update_footsteps(delta)
+
+func update_footsteps(delta):
+    var real_velocity: Vector3 = get_real_velocity()
+    step_distance += Vector2(real_velocity.x, real_velocity.z).length() * delta
+    if not is_on_floor() or step_distance < STEP_LENGTH:
+        return
+
+    step_distance = 0.0
+    steps.pitch_scale = randf_range(1.2, 1.5)
+    steps.play()
+
+    # Only the wooden upstairs creaks
+    if position.y > 2.0 and randf() < CREAK_CHANCE:
+        creak.pitch_scale = randf_range(0.8, 1.2)
+        creak.play()
 
 func _input(event):
     if !delay_input_timer.is_stopped():
