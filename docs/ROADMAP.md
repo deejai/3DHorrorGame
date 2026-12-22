@@ -139,7 +139,7 @@ The game is driven by voice, so captions are needed for flashbacks, phone calls 
 |---|---|
 | ART-1 | Final intro and ending parallax art (current intro uses placeholder sepia layers) |
 | ART-2 | Polaroid textures (front image per flashback, back) |
-| ART-3 | ● Stand-in line art for every flashback except A (which has older art) and for Christina's figure is in `Images/flashbacks/`. Final art still needed. Drawing scripts: `~/.cache/horror-art/` on Dave's desktop |
+| ART-3 | ● The look to match is the painted sepia of `Images/placeholder/dad_listening_to_voicemail.png` and `daughter_on_phone.png` (used in B and D). A has older art. The rest use stand-in line art in `Images/flashbacks/`, to be replaced by pictures made from realistic references with the same six faces throughout. Final art still needed. Drawing scripts: `~/.cache/horror-art/` on Dave's desktop |
 | ART-4 | ● Built from simple shapes in `Objects/StoryProps/`: teddy bear, crib, picture frame, mirror and broken mirror, necklace, attic cord. The camera pickup is a real model. Still needed: better models for those, the camera in the hand, attic ladder, chair + bound figure and Hicks (drawn cut-outs for now) |
 | ART-5 | Attic interior; backyard playground |
 | ART-6 | Demon refinement (current model: `ladymonstermodel`), stun/flee animations |

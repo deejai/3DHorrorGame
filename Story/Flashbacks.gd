@@ -48,7 +48,7 @@ const DATA := {
     },
     "B": {
         "title": "The layoff",
-        "images": ["res://Images/flashbacks/layoff.png"],
+        "images": ["res://Images/placeholder/dad_listening_to_voicemail.png"],
         "art_note": "Richard and Christina in the kitchen, newborn Madeline in her arms",
         "lines": [
             ["Richard", "Honey, I... I've got some bad news.", LAYOFF, 1.7, 5.6],
@@ -86,7 +86,7 @@ const DATA := {
     },
     "D": {
         "title": "Past midnight",
-        "images": ["res://Images/flashbacks/late.png"],
+        "images": ["res://Images/placeholder/daughter_on_phone.png"],
         "lines": [
             ["", "The front door opens"],
             ["Christina", "Maddy? It's past midnight."],

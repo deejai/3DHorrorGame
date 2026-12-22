@@ -177,5 +177,6 @@ Don't copy these leftovers from the older code: empty `_ready()`/`_process()` st
 - Prefer building new things in code (as the director does) over hand-editing large `.tscn` files. If you must edit a scene by hand, keep `ext_resource` ids and `uid://` values intact.
 - Coroutines and freed nodes: awaiting a `SceneTreeTimer` can resume after `Game` is freed (on reload). Use `d.wait()`, which uses a child `Timer` that dies with the director.
 - **Never save big meshes into a `.tscn`.** Text scenes with embedded meshes made the game take two minutes to load. The furniture in `Objects/HouseholdObjects/` is a small `X.tscn` that inherits a binary `X.scn` holding the meshes. Open the `.scn` to edit the model itself.
+- **Don't delete art sources because nothing uses them yet.** Two `.blend1` files are the only Blender source left: `3D_Imports/Yard/ladymonstermodel.blend1` (the demon and her rig) and `3D_Imports/Windows/lower_window.blend1`. `Images/stable_diffusion/` holds sources for the flashback pictures.
 - `.godot/` is the editor cache and is git-ignored. Never commit it.
 - `Objects/HouseholdObjects/c1/scenes_from_glbs.gd` is an `EditorScript` that bulk-wraps `.glb` files into `.tscn` scenes.
