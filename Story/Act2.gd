@@ -60,6 +60,7 @@ func restore(id: String):
             pass
         "laundry_photo":
             d.give_placeholder_item("necklace", "Christina's Necklace", Color(0.75, 0.77, 0.8))
+            d.use_scene(d.player.inventory_items["necklace"], "Necklace")
 
 # ---------------------------------------------------------------- helpers
 
@@ -73,6 +74,7 @@ func spawn_broken_mirror():
     var mirror_prop: StoryProp = d.spawn_prop("broken mirror", "box", Vector3(0.7, 0.9, 0.05), Color(0.3, 0.33, 0.35), "",
         Locations.BATHROOM_MIRROR + Vector3(0.0, 1.1, 0.0), 90.0)
     mirror_prop.interactive_area.enabled = false
+    d.use_scene(mirror_prop, "BrokenMirror")
 
 func open_office():
     d.door("CommonInsideDoorOffice").unlock()
@@ -139,6 +141,7 @@ func mirror() -> void:
     var mirror_position: Vector3 = Locations.BATHROOM_MIRROR + Vector3(0.0, 1.1, 0.0)
     var mirror_prop: StoryProp = d.spawn_prop("bathroom mirror", "box", Vector3(0.7, 0.9, 0.05), Color(0.7, 0.8, 0.85),
         "Look in the mirror", mirror_position, 90.0)
+    d.use_scene(mirror_prop, "Mirror")
     await mirror_prop.interacted
     d.objective("")
     mirror_prop.interactive_area.enabled = false
@@ -186,7 +189,7 @@ func office() -> void:
     fade.tween_property(d.player.gui.fade_rect, "color:a", 0.0, 0.8)
 
     # Hide in the playground until it gives up
-    var hide := d.spawn_hide_spot("playground tube", Locations.PLAYGROUND_HIDE, 0.0)
+    var hide: HideSpot = d.spawn_hide_spot("playground house", Locations.PLAYGROUND_HIDE, Vector3(1.6, 1.8, 1.6))
     d.set_heartbeat(true)
     d.objective("Hide in the playground!")
     # A few seconds to get out of sight, then it comes out of the kitchen door
@@ -225,8 +228,9 @@ func laundry_photo() -> void:
     await photo.interacted
     d.remove(photo)
     await d.flashback("I")
-    d.spawn_item("necklace", "Christina's Necklace", Vector3(0.12, 0.02, 0.12), Color(0.75, 0.77, 0.8),
+    var necklace: InventoryItem = d.spawn_item("necklace", "Christina's Necklace", Vector3(0.12, 0.02, 0.12), Color(0.75, 0.77, 0.8),
         Locations.LAUNDRY_ROOM)
+    d.use_scene(necklace, "Necklace")
     d.objective("Take Christina's necklace")
     await d.wait_for_item("necklace")
     await d.say("Richard", "She never took this off.")

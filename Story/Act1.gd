@@ -12,6 +12,7 @@ var d: StoryDirector
 var washer_dryer: AudioStreamPlayer3D = null
 var wardrobe: HideSpot = null
 var kids_wardrobe: Node3D = null
+var crib: Node3D = null
 
 func _init(director: StoryDirector):
     d = director
@@ -84,6 +85,7 @@ func spawn_wardrobe():
 
 func set_initial_locks():
     kids_wardrobe = d.spawn_furniture("res://Objects/HouseholdObjects/c1/Old closet/Old closet.tscn", Locations.KIDS_HIDE, 90.0)
+    crib = d.spawn_furniture("res://Objects/StoryProps/Crib.tscn", Locations.KIDS_CRIB, 0.0)
     # Board, step 2: office and kid's room locked, both bathrooms open,
     # side (kitchen) door locked, front door open, laundry boarded up.
     d.door("CommonInsideDoorOffice").lock()
@@ -117,6 +119,7 @@ func explore() -> void:
     spawn_wardrobe()
     var picture := d.spawn_prop("framed photo of Christina", "box", Vector3(0.3, 0.4, 0.05),
         Color(0.55, 0.42, 0.3), "Look at the photo", Locations.MASTER_PICTURE, 200.0)
+    d.use_scene(picture, "PictureFrame")
     await picture.interacted
     d.remove(picture)
     await d.say("Richard", "Christy? What's your picture doing in this house?")
@@ -205,11 +208,12 @@ func kids_room() -> void:
         d.objective("Find the keys in the living room")
         await d.wait_for_item("set_of_keys")
     d.objective("Get into the locked bedroom upstairs")
-    var crib := d.spawn_prop("crib", "box", Vector3(0.7, 0.9, 1.2), Color(0.85, 0.82, 0.75), "Look in the crib",
-        Locations.KIDS_CRIB)
-    crib.interactive_area.enabled = false
     var bear := d.spawn_prop("teddy bear", "sphere", Vector3(0.25, 0.3, 0.25), Color(0.55, 0.35, 0.2), "Pick up the bear",
-        Locations.KIDS_CRIB + Vector3(0.0, 1.0, 0.0))
+        Locations.KIDS_CRIB)
+    d.use_scene(bear, "TeddyBear")
+    # Sitting on the mattress, facing the room
+    bear.position = crib.position + Vector3(0.0, 0.45, 0.0)
+    bear.rotation.y = -PI / 2.0
     var hide: HideSpot = d.spawn_hide_spot_in("wardrobe", kids_wardrobe)
     await bear.interacted
     d.remove(bear)

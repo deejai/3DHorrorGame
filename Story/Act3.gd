@@ -97,6 +97,7 @@ func attic() -> void:
     # The cord hangs from the hall ceiling down to eye level
     var cord: StoryProp = StoryProp.create("attic cord", "cylinder", Vector3(0.03, 0.9, 0.03), Color(0.8, 0.75, 0.6),
         "Pull the attic cord")
+    d.use_scene(cord, "AtticCord")
     d.place(cord, d.ceiling_above(Locations.ATTIC_CORD) + Vector3.DOWN * 1.2, 0.0, false)
     await cord.interacted
     # The ladder creaks down (a door creak from the cue track) and hits the floor
@@ -145,20 +146,31 @@ func ending() -> void:
 # ---------------------------------------------------------------- set dressing
 
 ## Spawns loose boxes near `local_position` and hurls them around.
+# What flies off the shelves, and its size
+const JUNK: Dictionary = {
+    "Soup Jar": Vector3(0.08, 0.12, 0.08),
+    "Stack of folded towels (fixed bottom)": Vector3(0.29, 0.17, 0.26),
+    "Trash can": Vector3(0.31, 0.61, 0.31),
+}
+
 func throw_junk(local_position: Vector3, count: int):
     for i in range(count):
         var body := RigidBody3D.new()
         # On its own layer, so junk in a doorway can't trap Richard
         body.collision_layer = 2
-        var size := Vector3(randf_range(0.15, 0.35), randf_range(0.1, 0.3), randf_range(0.15, 0.35))
+        var thing: String = JUNK.keys()[i % JUNK.size()]
+        var size: Vector3 = JUNK[thing]
         var shape := CollisionShape3D.new()
         var box := BoxShape3D.new()
         box.size = size
         shape.shape = box
         body.add_child(shape)
-        var mesh := Placeholder.make_mesh("box", size, Color(0.4, 0.35, 0.3))
-        mesh.position = Vector3.ZERO
-        body.add_child(mesh)
+        var model: Node3D = load("res://Objects/HouseholdObjects/c1/%s/%s.tscn" % [thing, thing]).instantiate()
+        # The tumbling body has its own shape
+        for part in model.find_children("*", "StaticBody3D", true, false):
+            part.queue_free()
+        model.position.y = -size.y / 2.0
+        body.add_child(model)
 
         var thud: AudioStreamPlayer3D = AudioStreamPlayer3D.new()
         thud.stream = SynthSounds.slam()

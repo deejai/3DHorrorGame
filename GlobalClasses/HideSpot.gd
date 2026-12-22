@@ -39,23 +39,12 @@ func interact():
         player.enter_hiding(self)
         player_entered.emit()
 
-# A hiding spot inside a wardrobe that's already standing in the house
-static func create_in(name_text: String, furniture: Node3D):
+# A hiding spot in something that's already standing there, such as a wardrobe.
+# Give it the furniture if the player should look out through it.
+static func create_in(name_text: String, size: Vector3, furniture: Node3D = null):
     var spot: HideSpot = HideSpot.new()
     spot.display_name = name_text
     spot.name = "HideSpot_" + name_text.replace(" ", "_")
     spot.model = furniture
-    Placeholder.add_interactive_area(spot, Vector3(1.22, 2.01, 0.62), "Hide in the " + name_text)
-    return spot
-
-## Builds a placeholder wardrobe with an interact area. Used by the story director.
-static func create_placeholder(name_text: String) -> HideSpot:
-    var spot := HideSpot.new()
-    spot.display_name = name_text
-    spot.name = "HideSpot_" + name_text.replace(" ", "_")
-    var size := Vector3(0.9, 1.9, 0.6)
-    Placeholder.dress(spot, "hiding spot (" + name_text + ")", "box", size, Color(0.25, 0.18, 0.12))
-    Placeholder.add_interactive_area(spot, size, "Hide in " + name_text)
-    # Solid, so the player stands in front of it instead of walking inside, where there's no prompt
-    Placeholder.add_collider(spot, size)
+    Placeholder.add_interactive_area(spot, size, "Hide in the " + name_text)
     return spot

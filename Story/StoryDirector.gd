@@ -288,9 +288,10 @@ func spawn_christina(local_position: Vector3):
     place(holder, local_position)
     return holder
 
-func spawn_hide_spot(name_text: String, local_position: Vector3, yaw_degrees: float = 0.0) -> HideSpot:
-    var spot := HideSpot.create_placeholder(name_text)
-    place(spot, local_position, yaw_degrees)
+# Inside something that's part of the scenery
+func spawn_hide_spot(name_text: String, local_position: Vector3, size: Vector3):
+    var spot: HideSpot = HideSpot.create_in(name_text, size)
+    place(spot, local_position, 0.0, false)
     return spot
 
 # Furniture that stays in the house
@@ -300,7 +301,7 @@ func spawn_furniture(path: String, local_position: Vector3, yaw_degrees: float):
     return furniture
 
 func spawn_hide_spot_in(name_text: String, furniture: Node3D):
-    var spot: HideSpot = HideSpot.create_in(name_text, furniture)
+    var spot: HideSpot = HideSpot.create_in(name_text, Vector3(1.22, 2.01, 0.62), furniture)
     objects.add_child(spot)
     spot.global_transform = furniture.global_transform
     return spot
@@ -323,14 +324,21 @@ func spawn_item(lookup_name: String, display_name: String, size: Vector3, color:
     place(item, local_position)
     return item
 
-# Swaps an item's placeholder box for a real model that's already in the house
-func use_model(item: InventoryItem, model: Node3D):
+# Swaps a prop's placeholder box for one of the scenes in Objects/StoryProps
+func use_scene(prop: Node3D, scene_name: String):
+    use_model(prop, load("res://Objects/StoryProps/%s.tscn" % scene_name).instantiate())
+
+# Swaps a placeholder box for a real model, which may already be standing in the house
+func use_model(item: Node3D, model: Node3D):
     if not is_instance_valid(model):
         return
     for child in item.get_children():
         if child is MeshInstance3D or child is Label3D:
             child.queue_free()
-    model.reparent(item, false)
+    if model.get_parent():
+        model.reparent(item, false)
+    else:
+        item.add_child(model)
     model.position = Vector3.ZERO
 
 func give_item(item: InventoryItem):

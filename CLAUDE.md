@@ -63,11 +63,13 @@ All scene changes go through `Main.transition_node.transition_to(scene_or_node, 
 | Wait | `await d.wait(seconds)`, `await d.wait_for_trigger(trigger)`, `await d.wait_for_item("camera")`, `await prop.interacted` |
 | Text / audio | `d.objective(text)`, `await d.say(speaker, text, audio_path)`, `d.play_sound(path)`, `await d.play_clip(path, from, to)`, `d.set_heartbeat(on)` |
 | Flashback | `await d.flashback("A")` (data in `Story/Flashbacks.gd`) |
-| Props | `d.spawn_prop(...)`, `d.spawn_polaroid(name, pos)`, `d.spawn_christina(pos)`, `d.spawn_hide_spot(name, pos)`, `d.spawn_hide_spot_in(name, furniture)`, `d.spawn_item(lookup, display, ...)`, `d.spawn_trigger(name, pos, size)`, `d.remove(node)`, `d.set_node_enabled(node, on)` |
+| Props | `d.spawn_prop(...)`, `d.spawn_polaroid(name, pos)`, `d.spawn_christina(pos)`, `d.spawn_hide_spot(name, pos, size)`, `d.spawn_hide_spot_in(name, furniture)`, `d.spawn_item(lookup, display, ...)`, `d.spawn_trigger(name, pos, size)`, `d.remove(node)`, `d.set_node_enabled(node, on)` |
 | Doors | `d.door("CommonInsideDoorKidsRoom").lock("set_of_keys")` / `.unlock()` / `.set_open(bool)` / `.slam()`; names in `StoryDirector.ALL_DOORS` |
 | Ghost | `d.ghost.spawn_at(pos)`, `await d.ghost_walk(pos)`, `d.ghost.linger(s, look)`, `await d.ghost_chase_until_gone(high)`, `d.ghost.despawn()` |
 | Player | `d.player.teleport(pos, yaw)`, `d.player.frozen = true`, `d.give_item(item)` |
 | First of several signals | `await SignalRace.first([sig_a, sig_b])` → index |
+
+Real-looking props go in `Objects/StoryProps/*.tscn` (crib, bear, picture frame, mirrors, necklace, attic cord; simple shapes for now). Put one on a prop with `d.use_scene(prop, "Crib")`, or replace the scene with a real model and keep the file name.
 
 Placeholders: anything without real art is built by `UtilityScripts/Placeholder.gd` (coloured primitive + floating `PLACEHOLDER: <name>` label). Props are dropped onto whatever surface is below their position (`d.on_surface`), so a location only needs the right floor height.
 
@@ -88,6 +90,7 @@ Placeholders: anything without real art is built by `UtilityScripts/Placeholder.
 - `GlobalClasses/`: `InteractiveArea` (anything you press **E** on; has `prompt` and `enabled`), `HideSpot`, `Settings` (mouse sensitivity and volume, saved to `user://settings.cfg`, edited in the pause menu).
 - `UtilityScripts/`: `Placeholder` (stand-in props), `SynthSounds` (placeholder sound effects generated in code: ghost footsteps, demon laugh, camera flash, door slam, glass smash, screech; replace with recordings when they exist), `ThreePieceParallax`.
 - `Objects/Doors/`: `DoorAssembly` (open/close/lock, key check, story controls), `DoorNavLink` (makes the ghost open the door), `OpenDoorInteractiveArea`.
+- `Objects/StoryProps/`: the props the story spawns.
 - `Objects/House/`, `Objects/HouseholdObjects/`: the house and its props. `Objects/InventoryItems/`: `InventoryItem` base class, keys, hatchet.
 - `Triggers/`: `StoryTrigger` (the polaroid; the director spawns one for each photo), the old `Cutscenes/Cutscene.gd`, `TraversalTrigger` (ambience intensity).
 - `Views/`: main menu, intro (voicemail with subtitles), credits, inventory GUI, `Flashback/FlashbackPlayer.gd`.
