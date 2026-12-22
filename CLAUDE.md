@@ -91,7 +91,7 @@ Placeholders: anything without real art is built by `UtilityScripts/Placeholder.
 - `GlobalClasses/`: `InteractiveArea` (anything you press **E** on; has `prompt` and `enabled`), `HideSpot`, `Settings` (mouse sensitivity and volume, saved to `user://settings.cfg`, edited in the pause menu).
 - `UtilityScripts/`: `Placeholder` (stand-in props), `SynthSounds` (placeholder sound effects generated in code: ghost footsteps, demon laugh, camera flash, door slam, glass smash, screech; replace with recordings when they exist), `ThreePieceParallax`.
 - `Objects/Doors/`: `DoorAssembly` (open/close/lock, key check, story controls), `DoorNavLink` (makes the ghost open the door), `OpenDoorInteractiveArea`.
-- `Objects/StoryProps/`: the props the story spawns.
+- `Objects/StoryProps/`: the props the story spawns. `Objects/Attic/`: the attic. Both were first built by the scripts in `tools/prop_builders/`; running those again overwrites edits made in the editor.
 - `tools/flashback_art/`: how the flashback pictures are made, with the portraits that keep the six faces the same. Read its README before making or changing one.
 - `Objects/House/`, `Objects/HouseholdObjects/`: the house and its props. `Objects/InventoryItems/`: `InventoryItem` base class, keys, hatchet.
 - `Triggers/`: `StoryTrigger` (the polaroid; the director spawns one for each photo), the old `Cutscenes/Cutscene.gd`, `TraversalTrigger` (ambience intensity).

@@ -1,0 +1,16 @@
+[
+ {
+  "name": "tex_planks",
+  "seed": 111,
+  "width": 768,
+  "height": 768,
+  "prompt": "Old rough attic floorboards of weathered dark brown pine, about eight wide boards running straight up and down side by side, with narrow dark gaps, nail heads, scratches, knots, dust and stains. The camera looks straight at the surface, perfectly flat and parallel to it, no perspective. The surface fills the whole picture evenly from edge to edge. Even, soft light without shadows or highlights. No objects, no text, no people. A sharp, detailed texture photograph."
+ },
+ {
+  "name": "tex_beam",
+  "seed": 112,
+  "width": 768,
+  "height": 768,
+  "prompt": "The surface of one very old rough-sawn dark oak beam, wood grain running straight up and down, with cracks, saw marks, small wormholes and grey-brown weathering, no gaps between boards. The camera looks straight at the surface, perfectly flat and parallel to it, no perspective. The surface fills the whole picture evenly from edge to edge. Even, soft light without shadows or highlights. No objects, no text, no people. A sharp, detailed texture photograph."
+ }
+]

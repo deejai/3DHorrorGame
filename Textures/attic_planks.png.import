@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cuxqakcmnuqpw"
-path="res://.godot/imported/hick_body.png-9970414eccb4570552420e2015d7b76c.ctex"
+uid="uid://8dunb1d8jjkk"
+path="res://.godot/imported/attic_planks.png-d9bf15fc1154a6bd23db0b7cb040d78f.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Images/flashbacks/hick_body.png"
-dest_files=["res://.godot/imported/hick_body.png-9970414eccb4570552420e2015d7b76c.ctex"]
+source_file="res://Textures/attic_planks.png"
+dest_files=["res://.godot/imported/attic_planks.png-d9bf15fc1154a6bd23db0b7cb040d78f.ctex"]
 
 [params]
 

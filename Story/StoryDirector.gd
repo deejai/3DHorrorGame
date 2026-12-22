@@ -296,7 +296,7 @@ func pick_up_photo(photo: StoryTrigger, seconds: float = 2.5):
 
 # The demon wearing Christina's shape: a flat glowing drawing, like the flashbacks
 func make_christina(height: float):
-    var figure: Sprite3D = Placeholder.make_cutout(CHRISTINA, height)
+    var figure: Sprite3D = Placeholder.make_cutout(CHRISTINA, height, true)
     figure.name = "Christina"
     return figure
 

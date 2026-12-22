@@ -20,7 +20,7 @@ static func create() -> Follower:
     shape.shape = capsule
     shape.position.y = 0.8
     follower.add_child(shape)
-    var figure: Sprite3D = Placeholder.make_cutout("res://Images/flashbacks/madeline_figure.png", 1.68)
+    var figure: Sprite3D = Placeholder.make_cutout("res://Images/flashbacks/madeline_figure.png", 1.68, true)
     figure.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
     follower.add_child(figure)
     follower.nav_agent = NavigationAgent3D.new()

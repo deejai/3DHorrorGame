@@ -1,0 +1,32 @@
+[
+ {
+  "name": "fig_christina",
+  "seed": 101,
+  "refs": [
+   "christina.png"
+  ],
+  "prompt": "A full-length photograph of the woman from image 1: her round freckled face, hazel eyes and shoulder-length wavy light brown hair parted in the middle. She stands still, facing the camera, arms hanging at her sides, looking straight into the camera with a faint, sad smile, in a simple long cream dress that reaches her ankles, barefoot. The thin silver necklace with the small diamond-shaped pendant hangs at her throat. Full body from head to feet, the whole figure inside the picture with a little space above the head and below the feet, centred, standing on a plain light grey studio background with no shadows, nothing else in the picture. A real 35mm film photograph, soft even light, sharp focus, natural skin, correct hands with five fingers.",
+  "width": 576,
+  "height": 1024
+ },
+ {
+  "name": "fig_maddy",
+  "seed": 102,
+  "refs": [
+   "maddy.png"
+  ],
+  "prompt": "A full-length photograph of the young woman from image 1: her long dark brown hair parted in the middle, full dark eyebrows and brown eyes. She stands facing the camera, frightened and exhausted, shoulders pulled up, one hand holding her other arm, wide eyes, lips slightly open. She wears an open dark plaid flannel shirt over a grey T-shirt, blue jeans and black sneakers. Full body from head to feet, the whole figure inside the picture with a little space above the head and below the feet, centred, standing on a plain light grey studio background with no shadows, nothing else in the picture. A real 35mm film photograph, soft even light, sharp focus, natural skin, correct hands with five fingers.",
+  "width": 576,
+  "height": 1024
+ },
+ {
+  "name": "fig_chair",
+  "seed": 103,
+  "refs": [
+   "maddy.png"
+  ],
+  "prompt": "A full-length photograph of a young woman in an open dark plaid flannel shirt over a grey T-shirt, blue jeans and black sneakers, sitting slumped on a plain wooden kitchen chair, facing the camera, her hands together in her lap. A rough brown burlap sack covers her whole head down to the shoulders, so her face is completely hidden; the ends of her long dark brown hair show below it. The chair and all four chair legs are fully visible. Full body from head to feet, the whole figure inside the picture with a little space above the head and below the feet, centred, standing on a plain light grey studio background with no shadows, nothing else in the picture. A real 35mm film photograph, soft even light, sharp focus, natural skin, correct hands with five fingers.",
+  "width": 576,
+  "height": 1024
+ }
+]

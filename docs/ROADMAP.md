@@ -140,8 +140,8 @@ The game is driven by voice, so captions are needed for flashbacks, phone calls 
 | ART-1 | Final intro and ending parallax art (current intro uses placeholder sepia layers) |
 | ART-2 | ✅ The seven photos in the house show real pictures (`Images/polaroids/`), and Richard holds each one up before its memory starts |
 | ART-3 | ✅ All ten flashbacks have pictures in the painted sepia look, with the same faces throughout (2026-12-22). Made with `tools/flashback_art`; read its README before changing one. The layoff and past-midnight scenes use the two original paintings |
-| ART-4 | ● Built from simple shapes in `Objects/StoryProps/`: teddy bear, crib, picture frame, mirror and broken mirror, necklace, attic cord. The camera pickup is a real model. Still needed: better models for those, the camera in the hand, attic ladder, chair + bound figure and Hicks (drawn cut-outs for now) |
-| ART-5 | Attic interior; backyard playground |
+| ART-4 | ● Built from simple shapes in `Objects/StoryProps/`: teddy bear, crib, picture frame, mirror and broken mirror, necklace, attic cord. The camera pickup is a real model. Still needed: better models for those, the camera in the hand, attic ladder. Christina and Madeline are flat painted figures made from the flashback portraits (`tools/flashback_art/cutout.py`); real character models would be better |
+| ART-5 | ● The attic is built (`Objects/Attic/Attic.tscn`, 2026-12-22) to match the flashback paintings: rafters, round window, chalk circle and candles, trunks, the Hicks under sheets. Still needed: backyard playground |
 | ART-6 | Demon refinement (current model: `ladymonstermodel`), stun/flee animations |
 | ART-7 | Lighting pass, flashlight decision |
 

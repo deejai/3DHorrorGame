@@ -192,46 +192,13 @@ func _on_junk_hit(_body, thud: AudioStreamPlayer3D):
     if not thud.playing:
         thud.play()
 
-## Builds a placeholder attic far above the house. Returns the trigger next to Madeline.
+# The attic is far above the house, out of sight. Returns the trigger next to Madeline.
 func build_attic() -> PlayerTrigger:
-    var attic := Node3D.new()
-    attic.name = "PlaceholderAttic"
+    var attic: Node3D = load("res://Objects/Attic/Attic.tscn").instantiate()
     d.objects.add_child(attic)
     attic.position = Locations.ATTIC_ORIGIN
 
-    var room := CSGBox3D.new()
-    room.size = Vector3(8, 2.6, 8)
-    room.flip_faces = true
-    room.use_collision = true
-    room.position.y = 1.3
-    var material := StandardMaterial3D.new()
-    material.albedo_color = Color(0.28, 0.22, 0.17)
-    room.material = material
-    attic.add_child(room)
-
-    var light := OmniLight3D.new()
-    light.light_color = Color(1.0, 0.75, 0.45)
-    light.light_energy = 6.0
-    light.omni_range = 9.0
-    light.position = Vector3(0, 2.2, -1)
-    attic.add_child(light)
-
-    attic.add_child(Placeholder.make_label("attic (real attic not built yet)", 2.2))
-
-    # The Hicks, dead on the floor
-    for i in range(3):
-        var body := Node3D.new()
-        attic.add_child(body)
-        body.position = Vector3(-2.5 + i * 1.6, 0.0, 0.5 + (i % 2) * 0.8)
-        body.rotation.y = randf() * TAU
-        # Seen from above, flat on the boards
-        var sheet: Sprite3D = Placeholder.make_cutout("res://Images/flashbacks/hick_body.png", 1.97 - i * 0.08)
-        sheet.axis = Vector3.AXIS_Y
-        sheet.position.y = 0.03
-        sheet.flip_h = i == 1
-        body.add_child(sheet)
-
-    # Madeline tied to a chair, bag over her head
+    # Madeline on a chair in the circle, bag over her head
     var madeline := Node3D.new()
     attic.add_child(madeline)
     madeline.position = Vector3(0, 0, -2.5)

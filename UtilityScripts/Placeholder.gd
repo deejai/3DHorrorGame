@@ -59,13 +59,16 @@ static func dress(parent: Node3D, text: String, shape: String, size: Vector3, co
     parent.add_child(make_label(text, size.y))
     return mesh
 
-# A flat drawing in the flashbacks' style, standing on its parent's origin
-static func make_cutout(path: String, height: float):
+# A flat painted figure standing on its parent's origin. A glowing one ignores the light in the room.
+static func make_cutout(path: String, height: float, glowing: bool = false):
     var figure: Sprite3D = Sprite3D.new()
     figure.texture = load(path)
     figure.pixel_size = height / figure.texture.get_height()
     figure.position.y = height / 2.0
-    figure.modulate = Color(1.0, 0.88, 0.7) # the flashbacks' sepia
+    figure.alpha_cut = SpriteBase3D.ALPHA_CUT_OPAQUE_PREPASS
+    figure.shaded = not glowing
+    if glowing:
+        figure.modulate = Color(0.55, 0.55, 0.55)
     return figure
 
 ## Adds an InteractiveArea sized to the placeholder so the player's grab ray can hit it.
