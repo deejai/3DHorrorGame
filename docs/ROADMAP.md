@@ -163,9 +163,9 @@ Recorded and in the repo: flashbacks A (dance), B (layoff), C (birthday), D (hom
 | ID | Task | Size |
 |---|---|---|
 | SHIP-1 | ● Pause menu has mouse sensitivity, volume, brightness, render quality, fog and fullscreen (saved). Still to do: main menu polish | M |
-| SHIP-2 | ● Load time cut from about 2 minutes to a few seconds by moving furniture meshes into binary `.scn` files. Frame rate measured 2026-12-22 on an RX 580 at 1080p: 260 to 430 fps with fog, 1.5 GB of video memory. Still to do: check a weak laptop (occlusion is set up; desktop runs Forward+ with volumetric fog, so check low-end hardware) | M |
+| SHIP-2 | ● Load time cut from about 2 minutes to a few seconds by moving furniture meshes into binary `.scn` files. Frame rate measured 2026-12-22 on an RX 580 at 1080p: 260 to 430 fps with fog. Furniture textures are limited to 1024 px on import (`process/size_limit`; the originals are untouched), which cut video memory from 1.5 GB to 0.9 GB. Still to do: check a weak laptop (occlusion is set up; desktop runs Forward+ with volumetric fog, so check low-end hardware) | M |
 | SHIP-3 | Full playtest, then fix | L |
-| SHIP-4 | ● Windows and Linux builds export with Godot 4.3 (`godot --headless --path . --export-release "Linux"`), and the bots finish the story in the Linux release build (2026-12-22). Still to do: an icon for the Windows .exe (needs rcedit), and a smaller download (1.8 GB, mostly 2K and 4K textures on small props) | S |
+| SHIP-4 | ● Windows and Linux builds export with Godot 4.3 (`godot --headless --path . --export-release "Linux"`), and the bots finish the story in the Linux release build (2026-12-22). Still to do: an icon for the Windows .exe (needs rcedit) | S |
 | SHIP-5 | Credits completion (title currently "Made Up Studio Name") | S |
 
 ## Suggested order
