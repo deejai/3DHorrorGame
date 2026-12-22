@@ -38,6 +38,9 @@ func _ready():
     subtitle_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 
     hiding_rect = make_overlay(Color(0, 0, 0, 0.55))
+    hiding_rect.visible = false
+    # Behind the text, so objectives and subtitles stay readable while hidden
+    move_child(hiding_rect, 0)
     flash_rect = make_overlay(Color(1, 1, 1, 0))
     fade_rect = make_overlay(Color(0, 0, 0, 0))
 

@@ -112,7 +112,7 @@ func make_label(font_size: int) -> Label:
     label.theme = TITLE_THEME
     label.add_theme_font_size_override("font_size", font_size)
     label.add_theme_color_override("font_outline_color", Color.BLACK)
-    label.add_theme_constant_override("outline_size", 8)
+    label.add_theme_constant_override("outline_size", 18)
     label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     label.mouse_filter = Control.MOUSE_FILTER_IGNORE
