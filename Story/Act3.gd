@@ -209,23 +209,20 @@ func build_attic() -> PlayerTrigger:
         attic.add_child(body)
         body.position = Vector3(-2.5 + i * 1.6, 0.0, 0.5 + (i % 2) * 0.8)
         body.rotation.y = randf() * TAU
-        var mesh := Placeholder.make_mesh("capsule", Vector3(0.4, 1.7, 0.4), Color(0.35, 0.1, 0.1))
-        mesh.rotation.z = PI / 2.0
-        mesh.position.y = 0.2
-        body.add_child(mesh)
-        body.add_child(Placeholder.make_label(["Billy", "Merideth", "Peggy"][i] + " (dead)", 0.4))
+        # Seen from above, flat on the boards
+        var sheet: Sprite3D = Placeholder.make_cutout("res://Images/flashbacks/hick_body.png", 1.97 - i * 0.08)
+        sheet.axis = Vector3.AXIS_Y
+        sheet.position.y = 0.03
+        sheet.flip_h = i == 1
+        body.add_child(sheet)
 
     # Madeline tied to a chair, bag over her head
     var madeline := Node3D.new()
     attic.add_child(madeline)
     madeline.position = Vector3(0, 0, -2.5)
-    Placeholder.dress(madeline, "Madeline tied to a chair", "box", Vector3(0.5, 0.5, 0.5), Color(0.3, 0.2, 0.15))
-    var person := Placeholder.make_mesh("capsule", Vector3(0.4, 1.2, 0.4), Color(0.45, 0.3, 0.5))
-    person.position.y = 0.9
-    madeline.add_child(person)
-    var bag := Placeholder.make_mesh("sphere", Vector3(0.32, 0.36, 0.32), Color(0.5, 0.42, 0.3))
-    bag.position.y = 1.55
-    madeline.add_child(bag)
+    var figure: Sprite3D = Placeholder.make_cutout("res://Images/flashbacks/madeline_chair.png", 1.33)
+    figure.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
+    madeline.add_child(figure)
 
     var trigger := PlayerTrigger.create("madeline", Vector3(2.0, 2.0, 2.0))
     attic.add_child(trigger)

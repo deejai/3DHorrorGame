@@ -3,7 +3,7 @@ extends CharacterBody3D
 class_name Follower
 
 ## Madeline during the final escape: follows the player around the navmesh.
-## Placeholder capsule until there's a character model.
+## A drawn cut-out until there's a character model.
 
 const SPEED: float = 2.6
 const KEEP_DISTANCE: float = 1.3
@@ -20,7 +20,9 @@ static func create() -> Follower:
     shape.shape = capsule
     shape.position.y = 0.8
     follower.add_child(shape)
-    Placeholder.dress(follower, "Madeline", "capsule", Vector3(0.44, 1.6, 0.44), Color(0.45, 0.3, 0.5))
+    var figure: Sprite3D = Placeholder.make_cutout("res://Images/flashbacks/madeline_figure.png", 1.68)
+    figure.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
+    follower.add_child(figure)
     follower.nav_agent = NavigationAgent3D.new()
     follower.nav_agent.path_desired_distance = 0.3
     follower.nav_agent.target_desired_distance = KEEP_DISTANCE

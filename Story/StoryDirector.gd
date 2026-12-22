@@ -275,12 +275,8 @@ func spawn_polaroid(name_text: String, local_position: Vector3) -> StoryTrigger:
 
 # The demon wearing Christina's shape: a flat glowing drawing, like the flashbacks
 func make_christina(height: float):
-    var figure: Sprite3D = Sprite3D.new()
+    var figure: Sprite3D = Placeholder.make_cutout(CHRISTINA, height)
     figure.name = "Christina"
-    figure.texture = load(CHRISTINA)
-    figure.pixel_size = height / figure.texture.get_height()
-    figure.position.y = height / 2.0
-    figure.modulate = Color(1.0, 0.88, 0.7) # the flashbacks' sepia
     return figure
 
 # A life-size one that always faces the player. It can't catch them.
