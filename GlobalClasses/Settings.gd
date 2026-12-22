@@ -15,12 +15,16 @@ static var fog: bool = true
 static var fullscreen: bool = false
 
 static func load_and_apply():
+    # Built-in graphics are too slow for full quality in fullscreen
+    if RenderingServer.get_video_adapter_type() == RenderingDevice.DEVICE_TYPE_INTEGRATED_GPU:
+        render_scale = 0.75
+
     var cfg := ConfigFile.new()
     if cfg.load(PATH) == OK:
         mouse_sensitivity = cfg.get_value("controls", "mouse_sensitivity", 1.0)
         master_volume = cfg.get_value("audio", "master_volume", 1.0)
         brightness = cfg.get_value("graphics", "brightness", 1.0)
-        render_scale = cfg.get_value("graphics", "render_scale", 1.0)
+        render_scale = cfg.get_value("graphics", "render_scale", render_scale)
         fog = cfg.get_value("graphics", "fog", true)
         fullscreen = cfg.get_value("graphics", "fullscreen", false)
         if fullscreen:
