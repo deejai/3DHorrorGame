@@ -30,10 +30,12 @@ func _ready():
     objective_label.modulate = Color(1, 1, 1, 0.8)
 
     subtitle_label = make_label(24, HORIZONTAL_ALIGNMENT_CENTER)
-    subtitle_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+    subtitle_label.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+    subtitle_label.offset_left = 140.0
+    subtitle_label.offset_right = -140.0
+    subtitle_label.offset_top = -150.0
+    subtitle_label.offset_bottom = -70.0
     subtitle_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-    subtitle_label.size = Vector2(900, 80)
-    subtitle_label.position = Vector2(-450, -150)
 
     hiding_rect = make_overlay(Color(0, 0, 0, 0.55))
     flash_rect = make_overlay(Color(1, 1, 1, 0))

@@ -10,6 +10,7 @@ class_name FlashbackPlayer
 ##   for parts nobody has recorded yet) or [speaker, text, clip_path, from, to]
 ##   (plays that slice of a voice take).
 ## - "track": one pre-mixed audio file plus "subs" = [[time, speaker, text], ...].
+##   "image_times" = {seconds: image index} switches pictures during the track.
 
 signal finished
 
@@ -75,14 +76,18 @@ func _ready():
     art_note_label.modulate = Color(0.95, 0.85, 0.65, 0.85)
 
     subtitle_label = make_label(28)
-    subtitle_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
-    subtitle_label.size = Vector2(1000, 100)
-    subtitle_label.position = Vector2(-500, -140)
+    subtitle_label.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+    subtitle_label.offset_left = 140.0
+    subtitle_label.offset_right = -140.0
+    subtitle_label.offset_top = -140.0
+    subtitle_label.offset_bottom = -40.0
 
     hint_label = make_label(16)
     hint_label.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
-    hint_label.position = Vector2(-260, -36)
-    hint_label.size = Vector2(240, 24)
+    hint_label.offset_left = -260.0
+    hint_label.offset_right = -20.0
+    hint_label.offset_top = -36.0
+    hint_label.offset_bottom = -12.0
     hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
     hint_label.modulate = Color(1, 1, 1, 0.5)
     hint_label.text = "[Space] skip line"
@@ -185,12 +190,17 @@ func play_track(data: Dictionary) -> void:
     voice.stream = load(data.track)
     voice.play()
     var subs: Array = data.get("subs", [])
+    var image_times: Dictionary = data.get("image_times", {}).duplicate()
     var index := 0
     while voice.playing:
         var t := voice.get_playback_position()
         while index < subs.size() and subs[index][0] <= t:
             subtitle_label.text = format_line(subs[index][1], subs[index][2])
             index += 1
+        for time in image_times.keys():
+            if time <= t:
+                show_image(data, image_times[time])
+                image_times.erase(time)
         if skip_line or test_speed > 1.0:
             break
         await get_tree().process_frame

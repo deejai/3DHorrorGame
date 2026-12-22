@@ -26,10 +26,12 @@ func _ready():
     subtitle_label.add_theme_constant_override("outline_size", 8)
     subtitle_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     subtitle_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-    subtitle_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
-    subtitle_label.size = Vector2(1000, 90)
-    subtitle_label.position = Vector2(-500, -130)
     layer.add_child(subtitle_label)
+    subtitle_label.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+    subtitle_label.offset_left = 140.0
+    subtitle_label.offset_right = -140.0
+    subtitle_label.offset_top = -130.0
+    subtitle_label.offset_bottom = -40.0
 
 func _process(_delta):
     if not voicemail.playing:

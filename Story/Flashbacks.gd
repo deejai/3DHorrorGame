@@ -48,7 +48,7 @@ const DATA := {
     },
     "B": {
         "title": "The layoff",
-        "images": ["res://Images/placeholder/dad_listening_to_voicemail.png"],
+        "images": ["res://Images/flashbacks/layoff.png"],
         "art_note": "Richard and Christina in the kitchen, newborn Madeline in her arms",
         "lines": [
             ["Richard", "Honey, I... I've got some bad news.", LAYOFF, 1.7, 5.6],
@@ -69,7 +69,7 @@ const DATA := {
     },
     "C": {
         "title": "The birthday",
-        "images": [],
+        "images": ["res://Images/flashbacks/birthday.png"],
         "art_note": "Little Madeline tearing the paper off a dollhouse, Christina and Richard behind her",
         "lines": [
             ["", "Paper ripping"],
@@ -86,7 +86,7 @@ const DATA := {
     },
     "D": {
         "title": "Past midnight",
-        "images": ["res://Images/placeholder/daughter_on_phone.png"],
+        "images": ["res://Images/flashbacks/late.png"],
         "lines": [
             ["", "The front door opens"],
             ["Christina", "Maddy? It's past midnight."],
@@ -101,7 +101,7 @@ const DATA := {
     },
     "E": {
         "title": "The police",
-        "images": [],
+        "images": ["res://Images/flashbacks/police.png"],
         "art_note": "An officer with a notepad at the kitchen table; Madeline storming out",
         "lines": [
             ["", "Police radio chatter in the background"],
@@ -116,8 +116,8 @@ const DATA := {
     },
     "F": {
         "title": "Tuesday night",
-        "images": [],
-        "art_note": "Richard slumped by the door with a bottle; teenage Madeline on the stairs",
+        "images": ["res://Images/flashbacks/drunk.png"],
+        "art_note": "Richard slumped in an armchair with a bottle; teenage Madeline on the stairs",
         "lines": [
             ["", "A door creaks open"],
             ["Richard", "Oh... you're home.", DRUNK_RICHARD, 1.95, 3.8],
@@ -131,7 +131,7 @@ const DATA := {
     },
     "G": {
         "title": "The Hicks devise a plan",
-        "images": [],
+        "images": ["res://Images/flashbacks/plan.png"],
         "art_note": "The Hicks family arguing around a kitchen table covered in occult junk",
         "track": VO + "Scene - Hicks Devise plan.mp3",
         "subs": [
@@ -152,9 +152,11 @@ const DATA := {
     },
     "H": {
         "title": "The night of the crash",
-        "images": [],
+        "images": ["res://Images/flashbacks/crash.png",
+                   "res://Images/flashbacks/crash_headlights.png"],
         "art_note": "Two figures crouched in the woods by a road; headlights coming around the bend",
         "track": VO + "Scene - Hicks Car Crash.mp3",
+        "image_times": {20.4: 1},
         "subs": [
             [0.0, "Merideth", "Alright now, when she comes around the corner, jump out and flail around."],
             [6.0, "Peggy", "Why can't Daddy do it?"],
@@ -170,9 +172,11 @@ const DATA := {
     },
     "I": {
         "title": "The summoning",
-        "images": [],
+        "images": ["res://Images/flashbacks/summoning.png",
+                   "res://Images/flashbacks/summoning_demon.png"],
         "art_note": "Candles and a chalk circle in an attic; the Hicks kneeling; something rising",
         "track": VO + "Scene - Hicks Summon the Demon.mp3",
+        "image_times": {50.0: 1},
         "subs": [
             [0.0, "Peggy", "I don't know about this, y'all. Demons and shit ain't nothin' to mess with."],
             [5.0, "Billy", "Aw, hell's bells, quit your belly achin'."],

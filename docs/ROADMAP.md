@@ -133,7 +133,7 @@ The game is driven by voice, so captions are needed for flashbacks, phone calls 
 |---|---|
 | ART-1 | Final intro and ending parallax art (current intro uses placeholder sepia layers) |
 | ART-2 | Polaroid textures (front image per flashback, back) |
-| ART-3 | Flashback imagery for A–I in the edge-line / sepia style (only experiments exist in `Images/stable_diffusion/`) |
+| ART-3 | ● Stand-in line art for every flashback except A, the attic and the ending is in `Images/flashbacks/`. Final art still needed. Drawing scripts: `~/.cache/horror-art/` on Dave's desktop |
 | ART-4 | Models: crowbar, camera (held + pickup), teddy bear, crib, breakable mirror, attic ladder/cord, chair + bound figure, Hicks corpses |
 | ART-5 | Attic interior; backyard playground |
 | ART-6 | Demon refinement (current model: `ladymonstermodel`), stun/flee animations |
@@ -150,7 +150,7 @@ Recorded and in the repo: flashbacks A (dance), B (layoff), C (birthday), D (hom
 | SFX-1 | ● Synthesized placeholders in `UtilityScripts/SynthSounds.gd` for the slam; still needed as recordings: washer and dryer. Front door and keys come from the cue track; the heartbeat and the washer/dryer hum are synthesized |
 | SFX-2 | ● Synthesized placeholders for camera flash, mirror smash, screech and demon laugh; still needed as recordings: objects flying and door banging (both reuse the synthesized slam) and the attic ladder (a door creak from the cue track) |
 | SFX-3 | ● Ghost footsteps are a synthesized thud; still needed: per-surface footsteps for player and ghost, floor creaks |
-| MUS-1 | Assign music (unused so far: `ambient-horror-vibe`, `halloweenish-theme`, `life-is-strange-ish-theme`; `parasite-eve-ish-calm-buildup` is referenced in a scene) |
+| MUS-1 | ● First placement, chosen by name and loudness only, needs Dave's ear: `ambient-horror-vibe` in the attic, `halloweenish-theme` in the escape, `life-is-strange-ish-theme` over the ending |
 
 ## SHIP
 
