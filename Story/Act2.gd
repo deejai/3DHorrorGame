@@ -132,16 +132,20 @@ func mirror() -> void:
     d.objective("Check the upstairs bathroom")
     var mirror_position: Vector3 = Locations.BATHROOM_MIRROR + Vector3(0.0, 1.1, 0.0)
     var mirror_prop: StoryProp = d.spawn_prop("bathroom mirror", "box", Vector3(0.7, 0.9, 0.05), Color(0.7, 0.8, 0.85),
-        "Look in the mirror", mirror_position)
+        "Look in the mirror", mirror_position, 90.0)
     await mirror_prop.interacted
     d.objective("")
     mirror_prop.interactive_area.enabled = false
-    var christina: Node3D = d.spawn_christina(Locations.BATHROOM_MIRROR)
+    # She stands behind Richard in the glass, then her eyes light up
+    var christina: Sprite3D = d.make_christina(0.8)
+    christina.position.z = 0.04
+    mirror_prop.add_child(christina)
     await d.say("Richard", "Christy...")
-    d.remove(christina)
+    christina.texture = load(StoryDirector.CHRISTINA_EYES)
+    await d.wait(0.6)
 
     # Jumpscare: the demon's face in the glass, a flash, the mirror breaks
-    d.ghost.spawn_at(Locations.BATHROOM_MIRROR + Vector3(0.0, 0.3, 0.6))
+    d.ghost.spawn_at(Locations.BATHROOM_MIRROR + Vector3(0.9, 0.3, 0.0))
     d.ghost.can_catch = false
     d.ghost.linger(0.0)
     d.player.gui.flash_screen()
@@ -152,7 +156,7 @@ func mirror() -> void:
     d.ghost.despawn()
     d.remove(mirror_prop)
     d.spawn_prop("broken mirror", "box", Vector3(0.7, 0.9, 0.05), Color(0.3, 0.33, 0.35), "",
-        mirror_position).interactive_area.enabled = false
+        mirror_position, 90.0).interactive_area.enabled = false
 
     await d.wait(1.5)
     open_office()

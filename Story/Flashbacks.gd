@@ -208,7 +208,7 @@ const DATA := {
     },
     "ENDING": {
         "title": "Ending",
-        "images": ["res://Images/burgundy_street.png"],
+        "images": ["res://Images/flashbacks/escape.png"],
         "lines": [
             ["", "[PLACEHOLDER - final parallax + voiceover cutscene not written yet]"],
             ["", "Richard and Madeline drive away from Burgundy Street."],
@@ -217,7 +217,7 @@ const DATA := {
     },
     "ATTIC": {
         "title": "Madeline",
-        "images": [],
+        "images": ["res://Images/flashbacks/attic.png"],
         "art_note": "Richard pulling the bag off Madeline's head in the attic",
         "lines": [
             ["", "[PLACEHOLDER - final cutscene not written yet]"],

@@ -13,6 +13,8 @@ class_name StoryDirector
 signal beat_started(id: String)
 
 const FIRST_ENCOUNTER_CUES: String = "res://Audio/Placeholders/firstencountercues.mp3"
+const CHRISTINA: String = "res://Images/flashbacks/christina_figure.png"
+const CHRISTINA_EYES: String = "res://Images/flashbacks/christina_figure_eyes.png"
 const POLAROID_SCENE: PackedScene = preload("res://Triggers/StoryTrigger/StoryTrigger.tscn")
 
 var game: Game
@@ -257,13 +259,24 @@ func spawn_polaroid(name_text: String, local_position: Vector3) -> StoryTrigger:
     polaroid.position.y += 0.01
     return polaroid
 
-# The demon wearing Christina's shape. Just a figure: it can't catch the player.
-func spawn_christina(local_position: Vector3):
-    var figure: Node3D = Node3D.new()
+# The demon wearing Christina's shape: a flat glowing drawing, like the flashbacks
+func make_christina(height: float):
+    var figure: Sprite3D = Sprite3D.new()
     figure.name = "Christina"
-    Placeholder.dress(figure, "Christina", "capsule", Vector3(0.45, 1.7, 0.45), Color(0.8, 0.78, 0.72))
-    place(figure, local_position)
+    figure.texture = load(CHRISTINA)
+    figure.pixel_size = height / figure.texture.get_height()
+    figure.position.y = height / 2.0
+    figure.modulate = Color(1.0, 0.88, 0.7) # the flashbacks' sepia
     return figure
+
+# A life-size one that always faces the player. It can't catch them.
+func spawn_christina(local_position: Vector3):
+    var holder: Node3D = Node3D.new()
+    var figure: Sprite3D = make_christina(1.8)
+    figure.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
+    holder.add_child(figure)
+    place(holder, local_position)
+    return holder
 
 func spawn_hide_spot(name_text: String, local_position: Vector3, yaw_degrees: float = 0.0) -> HideSpot:
     var spot := HideSpot.create_placeholder(name_text)
