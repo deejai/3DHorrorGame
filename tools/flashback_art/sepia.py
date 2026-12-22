@@ -29,6 +29,8 @@ def main(a, b, ink=0.5):
     f = cv2.edgePreservingFilter(img, flags=1, sigma_s=9, sigma_r=0.16).astype(np.float32) / 255
     for r in (4, 2): f = brush(f, r)
     g = cv2.cvtColor(f, cv2.COLOR_BGR2GRAY)
+    # Open up the shadows locally, so a face in front of a lamp stays readable
+    lifted = cv2.createCLAHE(clipLimit=2.5, tileGridSize=(6, 4)).apply((g * 255).astype(np.uint8)).astype(np.float32) / 255; g = 0.45 * g + 0.55 * np.maximum(g, lifted)
     # Meet the style picture halfway in contrast, so dark scenes stay dark
     lut, cdf = tones(); q = (g * 255).astype(np.uint8); own = np.cumsum(np.bincount(q.ravel(), minlength=256)) / q.size
     match = np.interp(own, cdf, np.arange(256)); g2 = 0.5 * q + 0.5 * match[q]
