@@ -156,19 +156,24 @@ func mirror() -> void:
     await d.wait(0.6)
 
     # Jumpscare: the demon's face in the glass, a flash, the mirror breaks
+    d.player.gui.flash_screen()
     # Back a step if he's right up against the glass, or it would appear behind him. The flash hides it.
-    if d.player.position.x < -3.3:
-        d.player.teleport(Locations.UPSTAIRS_BATHROOM + Vector3(0.6, 0.8, -0.2), 90.0)
+    if d.player.position.x < -3.2:
+        d.player.teleport(Locations.UPSTAIRS_BATHROOM + Vector3(0.7, 0.8, -0.2), 90.0)
+        # Until the next physics step it would still bump into where he stood
+        await d.get_tree().physics_frame
+        await d.get_tree().physics_frame
     d.ghost.spawn_at(Locations.BATHROOM_MIRROR + Vector3(0.9, 0.3, 0.0))
     d.ghost.can_catch = false
     d.ghost.linger(0.0)
     var to_player: Vector3 = d.player.global_position - d.ghost.global_position
     d.ghost.get_node("ladymonstermodel").rotation.y = atan2(to_player.x, to_player.z)
-    d.player.gui.flash_screen()
+    d.ghost.scream(1.0)
     d.play_stream(SynthSounds.glass_smash(), 2.0)
     d.play_stream(SynthSounds.screech(), -6.0)
     d.play_sound("res://Audio/Voice/Richard/scared/quick_scream.mp3")
     await d.wait(1.0)
+    d.ghost.scream(0.0)
     d.ghost.despawn()
     d.remove(mirror_prop)
     spawn_broken_mirror()

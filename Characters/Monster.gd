@@ -68,6 +68,13 @@ func _ready():
     voice.position.y = HEAD_HEIGHT
     add_child(voice)
 
+# 0.0 is her normal face, 1.0 a full scream
+func scream(amount: float):
+    for part in find_children("*", "MeshInstance3D", true, false):
+        var shape: int = part.find_blend_shape_by_name("scream")
+        if shape >= 0:
+            part.set_blend_shape_value(shape, amount)
+
 func play_voice(stream: AudioStream):
     voice.stream = stream
     voice.play()
