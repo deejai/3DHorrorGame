@@ -108,7 +108,7 @@ Placeholders: anything without real art is built by `UtilityScripts/Placeholder.
 
 **Hiding.** `HideSpot.interact()` toggles hiding. Hidden players can't move, have no collision, and are invisible to the ghost, unless it watched them climb in (within 0.75 s), in which case it walks over and catches them.
 
-**Camera flash.** **F** or right mouse, needs the `camera` item, 3 s cooldown. Stuns the ghost if it's within 7 m and roughly in front of the camera; a stunned ghost flees to `flee_point_local` and despawns.
+**Camera flash.** **F** or right mouse, needs the `camera` item, 3 s cooldown. Stuns the ghost if it's within 7 m and roughly in front of the camera; a stunned ghost flees to `flee_point_local` and despawns. `HeldCamera` shows the camera in Richard's hand; its light is red during the cooldown and green when it's ready.
 
 **Ghost.** Vision is a ~140° cone with a line-of-sight raycast; it loses the player after 5 s without sight, searches for 8 s, then emits `search_finished`. Catching needs a clear line to the player, so it can't happen through a wall or a closed door, and emits `caught_player` → `StoryDirector.fail()`. `despawn()` moves the node underground and switches its collision shape off; without that the physics body stays behind as an invisible obstacle. Door traversal through `DoorNavLink` is unchanged.
 

@@ -72,7 +72,7 @@ Story flags must be serializable (feeds SYS-6). Done when steps 0–2 are expres
 Hide spots (closets, under the bed, etc.) with enter/exit interaction and a camera change; the ghost can search them. Being caught → fail → restart from the beat's checkpoint (step 2 explicitly requires "restarts with the front door opening").
 
 ### SYS-4 Camera item — M
-Equip from the inventory, flash with a cooldown, stun the ghost and make it flee. Needs a first-person held-item view (none exists yet). The tutorial moment is step 6.
+Equip from the inventory, flash with a cooldown, stun the ghost and make it flee. The held view is `Characters/HeldCamera.tscn`. The tutorial moment is step 6.
 
 ### SYS-5 Flashback / cutscene system — M
 Generalise `Cutscene.gd`: an image sequence or parallax layers (reuse `ThreePieceParallax.gd`), a voice track, a timeline of image changes, and subtitles. Polaroid pickup → flashback. Support "find in any order, play in fixed order" (the Act 2 rule: the Nth polaroid found always plays flashback N). Includes the glowing edge-line / sepia visual treatment and optionally the "demon faking the interaction" glow effect.
@@ -140,7 +140,7 @@ The game is driven by voice, so captions are needed for flashbacks, phone calls 
 | ART-1 | Final intro and ending parallax art (current intro uses placeholder sepia layers) |
 | ART-2 | ✅ The seven photos in the house show real pictures (`Images/polaroids/`), and Richard holds each one up before its memory starts |
 | ART-3 | ✅ All ten flashbacks have pictures in the painted sepia look, with the same faces throughout (2026-12-22). Made with `tools/flashback_art`; read its README before changing one. The layoff and past-midnight scenes use the two original paintings |
-| ART-4 | ● Built from simple shapes in `Objects/StoryProps/`: teddy bear, crib, picture frame, mirror and broken mirror, necklace, attic cord. The camera pickup is a real model. Still needed: better models for those, the camera in the hand, attic ladder. Christina and Madeline are flat painted figures made from the flashback portraits (`tools/flashback_art/cutout.py`); real character models would be better |
+| ART-4 | ● Built from simple shapes in `Objects/StoryProps/`: teddy bear, crib, picture frame, mirror and broken mirror, necklace, attic cord. The camera pickup is a real model. Richard holds the camera (`Characters/HeldCamera.tscn`). Still needed: better models for the simple shapes, hands, attic ladder. Christina and Madeline are flat painted figures made from the flashback portraits (`tools/flashback_art/cutout.py`); real character models would be better |
 | ART-5 | ✅ The attic is built (`Objects/Attic/Attic.tscn`, 2026-12-22) to match the flashback paintings: rafters, round window, chalk circle and candles, trunks, the Hicks under sheets. The backyard already has its playground model |
 | ART-6 | Demon refinement (current model: `ladymonstermodel`), stun/flee animations |
 | ART-7 | Lighting pass, flashlight decision |
