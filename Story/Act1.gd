@@ -11,6 +11,7 @@ const BEATS := ["arrival", "explore", "first_encounter", "keys_and_camera", "mon
 var d: StoryDirector
 var washer_dryer: AudioStreamPlayer3D = null
 var wardrobe: HideSpot = null
+var kids_wardrobe: Node3D = null
 
 func _init(director: StoryDirector):
     d = director
@@ -76,12 +77,13 @@ func start_washer_dryer():
     d.place(washer_dryer, Locations.LAUNDRY_ROOM)
     washer_dryer.play()
 
-# In the room before the player is, so a solid box never appears on top of him
+# The old closet in the corner of the master bedroom
 func spawn_wardrobe():
     if wardrobe == null:
-        wardrobe = d.spawn_hide_spot("wardrobe", Locations.MASTER_HIDE, 180.0)
+        wardrobe = d.spawn_hide_spot_in("wardrobe", d.house_node("Old closet"))
 
 func set_initial_locks():
+    kids_wardrobe = d.spawn_furniture("res://Objects/HouseholdObjects/c1/Old closet/Old closet.tscn", Locations.KIDS_HIDE, 90.0)
     # Board, step 2: office and kid's room locked, both bathrooms open,
     # side (kitchen) door locked, front door open, laundry boarded up.
     d.door("CommonInsideDoorOffice").lock()
@@ -128,7 +130,7 @@ func first_encounter() -> void:
     # The cue track opens with the front door, three steps and the keys
     d.door("FrontDoor").set_open(true)
     d.set_heartbeat(true)
-    d.objective("Hide!")
+    d.objective("Hide in the wardrobe!")
     d.say("", "Downstairs, the front door opens.")
     await d.play_clip(StoryDirector.FIRST_ENCOUNTER_CUES, 0.0, 5.0)
     d.set_node_enabled(keys_node(), true)
@@ -137,6 +139,8 @@ func first_encounter() -> void:
     d.ghost.spawn_at(Locations.FRONT_DOOR_INSIDE + Vector3.UP * 0.3)
     await d.ghost_walk(Locations.UPSTAIRS_HALL)
     await d.ghost_walk(Locations.MASTER_BEDROOM)
+    # Right up to the wardrobe
+    await d.ghost_walk(Locations.MASTER_WARDROBE_FRONT)
     d.ghost.linger(6.0, true)
     d.ghost.play_voice(SynthSounds.demon_laugh())
     d.say("", "The demon laughs softly.")
@@ -206,7 +210,7 @@ func kids_room() -> void:
     crib.interactive_area.enabled = false
     var bear := d.spawn_prop("teddy bear", "sphere", Vector3(0.25, 0.3, 0.25), Color(0.55, 0.35, 0.2), "Pick up the bear",
         Locations.KIDS_CRIB + Vector3(0.0, 1.0, 0.0))
-    var hide := d.spawn_hide_spot("closet", Locations.KIDS_HIDE, 90.0)
+    var hide: HideSpot = d.spawn_hide_spot_in("wardrobe", kids_wardrobe)
     await bear.interacted
     d.remove(bear)
     # Frozen so the player can't wander to where the demon is about to appear

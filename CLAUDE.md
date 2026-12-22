@@ -63,7 +63,7 @@ All scene changes go through `Main.transition_node.transition_to(scene_or_node, 
 | Wait | `await d.wait(seconds)`, `await d.wait_for_trigger(trigger)`, `await d.wait_for_item("camera")`, `await prop.interacted` |
 | Text / audio | `d.objective(text)`, `await d.say(speaker, text, audio_path)`, `d.play_sound(path)`, `await d.play_clip(path, from, to)`, `d.set_heartbeat(on)` |
 | Flashback | `await d.flashback("A")` (data in `Story/Flashbacks.gd`) |
-| Props | `d.spawn_prop(...)`, `d.spawn_polaroid(name, pos)`, `d.spawn_christina(pos)`, `d.spawn_hide_spot(name, pos)`, `d.spawn_item(lookup, display, ...)`, `d.spawn_trigger(name, pos, size)`, `d.remove(node)`, `d.set_node_enabled(node, on)` |
+| Props | `d.spawn_prop(...)`, `d.spawn_polaroid(name, pos)`, `d.spawn_christina(pos)`, `d.spawn_hide_spot(name, pos)`, `d.spawn_hide_spot_in(name, furniture)`, `d.spawn_item(lookup, display, ...)`, `d.spawn_trigger(name, pos, size)`, `d.remove(node)`, `d.set_node_enabled(node, on)` |
 | Doors | `d.door("CommonInsideDoorKidsRoom").lock("set_of_keys")` / `.unlock()` / `.set_open(bool)` / `.slam()`; names in `StoryDirector.ALL_DOORS` |
 | Ghost | `d.ghost.spawn_at(pos)`, `await d.ghost_walk(pos)`, `d.ghost.linger(s, look)`, `await d.ghost_chase_until_gone(high)`, `d.ghost.despawn()` |
 | Player | `d.player.teleport(pos, yaw)`, `d.player.frozen = true`, `d.give_item(item)` |

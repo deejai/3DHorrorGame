@@ -37,7 +37,7 @@ func _ready():
     subtitle_label.offset_bottom = -70.0
     subtitle_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 
-    hiding_rect = make_overlay(Color(0, 0, 0, 0.55))
+    hiding_rect = make_overlay(Color(0, 0, 0, 0.3))
     hiding_rect.visible = false
     # Behind the text, so objectives and subtitles stay readable while hidden
     move_child(hiding_rect, 0)

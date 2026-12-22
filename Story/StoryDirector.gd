@@ -293,6 +293,18 @@ func spawn_hide_spot(name_text: String, local_position: Vector3, yaw_degrees: fl
     place(spot, local_position, yaw_degrees)
     return spot
 
+# Furniture that stays in the house
+func spawn_furniture(path: String, local_position: Vector3, yaw_degrees: float):
+    var furniture: Node3D = load(path).instantiate()
+    place(furniture, local_position, yaw_degrees)
+    return furniture
+
+func spawn_hide_spot_in(name_text: String, furniture: Node3D):
+    var spot: HideSpot = HideSpot.create_in(name_text, furniture)
+    objects.add_child(spot)
+    spot.global_transform = furniture.global_transform
+    return spot
+
 func spawn_trigger(name_text: String, local_position: Vector3, size: Vector3) -> PlayerTrigger:
     var trigger := PlayerTrigger.create(name_text, size)
     place(trigger, local_position, 0.0, false)

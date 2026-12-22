@@ -129,7 +129,7 @@ func update_mode(delta):
     match mode:
         Mode.WALK:
             nav_agent.target_position = walk_target
-            if flat_distance(global_position, walk_target) < 0.35:
+            if is_at(walk_target, 0.35):
                 mode = Mode.LINGER
                 mode_time_left = 0.0
                 arrived.emit()
@@ -181,7 +181,7 @@ func update_mode(delta):
 
         Mode.FLEE:
             nav_agent.target_position = walk_target
-            if flat_distance(global_position, walk_target) < 0.5 or nav_agent.is_navigation_finished():
+            if is_at(walk_target, 0.5) or nav_agent.is_navigation_finished():
                 despawn()
                 fled.emit()
 
@@ -236,6 +236,10 @@ func is_wall_between(point: Vector3, height: float = 0.4):
 
 func flat_distance(a: Vector3, b: Vector3) -> float:
     return Vector2(a.x, a.z).distance_to(Vector2(b.x, b.z))
+
+# The front door is right below the master bedroom, so being on the same floor matters
+func is_at(point: Vector3, distance: float):
+    return flat_distance(global_position, point) < distance and absf(global_position.y - point.y) < 1.6
 
 # Commands. Positions are local to the Game node, like everything the director places.
 
