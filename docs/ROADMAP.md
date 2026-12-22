@@ -156,8 +156,8 @@ Recorded and in the repo: flashbacks A (dance), B (layoff), C (birthday), D (hom
 
 | ID | Task | Size |
 |---|---|---|
-| SHIP-1 | ● Pause menu has mouse sensitivity and volume (saved). Still to do: graphics options, main menu polish | M |
-| SHIP-2 | Performance pass (occlusion is set up; check the GL Compatibility renderer on low-end hardware) | M |
+| SHIP-1 | ● Pause menu has mouse sensitivity, volume, brightness, render quality, fog and fullscreen (saved). Still to do: main menu polish | M |
+| SHIP-2 | Performance pass (occlusion is set up; desktop runs Forward+ with volumetric fog, so check low-end hardware) | M |
 | SHIP-3 | Full playtest, then fix | L |
 | SHIP-4 | Export builds (`export_presets.cfg` exists) | S |
 | SHIP-5 | Credits completion (title currently "Made Up Studio Name") | S |

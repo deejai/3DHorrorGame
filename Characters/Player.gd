@@ -198,6 +198,9 @@ func use_item(name: String):
 func pickup_item(item: InventoryItem):
     inventory_items[item.lookup_name] = item
     item.reparent(inventory_display_node, false)
+    # The floating placeholder name would fill the inventory screen
+    for label in item.find_children("*", "Label3D", true, false):
+        label.visible = false
     position_items_in_inventory()
     inventory_control_node.go_to_first_item()
     gui.generate_feedback("Picked up " + item.display_name)

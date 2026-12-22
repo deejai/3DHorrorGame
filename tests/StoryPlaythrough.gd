@@ -15,6 +15,7 @@ extends Node
 const BEAT_TIMEOUT := 300.0   # simulated seconds
 
 var game: Game
+var game_scene: PackedScene # kept so the menu at the end doesn't load it again
 var director: StoryDirector
 var beat: String = ""
 var beat_time: float = 0.0
@@ -30,7 +31,8 @@ func _ready():
     # START_BEAT=<beat id> resumes from that checkpoint instead of the beginning
     GameStateTracker.checkpoint = OS.get_environment("START_BEAT")
     FlashbackPlayer.test_speed = 60.0
-    game = load("res://Game.tscn").instantiate()
+    game_scene = load("res://Game.tscn")
+    game = game_scene.instantiate()
     get_tree().root.add_child.call_deferred(game)
     await get_tree().process_frame
     await get_tree().process_frame

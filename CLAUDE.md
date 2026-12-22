@@ -4,7 +4,7 @@ Guidance for AI agents (and humans) working in this repo.
 
 ## What this is
 
-A first-person 3D horror game built in **Godot 4.3** (GDScript, GL Compatibility renderer). Working title: *The Haunting on Burgundy Street*; internal project name `3DCornProject`. Richard searches a house for his daughter Madeline, uncovers what happened to his wife Christina through photo-triggered flashbacks, and hides from the demon (Gemory) that hunts him.
+A first-person 3D horror game built in **Godot 4.3** (GDScript; Forward+ renderer with volumetric fog on desktop, GL Compatibility on mobile). Working title: *The Haunting on Burgundy Street*; internal project name `3DCornProject`. Richard searches a house for his daughter Madeline, uncovers what happened to his wife Christina through photo-triggered flashbacks, and hides from the demon (Gemory) that hunts him.
 
 - **Story and planned flow:** [docs/STORY.md](docs/STORY.md) has the characters, the step-by-step sequence (steps 0–15), every flashback script, and how each maps to code. It's transcribed from the team's Figma board.
 - **The board itself:** `docs/THIS_IS_THE_FIGMA_EXPORT.jpg` is 22k×26k, too big to open directly. Read the numbered sections in `docs/figma/` instead. `17_step_map_on_floor_plan.jpg` shows where each step happens in the house. If STORY.md and the board disagree, the board wins; tell Dave.

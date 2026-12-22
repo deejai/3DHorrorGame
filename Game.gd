@@ -4,6 +4,8 @@ class_name Game
 
 @onready var player: Player = $Player
 @onready var ghost: Ghost = $Monster
+@onready var environment: Environment = $WorldEnvironment.environment
+@onready var scene_brightness: float = environment.adjustment_brightness
 
 var director: StoryDirector
 
@@ -15,9 +17,16 @@ func _ready():
     else:
         player.speed = player.DEFAULT_SPEED / 2.0
 
+    apply_graphics()
+
     director = StoryDirector.new(self)
     add_child(director)
     director.start()
+
+func apply_graphics():
+    environment.adjustment_brightness = scene_brightness * Settings.brightness
+    environment.volumetric_fog_enabled = Settings.fog
+    get_viewport().scaling_3d_scale = Settings.render_scale
 
 func _on_go_upstairs_trigger_entered():
     AudioManager.ambience_player.set_mode(AmbiencePlayer.Mode.WITH_BASS)
