@@ -2,13 +2,65 @@
 
 Transcribed from the team's Figma board (`docs/THIS_IS_THE_FIGMA_EXPORT.jpg`, 22326×26070). This file is the text source of truth for the planned story; the board itself is a snapshot (closing notes dated 9/29/2023). Sticky authors: Dave, Connor C, Savion Moore, Sam.
 
-Items marked **[open]** are unresolved on the board itself.
+Items marked **[open]** are unresolved on the board itself. Recorded lines are canon: see [AUDIO.md](AUDIO.md).
+
+## Decisions (Dave, 2026-12-21)
+
+- The daughter is **Madeline** (Maddy). The board's "Madison" card is out of date.
+- There are **six** polaroids.
+- **Peggy** causes the crash by jumping into the road.
+- The office must not depend on a confusing key hunt.
+- Richard's monologue has to fit the existing audio build-up.
+- The necklace becomes a flashback, cutscene or turning point.
+- **Christina was the sacrifice to the demon.** Her family's belongings are in the Hicks' house because they came from her **crashed car**.
+- The game is set in **New Orleans**. Richard's home and the Hicks' home are **both on Burgundy St**. The game takes place in the Hicks' house. The voicemail's "on Mills Ave" will be fixed to Burgundy St (see AUDIO.md).
+
+## Approved plan (built 2026-12-21)
+
+**What came from the car.** The photo of Christina, the camera and the photo with it, the family polaroids, Maddy's old bear and the necklace. The crib isn't from the car: it's the Hicks' own, in Peggy's room, with Maddy's bear left in it.
+
+**Objects trigger memories; they don't have to show them.** The police and drunk scenes happen after Christina's death, and she couldn't have photographed the Hicks' scenes. So a polaroid from the car shows an ordinary family moment, and the demon, a spirit of memory, supplies the scene.
+
+**The demon manipulates the house.** The belongings are real and came from the car. The demon moves them where Richard will find them, controls the doors and shows him the memories.
+
+**Gemory in the lore** (*Goetia*, spirit 56, "Gremory, or Gamori"): "appeareth in the Form of a Beautiful Woman"; "His Office is to tell of all Things Past, Present, and to Come; and of Treasures Hid". The book calls some other spirits liars, but not this one. So in the game he **deceives with the truth**: the memories are real, but the faces he wears are false. "Treasures Hid" also explains why Billy expects to be a millionaire.
+
+**Who Maddy met.** The demon wearing the family's faces, since the Hicks were already dead. **He also appears to Richard as Christina:** in the upstairs hall after the second photo, and in the mirror before it breaks.
+
+**[open]** Did Christina die in the crash, or did the Hicks take her from the car and kill her in the ritual? The summoning recording never mentions her, so dying in the crash fits it best.
+
+**Six polaroids, using the board's own arrows.** Every scene already has recordings. The first three can be found in any order but play in this order; the rest are in sequence.
+
+| # | Place | Scene |
+|---|---|---|
+| 1-3 | Dining room, master bedroom, fridge | D past midnight, E police, F drunk |
+| 4 | Office | G the Hicks' plan, then Richard is thrown out of the window |
+| 5 | Backyard | H the crash |
+| 6 | Laundry | I the summoning |
+
+This drops the four unrecorded placeholders: happy family, accident (already in H), phone call and someone at the window.
+
+**Office: no key.** After the third photo every door slams, except the upstairs bathroom. The mirror breaks, and the office door, across the hall, creaks open by itself.
+
+**Necklace: the turning point into Act 3.** Christina wears it in the dance picture. The Hicks took it from the car for the ritual, and it lies beside the laundry polaroid. Richard taking it back is what sets off the demon's rage.
+
+**Monologue (step 5), about 15 s.** Ambience goes MIN, WITH_BASS, MAX. After the last line the front door creaks open, then slams when Richard reaches it.
+
+> "Just give me some time." That's what I told her.
+> Maddy needed a father. She got... whatever I was.
+> It's your birthday tomorrow, Christy. She wanted to do something special.
+> I'm gonna find her. And we're going home.
+> *(The door opens, then slams.)* I gotta get the fuck outta here! *(already recorded)*
+
+**Act 3 memory.** Replay the voicemail's "Her family is really nice and they invited me to dinner" over the Hicks at the table with glowing eyes: the board's fake-family idea, with no new recording.
+
+**Attic.** Use the recorded "Maddy, it's me, your dad."
 
 ## Premise
 
-Richard's wife Christina is dead (car crash into a lake, presumed accident). Things at home have been bad since: he lost his job, started drinking, and his relationship with his daughter Madeline (Maddy) fell apart. Maddy has been staying at a house on Burgundy Street, where she met the "nice" neighbors at the "weird house".
+Richard's wife Christina is dead (car crash into a lake, presumed accident). Things at home have been bad since: he lost his job, started drinking, and his relationship with his daughter Madeline (Maddy) fell apart. Richard and Maddy live on Burgundy Street. Maddy meets the girl from the "weird house" on the same street and goes there for dinner. That house is where the game takes place.
 
-The truth: the neighbors are a family of hick cultists (Billy, Merideth, and daughter Peggy). Their cult leader Keith was planning a summoning; they decided to summon the demon themselves to get rich off its knowledge. The ritual needs goat's blood, a blessing from a first-born (Peggy), and **the sacrifice of a loving mother** — so they staged Christina's car crash. The demon (Gemory, "ancient spirit of memory and knowledge") then turned on them and killed them. Richard pieces this together through flashbacks triggered by photos found in the house, while the demon hunts him.
+The truth: the people who lived there are a family of hick cultists (Billy, Merideth, and daughter Peggy). Their cult leader Keith was planning a summoning; they decided to summon the demon themselves to get rich off its knowledge. The ritual needs goat's blood, a blessing from a first-born (Peggy), and **the sacrifice of a loving mother** — so they staged Christina's car crash. The demon (Gemory, "ancient spirit of memory and knowledge") then turned on them and killed them. Richard pieces this together through flashbacks triggered by photos found in the house, while the demon hunts him.
 
 Misc. ideas on the board: a picture of the wife you can look at that fades as you look and calms you down; setting it in Florida for environmental context; "the demon gives you truth in exchange for your sanity".
 
@@ -35,7 +87,7 @@ Wife's necklace, key to the upstairs bedroom, camera (flash stuns the ghost), cr
 - **Upstairs:** bathroom, office, kid's bedroom, master bedroom, central hallway/stairs.
 - **Outside:** front yard, backyard with a playground, attic accessed by a dangling cord upstairs.
 
-The board also has a numbered-marker overlay (green = game-sequence step happens here, red = "locked until step N"). The map image under it didn't survive the export, so only the marker positions remain: red 2, 3, 9, 10 mark doors that stay locked until those steps.
+The board also has a numbered-marker overlay (green = game-sequence step happens here, red = "locked until step N"). The markers line up with the floor plan: see `docs/figma/17_step_map_on_floor_plan.jpg`. Red marks locked doors: 2 laundry, 3 kid's room, 9 office, 10 side door. Step 13 (barricade) is in the **downstairs** bathroom; the game currently uses the upstairs one.
 
 ## Game sequence
 
@@ -192,7 +244,7 @@ Picture list: (1) Richard and Christina dancing, (2) Richard and Christina fight
 > Billy: Oh sweet baby jesus, not like this!
 > *Fires shots. Demon killing noises. Play audio of demon freaking out and killing them…*
 
-Script → step mapping, from the board's arrows: A ← master bedroom picture (step 2), B ← camera picture (3/4), C ← crib/bear (6). D, E and F connect to the Act 2 polaroid area, but their exact triggers aren't clear on the board **[open]**. G, H and I are the cultist polaroids; recorded takes exist in `Audio/Voice/polaroids/` (`Scene - Hicks Devise plan`, `Hicks Car Crash`, `Hicks Summon the Demon`, `Laid off`).
+Script → step mapping, from the board's arrows: A ← master bedroom picture (step 2), B ← camera picture (3/4), C ← crib/bear (6). D ← dining room, E ← master bedroom, F ← fridge, G ← office, H ← backyard, I ← laundry. For G, H and I, recorded takes exist in `Audio/Voice/polaroids/` (`Scene - Hicks Devise plan`, `Hicks Car Crash`, `Hicks Summon the Demon`, `Laid off`).
 
 ## Systems the board asks for
 
@@ -216,17 +268,17 @@ Every step is a beat in `Story/Act1.gd`, `Act2.gd` or `Act3.gd`, run by `Story/S
 | 0 Voicemail | Intro scene | Voicemail audio + subtitles over the parallax art | Final art (ART-1) |
 | 1 Arrival | `arrival` | Car transition, Richard's call-outs, walk to the front door | — |
 | 2 Explore | `explore` | Initial locks per the board; photo of Christina → flashback A | Photo frame model |
-| 2 First encounter | `first_encounter` | Front door opens, keys drop, heartbeat, demon walks upstairs and searches the master bedroom; hide in the wardrobe or get caught and restart | Laugh and washer/dryer are subtitles only; wardrobe placeholder |
+| 2 First encounter | `first_encounter` | The start and end of the cue track (door, steps, keys; door slam), heartbeat, demon walks upstairs and searches the master bedroom; hide in the wardrobe or get caught and restart | Laugh and washer/dryer are subtitles only; wardrobe placeholder |
 | 3/4 Keys & camera | `keys_and_camera` | Keys on the living room table; hatchet breaks the laundry planks; camera pickup → flashback B | Hatchet stands in for the crowbar (WRITE-5); camera model |
-| 5 Monologue | `monologue` | Lines while walking; front door slams and locks | Monologue text is placeholder (WRITE-4, VO-1) |
+| 5 Monologue | `monologue` | Lines over the building ambience; front door opens, slams and locks | Subtitles only until Mark records it (VO-1) |
 | 6 Kid's room | `kids_room` | Keys open the room; crib + bear → flashback C; demon chases; camera flash stuns it and it flees | Crib/bear models |
-| 7/8 | `free_explore`, `two_photos` | Three photos in any order, memories in fixed order (happy family → woods/crash → accident); optional Hicks photo (G) | "Happy family" uses the sing-along; accident has no script yet |
-| 9 Mirror | `mirror` | Doors slam; mirror jumpscare; office key | Mirror model, scare sound |
-| 10 Office | `office` | Office photo → phone-call memory; thrown out of the window; hide in the playground while the demon searches | Phone-call script is placeholder |
-| 11 Backyard | `backyard` | Playground photo → "watched" memory | Script is placeholder |
-| 12 Laundry | `laundry_photo` | Laundry photo → flashback I (summoning); waits for any missed photo | — |
+| 7/8 | `free_explore`, `family_photos` | Three photos in any order, memories in fixed order (D → E → F); Christina stands in the upstairs hall after the second | Christina's model |
+| 9 Mirror | `mirror` | Doors slam; Christina in the mirror, then the demon; the office opens by itself | Mirror and Christina models, scare sound |
+| 10 Office | `office` | Office photo → flashback G (the Hicks' plan); thrown out of the window; hide in the playground while the demon searches | — |
+| 11 Backyard | `backyard` | Playground photo → flashback H (the crash) | — |
+| 12 Laundry | `laundry_photo` | Laundry photo → flashback I (summoning), then Richard takes Christina's necklace | Necklace model |
 | 13 Barricade | `rage` | Junk flies, screech, chase to the upstairs bathroom, door slams and locks, banging, silence | Screech is a pitched-up ambience stem |
-| Act 3 memories | `daughter_memories` | Flashbacks E (police) and F (drunk) | — |
+| Act 3 memory | `fake_family` | Photo in the kid's room → Maddy's voicemail over dinner with the demon's fake family | Dinner art |
 | 14 Attic | `attic` | Attic cord → placeholder attic with the dead Hicks and Madeline → final cutscene placeholder | Real attic level, models (ART-4/5) |
 | 15 Chase | `escape` | Madeline follows Richard; demon chases; reach the front yard | Madeline model |
 | Ending | `ending` | Ending card, save cleared, back to the main menu | Parallax + voiceover ending (ART-1) |

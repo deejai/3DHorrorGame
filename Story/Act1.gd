@@ -4,7 +4,7 @@ class_name Act1
 
 ## Act 1, steps 0-6 in docs/STORY.md: arrival, the master bedroom photo,
 ## hiding from the demon, keys/laundry/camera, the monologue walk, and
-## defeating the demon with the camera flash in Madeline's room.
+## defeating the demon with the camera flash in Peggy's room.
 
 const BEATS := ["arrival", "explore", "first_encounter", "keys_and_camera", "monologue", "kids_room"]
 
@@ -40,7 +40,7 @@ func restore(id: String):
         "explore":
             set_initial_locks()
         "first_encounter":
-            pass
+            d.set_node_enabled(keys_node(), true)
         "keys_and_camera":
             d.remove(d.house_node("PBR Wooden Planks"))
             d.door("LaundryRoomDoor").unlock()
@@ -65,7 +65,7 @@ func keys_node() -> InventoryItem:
 func set_initial_locks():
     # Board, step 2: office and kid's room locked, both bathrooms open,
     # side (kitchen) door locked, front door open, laundry boarded up.
-    d.door("CommonInsideDoorOffice").lock("office_key")
+    d.door("CommonInsideDoorOffice").lock()
     d.door("CommonInsideDoorKidsRoom").lock("set_of_keys")
     d.door("CommonInsideDoorBathroomFirstFloor").unlock()
     d.door("CommonInsideDoorSecondFloorBathroom").unlock()
@@ -73,7 +73,7 @@ func set_initial_locks():
     # The keys only show up after the demon drops them in the first encounter
     if not d.player.has_item("set_of_keys"):
         d.set_node_enabled(keys_node(), false)
-    # The Hicks polaroid belongs to Act 2
+    # The old Hicks polaroid is replaced by the office one in Act 2
     d.set_node_enabled(d.house_node("StoryTriggers/P_HicksDevise"), false)
     # The old test trigger is replaced by the first_encounter beat
     d.remove(d.game.get_node_or_null("FirstEncounterTrigger"))
@@ -96,18 +96,22 @@ func explore() -> void:
         Color(0.55, 0.42, 0.3), "Look at the photo", Locations.MASTER_PICTURE, 200.0)
     await picture.interacted
     d.remove(picture)
+    await d.say("Richard", "Christy? What's your picture doing in this house?")
     await d.flashback("A")
 
 func first_encounter() -> void:
     # Step 2, continued: someone comes in the front door. Hide or start over.
     d.objective("")
     var hide := d.spawn_hide_spot("wardrobe", Locations.MASTER_HIDE, 180.0)
+    # The cue track opens with the front door, three steps and the keys
     d.door("FrontDoor").set_open(true)
-    await d.wait(1.0)
-    await d.say("", "Downstairs, the front door opens. Keys hit the table.")
-    d.set_node_enabled(keys_node(), true)
     d.set_heartbeat(true)
     d.objective("Hide!")
+    d.say("", "Downstairs, the front door opens.")
+    await d.play_clip(StoryDirector.FIRST_ENCOUNTER_CUES, 0.0, 5.0)
+    d.set_node_enabled(keys_node(), true)
+    d.say("", "Keys hit the table.")
+    await d.play_clip(StoryDirector.FIRST_ENCOUNTER_CUES, 5.0, 7.5)
     d.ghost.spawn_at(Locations.FRONT_DOOR_INSIDE + Vector3.UP * 0.3)
     await d.ghost_walk(Locations.UPSTAIRS_HALL)
     await d.ghost_walk(Locations.MASTER_BEDROOM)
@@ -119,6 +123,8 @@ func first_encounter() -> void:
     d.ghost.despawn()
     d.door("FrontDoor").set_open(false)
     d.set_heartbeat(false)
+    # The cue track ends with the demon leaving and the door slamming
+    await d.play_clip(StoryDirector.FIRST_ENCOUNTER_CUES, 50.0, 55.2)
     await d.say("", "Downstairs, the washer and dryer shut off.")
     if d.player.is_hidden():
         d.objective("Leave the wardrobe")
@@ -137,29 +143,37 @@ func keys_and_camera() -> void:
     await d.flashback("B")
 
 func monologue() -> void:
-    # Step 5: Richard talks to himself on the way to the front door, which slams.
-    d.objective("Go back downstairs")
-    var door_trigger := d.spawn_trigger("front door slam", Locations.FRONT_DOOR_INSIDE, Vector3(3.0, 2.0, 2.0))
-    var lines := [
-        "[PLACEHOLDER monologue - not written yet]",
-        "Christy... I let it all go to hell after you.",
-        "Maddy deserved better than me. She still does.",
-        "Just let her be okay. Please.",
-    ]
-    for line in lines:
-        await d.say("Richard", line)
-        if door_trigger.contains_player():
-            break
+    # Step 5: Richard talks to himself on the way to the front door. The ambience
+    # builds with him, the door opens on the last line, then slams in his face.
+    d.objective("Keep looking for Madeline")
+    var ambience: AmbiencePlayer = AudioManager.ambience_player
+    ambience.set_mode(AmbiencePlayer.Mode.MIN)
+    await d.say("Richard", "\"Just give me some time.\" That's what I told her.")
+    await d.say("Richard", "Maddy needed a father. She got... whatever I was.")
+    ambience.set_mode(AmbiencePlayer.Mode.WITH_BASS)
+    await d.say("Richard", "It's your birthday tomorrow, Christy. She wanted to do something special.")
+    ambience.set_mode(AmbiencePlayer.Mode.MAX)
+    await d.say("Richard", "I'm gonna find her. And we're going home.")
+
+    d.door("FrontDoor").set_open(true)
+    d.objective("Check the front door")
+    d.say("", "The front door creaks open.")
+    await d.play_clip(StoryDirector.FIRST_ENCOUNTER_CUES, 0.0, 1.4)
+    # Well inside the doorway, so the door can't shut the player out
+    var door_trigger: PlayerTrigger = d.spawn_trigger("front door slam", Vector3(0.6, 0.0, 3.3), Vector3(4.0, 2.0, 1.6))
     await d.wait_for_trigger(door_trigger)
     d.remove(door_trigger)
     d.door("FrontDoor").slam()
     d.door("FrontDoor").lock()
-    await d.say("Richard", "What the hell?", "res://Audio/Voice/Richard/scared/oh_shit.mp3")
+    d.objective("")
+    ambience.set_mode(AmbiencePlayer.Mode.MIN)
+    await d.say("Richard", "I gotta get the fuck outta here!", "res://Audio/Voice/Richard/scared/i_gotta_get_the_fuck_outta_here.mp3")
 
 func kids_room() -> void:
-    # Step 6: the keys open Madeline's room. Crib + bear -> flashback C, then
+    # Step 6: the keys open Peggy's room. Maddy's bear, taken from Christina's
+    # car, is in the crib. It plays flashback C, then
     # the demon corners Richard and the camera flash drives it off.
-    d.objective("Get into Madeline's room")
+    d.objective("Get into the locked bedroom")
     var crib := d.spawn_prop("crib", "box", Vector3(0.7, 0.9, 1.2), Color(0.85, 0.82, 0.75), "Look in the crib",
         Locations.KIDS_CRIB)
     crib.interactive_area.enabled = false
@@ -168,12 +182,18 @@ func kids_room() -> void:
     var hide := d.spawn_hide_spot("closet", Locations.KIDS_HIDE, 90.0)
     await bear.interacted
     d.remove(bear)
+    # Frozen so the player can't wander to where the demon is about to appear
+    d.player.frozen = true
+    await d.say("Richard", "This is Maddy's bear. It was in Christy's car.")
     await d.flashback("C")
+    d.player.frozen = false
 
     d.set_heartbeat(true)
     d.ghost.flee_point_local = Locations.FRONT_DOOR_INSIDE
     d.ghost.spawn_at(Locations.OUTSIDE_KIDS_DOOR + Vector3.UP * 0.3)
     d.objective("Use the camera! [F] to flash")
+    d.say("Richard", "Get the fuck away from me!")
+    d.play_clip("res://Audio/Voice/Richard/__raw/screams_and_exclamations_1.mp3", 46.1, 48.0)
     await d.ghost_chase_until_gone(true)
     d.set_heartbeat(false)
     d.objective("")

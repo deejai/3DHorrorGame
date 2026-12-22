@@ -12,7 +12,8 @@ class_name StoryDirector
 
 signal beat_started(id: String)
 
-const HEARTBEAT := "res://Audio/Placeholders/firstencountercues.mp3"
+const FIRST_ENCOUNTER_CUES: String = "res://Audio/Placeholders/firstencountercues.mp3"
+const POLAROID_SCENE: PackedScene = preload("res://Triggers/StoryTrigger/StoryTrigger.tscn")
 
 var game: Game
 var player: Player
@@ -38,7 +39,7 @@ func _ready():
     ghost.caught_player.connect(fail)
 
     heartbeat = AudioStreamPlayer.new()
-    heartbeat.stream = load(HEARTBEAT)
+    heartbeat.stream = SynthSounds.heartbeat()
     heartbeat.volume_db = -4.0
     add_child(heartbeat)
 
@@ -55,6 +56,11 @@ func start():
     await get_tree().physics_frame
 
     var resume_id: String = GameStateTracker.checkpoint
+    # Saves from before a beat was renamed or removed start the story over
+    if resume_id != "" and not all_beats().any(func(beat): return beat.id == resume_id):
+        printerr("Unknown checkpoint, starting over: ", resume_id)
+        GameStateTracker.reset_game_state()
+        resume_id = ""
     var resuming := resume_id != ""
     var reached := not resuming
     for beat in all_beats():
@@ -174,6 +180,14 @@ func play_stream(stream: AudioStream, volume_db: float = 0.0) -> AudioStreamPlay
     sound.finished.connect(sound.queue_free)
     return sound
 
+# Plays part of a recording and waits for it to finish
+func play_clip(path: String, from: float, to: float):
+    var sound: AudioStreamPlayer = play_sound(path)
+    sound.seek(from)
+    await wait(to - from)
+    if is_instance_valid(sound):
+        sound.queue_free()
+
 func set_heartbeat(on: bool):
     if on and not heartbeat.playing:
         heartbeat.play()
@@ -187,7 +201,6 @@ func flashback(id: String) -> void:
     game.add_child(fb)
     await fb.play(Flashbacks.get_data(id))
     player.frozen = was_frozen
-    GameStateTracker.flags["seen_" + id] = true
 
 # ---------------------------------------------------------------- world
 
@@ -224,9 +237,22 @@ func spawn_prop(name_text: String, shape: String, size: Vector3, color: Color, p
     place(prop, local_position, yaw_degrees)
     return prop
 
-func spawn_polaroid(name_text: String, local_position: Vector3) -> StoryProp:
-    return spawn_prop("polaroid (" + name_text + ")", "box", Vector3(0.12, 0.02, 0.14),
-        Color(0.95, 0.93, 0.85), "Look at the photo", local_position)
+func spawn_polaroid(name_text: String, local_position: Vector3) -> StoryTrigger:
+    var polaroid: StoryTrigger = POLAROID_SCENE.instantiate()
+    polaroid.name = "Polaroid_" + name_text.replace(" ", "_")
+    polaroid.use_director = true
+    polaroid.get_node("InteractiveArea").prompt = "Look at the photo"
+    place(polaroid, local_position)
+    polaroid.position.y += 0.01
+    return polaroid
+
+# The demon wearing Christina's shape. Just a figure: it can't catch the player.
+func spawn_christina(local_position: Vector3):
+    var figure: Node3D = Node3D.new()
+    figure.name = "Christina"
+    Placeholder.dress(figure, "Christina", "capsule", Vector3(0.45, 1.7, 0.45), Color(0.8, 0.78, 0.72))
+    place(figure, local_position)
+    return figure
 
 func spawn_hide_spot(name_text: String, local_position: Vector3, yaw_degrees: float = 0.0) -> HideSpot:
     var spot := HideSpot.create_placeholder(name_text)
@@ -238,7 +264,7 @@ func spawn_trigger(name_text: String, local_position: Vector3, size: Vector3) ->
     place(trigger, local_position, 0.0, false)
     return trigger
 
-## A placeholder inventory item the player can pick up (camera, office key).
+## A placeholder inventory item the player can pick up (camera, necklace).
 func spawn_item(lookup_name: String, display_name: String, size: Vector3, color: Color,
         local_position: Vector3) -> InventoryItem:
     var item := InventoryItem.new()

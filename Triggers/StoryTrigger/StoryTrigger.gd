@@ -1,5 +1,7 @@
 extends Node3D
 
+class_name StoryTrigger
+
 signal interacted
 
 @export var cutscene: PackedScene

@@ -12,6 +12,8 @@ Size: **S** ≈ under a day, **M** ≈ a few days, **L** ≈ a week or more (par
 
 **Next:** F-7 to F-9, the WRITE decisions, then replacing placeholders. `Story/Locations.gd` should become Marker3D nodes placed in the editor.
 
+**2026-12-21:** the approved story plan in STORY.md is built: six polaroids, the office opening by itself, the necklace, the monologue and Christina's appearances. It replaces the older A2 and A3 rows below where they differ.
+
 ## Critical path
 
 ```
@@ -118,10 +120,10 @@ The game is driven by voice, so captions are needed for flashbacks, phone calls 
 |---|---|
 | WRITE-1 | Richard's surname (Mulligan vs Campbell) |
 | WRITE-2 | Act 2 → Act 3 transition and the Act 3 beats (board: "finish writing the flashbacks and game sequence") |
-| WRITE-3 | Which polaroid plays which flashback (D, E, F and the accident take have no assigned trigger) |
-| WRITE-4 | Richard's step-5 monologue script |
+| WRITE-3 | ✅ Six polaroids: D, E, F, then G (office), H (backyard), I (laundry) |
+| WRITE-4 | ✅ Written, needs recording (VO-1) |
 | WRITE-5 | Crowbar (board) vs hatchet (code) |
-| WRITE-6 | Office: lockbox (act table) vs mirror key (flowchart) |
+| WRITE-6 | ✅ Neither: it opens by itself after the mirror breaks |
 | WRITE-7 | Opening: voicemail only, or keep the in-house callout triggers too |
 | WRITE-8 | What the demon says, if anything (Sam Grein is credited as Gemory) |
 
@@ -143,9 +145,9 @@ Recorded and in the repo: flashbacks A (dance), B (layoff), C (birthday), D (hom
 
 | ID | Work |
 |---|---|
-| VO-1 | Richard's monologue (step 5) and any new Act 3 lines |
+| VO-1 | Richard: the step 5 monologue and the short new lines (subtitle-only `say("Richard", ...)` calls in `Story/`). Madeline: the voicemail line with "Burgundy" |
 | VO-2 | Demon voice (Gemory), if WRITE-8 says it speaks |
-| SFX-1 | ● Synthesized placeholders in `UtilityScripts/SynthSounds.gd` for the slam; still needed as recordings: front door, keys set down, washer and dryer stopping. Heartbeat uses `firstencountercues.mp3` |
+| SFX-1 | ● Synthesized placeholders in `UtilityScripts/SynthSounds.gd` for the slam; still needed as recordings: front door, keys set down, washer and dryer stopping. Heartbeat is synthesized |
 | SFX-2 | ● Synthesized placeholders for camera flash, mirror smash, screech and demon laugh; still needed: objects flying, door banging (uses the locked-door sounds), attic ladder |
 | SFX-3 | ● Ghost footsteps are a synthesized thud; still needed: per-surface footsteps for player and ghost, floor creaks |
 | MUS-1 | Assign music (unused so far: `ambient-horror-vibe`, `halloweenish-theme`, `life-is-strange-ish-theme`; `parasite-eve-ish-calm-buildup` is referenced in a scene) |

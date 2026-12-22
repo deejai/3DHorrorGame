@@ -210,7 +210,7 @@ func act():
                 if hatchet:
                     player.pickup_item(hatchet)
                 var keys = director.house_node("HouseSkeleton/SetOfKeys")
-                if keys:
+                if keys and keys.visible:
                     player.pickup_item(keys)
                 next()
             elif step == 1:
@@ -224,11 +224,14 @@ func act():
         "monologue":
             if step == 0:
                 next(3.0)
-            elif step == 1:
-                teleport(Locations.FRONT_DOOR_INSIDE)
+            elif step == 1 and "front door" in player.gui.objective_label.text:
+                teleport(Vector3(0.6, 0.0, 3.6))
                 next()
         "kids_room":
             if step == 0:
+                if not player.has_item("set_of_keys"):
+                    finish(false, "the player never got the keys")
+                    return
                 director.door("CommonInsideDoorKidsRoom").openclose()
                 say("  kids door locked=%s" % director.door("CommonInsideDoorKidsRoom").locked)
                 next()
@@ -238,22 +241,20 @@ func act():
                 flash_ghost()
         "free_explore":
             pass
-        "two_photos":
-            if use_prop("polaroid_(master"):
-                next(1.0)
-            elif use_prop("polaroid_(dining"):
+        "family_photos":
+            if use_prop("Polaroid_"):
                 next(1.0)
         "mirror":
             if step == 0 and use_prop("bathroom_mirror"):
                 next(1.0)
-            elif step == 1 and use_prop("Item_office_key"):
-                next()
         "office":
             if step == 0:
-                director.door("CommonInsideDoorOffice").openclose()
-                say("  office door locked=%s" % director.door("CommonInsideDoorOffice").locked)
+                var office_door: DoorAssembly = director.door("CommonInsideDoorOffice")
+                if office_door.locked or office_door.state != DoorAssembly.State.OPENED:
+                    finish(false, "the office didn't open by itself")
+                    return
                 next()
-            elif step == 1 and use_prop("polaroid_(office"):
+            elif step == 1 and use_prop("Polaroid_office"):
                 next(2.0)
             elif step == 2 and use_prop("HideSpot_playground"):
                 say("  hid in playground; ghost active=%s" % ghost.active)
@@ -262,10 +263,10 @@ func act():
                 prop("HideSpot_playground").interact()
                 next()
         "backyard":
-            if step == 0 and use_prop("polaroid_(playground"):
+            if step == 0 and use_prop("Polaroid_playground"):
                 next()
         "laundry_photo":
-            if use_prop("polaroid_("):
+            if use_prop("Polaroid_") or use_prop("Item_necklace"):
                 next(1.0)
         "rage":
             if step == 0:
@@ -273,8 +274,8 @@ func act():
             elif step == 1:
                 teleport(Locations.UPSTAIRS_BATHROOM)
                 next()
-        "daughter_memories":
-            if use_prop("polaroid_("):
+        "fake_family":
+            if use_prop("Polaroid_"):
                 next(1.0)
         "attic":
             if step == 0 and use_prop("attic_cord"):

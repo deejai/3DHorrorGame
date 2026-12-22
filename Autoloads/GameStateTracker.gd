@@ -2,7 +2,7 @@ extends Node
 
 ## Story progress and save data.
 ## - `checkpoint`: id of the story beat to resume from (see Story/StoryDirector.gd)
-## - `flags`: free-form story facts (photos found, flashbacks seen, ...)
+## - `flags`: free-form story facts (photos found, ...)
 ## Saved to user://savegame.json whenever a new beat starts.
 
 const SAVE_PATH := "user://savegame.json"

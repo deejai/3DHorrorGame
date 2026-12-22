@@ -2,10 +2,10 @@ extends Node2D
 
 var car_transition_scene: PackedScene = preload("res://Views/Intro/CarTransition.tscn")
 
-# Madeline's voicemail (Audio/Voice/phonecall.1.mp3), times in seconds
+# Madeline's voicemail (Audio/Voice/phonecall_no_street.mp3), times in seconds
 const SUBTITLES := [
     [0.0, "Hey Dad, just letting you know I won't be home when you get back."],
-    [3.4, "You know that weird house on Mills Ave?"],
+    [3.4, "You know that weird house?"],
     [5.8, "I met the girl from there today after school."],
     [8.1, "Her family is really nice and they invited me to dinner."],
     [10.8, "Interesting, right?"],

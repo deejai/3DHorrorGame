@@ -9,7 +9,7 @@ class_name Flashbacks
 ##   [speaker, text]                      subtitle only (not recorded yet)
 ##   [speaker, text, clip, from, to]      play clip from..to seconds
 ## Christina and the Officer have no recordings yet.
-## The three Hicks scenes and the sing-along are pre-mixed, so they use "track".
+## The three Hicks scenes are pre-mixed, so they use "track".
 ##
 ## Clip times were measured from the takes' waveforms; nudge them here if a
 ## line clips. "images" fall back to an [ART PLACEHOLDER] card with "art_note".
@@ -25,15 +25,19 @@ const POLICE_RICHARD := VO + "accident 1.wav"
 const POLICE_MADELINE := VO + "4v police 1.wav"
 const DRUNK_RICHARD := VO + "drunk 1.wav"
 const DRUNK_MADELINE := VO + "4v drunk dad.wav"
+const VOICEMAIL: String = "res://Audio/Voice/phonecall_no_street.mp3"
+const SAINTS: String = "res://Audio/Voice/Richard/saints_go_marching_in_sing_along.mp3"
+const CALLING_OUT: String = "res://Audio/Voice/Richard/__raw/calling_out_to_maddy.mp3"
 
 const DATA := {
     "A": {
         "title": "The dance",
         "images": ["res://Images/stable_diffusion/00093-2461515663.png",
                    "res://Images/stable_diffusion/hubwifedaughterdancinglivingroom_w_daughter.png"],
-        "image_at": {3: 1},
+        "image_at": {4: 1},
         "lines": [
-            ["", "A song they like plays in the living room"],
+            ["Richard", "(singing) Oh, when the saints go marching in...", SAINTS, 0.0, 9.0],
+            ["", "Christina laughs. A silver necklace shines at her throat."],
             ["Christina", "So what do you think?"],
             ["Richard", "About what?", DANCE, 0.85, 2.1],
             ["Christina", "You gonna tell your boss that it's time for Richard Mulligan to be the new VP of Sales?"],
@@ -156,11 +160,12 @@ const DATA := {
             [6.0, "Peggy", "Why can't Daddy do it?"],
             [8.1, "Billy", "'Cause you ain't been too useful up to this goddamn point."],
             [11.2, "Peggy", "Well, I'm giving the damn blessing! You think that ain't nothing?"],
-            [15.3, "Billy", "Shh, shh..."],
-            [22.3, "Billy", "Here she comes."],
-            [23.3, "Merideth", "Don't panic now, Peggy, you can do this."],
-            [25.3, "Peggy", "Oh shoot. Here we go, I guess."],
-            [27.3, "Billy", "That's right, baby. Go on and give it."],
+            [14.6, "Billy", "Shh, shh, shh. Here she comes."],
+            [17.2, "Merideth", "Don't panic now, Peggy, you can do..."],
+            [20.4, "Peggy", "Oh shoot. Here we go, I guess."],
+            [22.4, "Billy", "That's right, baby. Go on, get her!"],
+            [25.8, "", "Christina's car swerves and crashes"],
+            [26.7, "Billy", "Yeehaw!"],
         ],
     },
     "I": {
@@ -183,45 +188,16 @@ const DATA := {
             [54.0, "", "Gunshots. The demon screams."],
         ],
     },
-    # Act 2 memories with no script on the board yet: placeholder text, clearly marked.
-    "HAPPY": {
-        "title": "Happy family",
-        "images": ["res://Images/stable_diffusion/hubwifedaughterdancinglivingroom.png"],
-        "track": "res://Audio/Voice/Richard/saints_go_marching_in_sing_along.mp3",
-        "subs": [
-            [0.0, "Richard", "(singing) Oh, when the saints go marching in..."],
-            [10.4, "Richard", "(singing) Oh, when the saints go marching in..."],
-        ],
-    },
-    "ACCIDENT": {
-        "title": "The accident",
+    "DINNER": {
+        "title": "Dinner with the neighbors",
         "images": [],
-        "art_note": "Christina's car on the lake road at night; a tire bursting; the car in the water",
+        "art_note": "Madeline at the Hicks' dinner table. Billy, Merideth and Peggy smile at her, eyes glowing",
         "lines": [
-            ["", "[PLACEHOLDER - no script yet] Night. Christina drives home along the lake road."],
-            ["", "A figure lurches out of the trees, flailing in the headlights."],
-            ["", "She swerves. A tire bursts."],
-            ["", "The car leaves the road and slides into the lake."],
-        ],
-    },
-    "PHONE": {
-        "title": "The phone call",
-        "images": [],
-        "art_note": "Richard at his office desk on the phone, the window dark behind him",
-        "lines": [
-            ["", "[PLACEHOLDER - no script yet] A phone call Richard had forgotten."],
-            ["Christina", "There's a family over on Burgundy. The mother wouldn't stop staring at me in the store."],
-            ["Richard", "Probably just lonely, hon."],
-            ["Christina", "Their girl asked me how old Maddy is. Who asks that?"],
-            ["Richard", "Small town. Don't worry about it."],
-        ],
-    },
-    "WATCHED": {
-        "title": "Someone at the window",
-        "images": ["res://Images/placeholder/daughter_on_phone.png"],
-        "lines": [
-            ["", "[PLACEHOLDER - no script yet] Madeline reads in her room."],
-            ["", "Out past the fence, something stands very still, watching her window."],
+            ["Madeline", "I met the girl from there today after school.", VOICEMAIL, 5.7, 7.9],
+            ["Madeline", "Her family is really nice and they invited me to dinner.", VOICEMAIL, 8.1, 10.7],
+            ["", "The family smiles at her. None of them are breathing."],
+            ["Madeline", "Interesting, right?", VOICEMAIL, 10.95, 12.2],
+            ["", "Their eyes begin to glow."],
         ],
     },
     "ENDING": {
@@ -239,7 +215,7 @@ const DATA := {
         "art_note": "Richard pulling the bag off Madeline's head in the attic",
         "lines": [
             ["", "[PLACEHOLDER - final cutscene not written yet]"],
-            ["Richard", "Maddy. Maddy, it's me. It's Dad."],
+            ["Richard", "Maddy, it's me, your dad.", CALLING_OUT, 31.1, 32.5],
             ["", "He pulls the bag away. She's alive."],
             ["", "Something moves in the dark behind them."],
         ],

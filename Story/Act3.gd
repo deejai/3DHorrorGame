@@ -3,14 +3,12 @@ extends RefCounted
 class_name Act3
 
 ## Act 3, steps 13-15 in docs/STORY.md: the house turns violent, Richard
-## barricades himself in the bathroom, two memories of Madeline, the attic,
+## barricades himself in the bathroom, Madeline's dinner with the demon, the attic,
 ## and the escape with Madeline.
 
-const BEATS := ["rage", "daughter_memories", "attic", "escape", "ending"]
+const BEATS := ["rage", "fake_family", "attic", "escape", "ending"]
 
 var d: StoryDirector
-var memories_found: int = 0
-signal memory_found
 
 func _init(director: StoryDirector):
     d = director
@@ -18,14 +16,14 @@ func _init(director: StoryDirector):
 func start_position(id: String):
     match id:
         "rage": return [Locations.LAUNDRY_ROOM, 90.0]
-        "daughter_memories", "attic": return [Locations.UPSTAIRS_BATHROOM, 0.0]
+        "fake_family", "attic": return [Locations.UPSTAIRS_BATHROOM, 0.0]
         "escape", "ending": return [Locations.UPSTAIRS_HALL, 180.0]
     return null
 
 func run(id: String) -> void:
     match id:
         "rage": await rage()
-        "daughter_memories": await daughter_memories()
+        "fake_family": await fake_family()
         "attic": await attic()
         "escape": await escape()
         "ending": await ending()
@@ -34,7 +32,7 @@ func restore(id: String):
     match id:
         "rage":
             d.door("CommonInsideDoorSecondFloorBathroom").unlock()
-        "daughter_memories", "attic":
+        "fake_family", "attic":
             pass
         "escape":
             pass
@@ -42,7 +40,7 @@ func restore(id: String):
 # ---------------------------------------------------------------- beats
 
 func rage() -> void:
-    # After the last photo: things fly, a screech, run and barricade the bathroom.
+    # Richard has the necklace: things fly, a screech, run and barricade the bathroom.
     d.objective("")
     d.play_stream(SynthSounds.screech(), 2.0)
     throw_junk(Locations.LAUNDRY_ROOM, 10)
@@ -70,22 +68,13 @@ func rage() -> void:
     bathroom_door.unlock()
     d.objective("Leave the bathroom")
 
-func daughter_memories() -> void:
-    # Closing notes: "a couple flashbacks pertaining to your daughter's experience"
+func fake_family() -> void:
+    # Madeline's own words from the voicemail, over what she was really looking at
     d.objective("Look for Madeline")
-    memories_found = 0
-    var police := d.spawn_polaroid("kids' room bed", Locations.KIDS_BED_POLAROID)
-    var drunk := d.spawn_polaroid("master bed", Locations.MASTER_BED_POLAROID)
-    police.interacted.connect(_on_memory.bind(police, "E"))
-    drunk.interacted.connect(_on_memory.bind(drunk, "F"))
-    while memories_found < 2:
-        await memory_found
-
-func _on_memory(prop: StoryProp, id: String):
-    d.remove(prop)
-    await d.flashback(id)
-    memories_found += 1
-    memory_found.emit()
+    var photo: StoryTrigger = d.spawn_polaroid("kids' room bed", Locations.KIDS_BED_POLAROID)
+    await photo.interacted
+    d.remove(photo)
+    await d.flashback("DINNER")
 
 func attic() -> void:
     # Step 14: the attic cord, the murdered Hicks, Madeline tied to a chair.

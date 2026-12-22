@@ -6,7 +6,9 @@ Guidance for AI agents (and humans) working in this repo.
 
 A first-person 3D horror game built in **Godot 4.3** (GDScript, GL Compatibility renderer). Working title: *The Haunting on Burgundy Street*; internal project name `3DCornProject`. Richard searches a house for his daughter Madeline, uncovers what happened to his wife Christina through photo-triggered flashbacks, and hides from the demon (Gemory) that hunts him.
 
-- **Story and planned flow:** [docs/STORY.md](docs/STORY.md) has the characters, the step-by-step sequence (steps 0–15), every flashback script, and how each maps to code. It's transcribed from `docs/THIS_IS_THE_FIGMA_EXPORT.jpg` (a 22k×26k image you can't usefully open directly).
+- **Story and planned flow:** [docs/STORY.md](docs/STORY.md) has the characters, the step-by-step sequence (steps 0–15), every flashback script, and how each maps to code. It's transcribed from the team's Figma board.
+- **The board itself:** `docs/THIS_IS_THE_FIGMA_EXPORT.jpg` is 22k×26k, too big to open directly. Read the numbered sections in `docs/figma/` instead. `17_step_map_on_floor_plan.jpg` shows where each step happens in the house. If STORY.md and the board disagree, the board wins; tell Dave.
+- **Recordings:** [docs/AUDIO.md](docs/AUDIO.md) lists what every voice file says and which story facts they fix. Recorded lines are canon; don't write anything that contradicts them.
 - **Remaining work:** [docs/ROADMAP.md](docs/ROADMAP.md) has task IDs (F-1, SYS-2, A1-4…), status and dependencies. Reference IDs in commits.
 - Names in code follow the scripts: the player is Richard, the daughter is Madeline/Maddy, the wife is Christina, the ghost is the demon (`Ghost` class in `Characters/Monster.gd`).
 
@@ -55,10 +57,10 @@ All scene changes go through `Main.transition_node.transition_to(scene_or_node, 
 | Need | Call |
 |---|---|
 | Wait | `await d.wait(seconds)`, `await d.wait_for_trigger(trigger)`, `await d.wait_for_item("camera")`, `await prop.interacted` |
-| Text / audio | `d.objective(text)`, `await d.say(speaker, text, audio_path)`, `d.play_sound(path)`, `d.set_heartbeat(on)` |
+| Text / audio | `d.objective(text)`, `await d.say(speaker, text, audio_path)`, `d.play_sound(path)`, `await d.play_clip(path, from, to)`, `d.set_heartbeat(on)` |
 | Flashback | `await d.flashback("A")` (data in `Story/Flashbacks.gd`) |
-| Props | `d.spawn_prop(...)`, `d.spawn_polaroid(name, pos)`, `d.spawn_hide_spot(name, pos)`, `d.spawn_item(lookup, display, ...)`, `d.spawn_trigger(name, pos, size)`, `d.remove(node)`, `d.set_node_enabled(node, on)` |
-| Doors | `d.door("CommonInsideDoorOffice").lock("office_key")` / `.unlock()` / `.set_open(bool)` / `.slam()`; names in `StoryDirector.ALL_DOORS` |
+| Props | `d.spawn_prop(...)`, `d.spawn_polaroid(name, pos)`, `d.spawn_christina(pos)`, `d.spawn_hide_spot(name, pos)`, `d.spawn_item(lookup, display, ...)`, `d.spawn_trigger(name, pos, size)`, `d.remove(node)`, `d.set_node_enabled(node, on)` |
+| Doors | `d.door("CommonInsideDoorKidsRoom").lock("set_of_keys")` / `.unlock()` / `.set_open(bool)` / `.slam()`; names in `StoryDirector.ALL_DOORS` |
 | Ghost | `d.ghost.spawn_at(pos)`, `await d.ghost_walk(pos)`, `d.ghost.linger(s, look)`, `await d.ghost_chase_until_gone(high)`, `d.ghost.despawn()` |
 | Player | `d.player.teleport(pos, yaw)`, `d.player.frozen = true`, `d.give_item(item)` |
 | First of several signals | `await SignalRace.first([sig_a, sig_b])` → index |
@@ -83,7 +85,7 @@ Placeholders: anything without real art is built by `UtilityScripts/Placeholder.
 - `UtilityScripts/`: `Placeholder` (stand-in props), `SynthSounds` (placeholder sound effects generated in code: ghost footsteps, demon laugh, camera flash, door slam, glass smash, screech; replace with recordings when they exist), `ThreePieceParallax`.
 - `Objects/Doors/`: `DoorAssembly` (open/close/lock, key check, story controls), `DoorNavLink` (makes the ghost open the door), `OpenDoorInteractiveArea`.
 - `Objects/House/`, `Objects/HouseholdObjects/`: the house and its props. `Objects/InventoryItems/`: `InventoryItem` base class, keys, hatchet.
-- `Triggers/`: `StoryTrigger` (the Hicks polaroid; the director takes it over in Act 2), the old `Cutscenes/Cutscene.gd`, `TraversalTrigger` (ambience intensity).
+- `Triggers/`: `StoryTrigger` (the polaroid; the director spawns one for each photo), the old `Cutscenes/Cutscene.gd`, `TraversalTrigger` (ambience intensity).
 - `Views/`: main menu, intro (voicemail with subtitles), credits, inventory GUI, `Flashback/FlashbackPlayer.gd`.
 - `tests/`: the headless playthrough.
 - Assets: `Shaders/`, `Materials/`, `Textures/`, `Images/`, `Fonts/`, `Audio/`, `3D_Imports/` (raw source models).
@@ -93,7 +95,7 @@ Placeholders: anything without real art is built by `UtilityScripts/Placeholder.
 
 **Interaction.** `Player` casts `GrabRay` against layer 3. On an enabled `InteractiveArea`, it shows `[E] <prompt>`; **E** picks up an `InventoryItem` or calls `area.interact()`, which forwards to `get_parent().interact()`.
 
-**Inventory.** `Player.inventory_items` is keyed by `InventoryItem.lookup_name`. `use_item(name)` consumes an item (locked doors call it with `required_key_name`); `has_item(name)` checks without consuming. Lookup names in use: `set_of_keys`, `hatchet`, `camera`, `office_key`, `mystery_key`.
+**Inventory.** `Player.inventory_items` is keyed by `InventoryItem.lookup_name`. `use_item(name)` consumes an item (locked doors call it with `required_key_name`); `has_item(name)` checks without consuming. Lookup names in use: `set_of_keys`, `hatchet`, `camera`, `necklace`, `mystery_key`.
 
 **Hiding.** `HideSpot.interact()` toggles hiding. Hidden players can't move, have no collision, and are invisible to the ghost, unless it watched them climb in (within 0.75 s), in which case it walks over and catches them.
 
@@ -107,11 +109,62 @@ Placeholders: anything without real art is built by `UtilityScripts/Placeholder.
 
 WASD move, **E** `use`, **I** `open_inventory`, **F** / right mouse `flash`, **Esc** `pause_or_cancel`, **Space** jump (and skips a flashback line). Debug only: **V** `DEBUG_toggle_perspective`, **G** `DEBUG_toggle_ghost`, **N** `DEBUG_next_checkpoint`.
 
-## Conventions and gotchas
+## Coding style
 
-- **Indent `.gd` files with 4 spaces**, not tabs. `.gdshader` files use tabs. `.editorconfig` enforces both.
+Match Dave's hand-written code. Good files to copy from: `Objects/Doors/DoorAssembly.gd`, `Autoloads/TransitionNode.gd`, `UtilityScripts/ThreePieceParallax.gd`. The scripts added in October 2026 (`Story/`, `Views/Flashback/`, `tests/`, `UtilityScripts/Placeholder.gd`, `SynthSounds.gd`) were agent-written and drift from this style, so **don't use them as style examples**. Do use their APIs.
+
+```gdscript
+extends Node3D
+
+class_name ExampleLamp
+
+@export var flicker_speed: float = 2.0
+
+@onready var light: OmniLight3D = $OmniLight3D
+
+enum State {OFF, ON}
+var state: State = State.OFF
+
+const FLICKER_CD: float = 0.5
+var flicker_cd: float = 0.0
+
+func _process(delta):
+    flicker_cd = max(0.0, flicker_cd - delta)
+
+    if state == State.OFF:
+        return
+
+    light.light_energy = lerp(light.light_energy, 1.0, 1 - exp(-flicker_speed * delta))
+
+func toggle():
+    if flicker_cd > 0.0:
+        return
+
+    flicker_cd = FLICKER_CD
+    state = State.ON if state == State.OFF else State.OFF
+```
+
+- **Indent with 4 spaces**, not tabs (`.gdshader` files use tabs). `.editorconfig` enforces both.
+- **File header:** `extends`, blank line, `class_name` (if the type is referenced elsewhere), blank line, then members.
+- **Write types out:** `var speed: float = 2.5`, not `var speed := 2.5`. Type `@onready` and `@export` variables too. Leave a type off only when the value really varies.
+- **Functions:** type the parameters (except `delta` and engine or signal callbacks), and don't add `-> Type` return annotations.
+- **Names:** `snake_case` for variables and functions, `PascalCase` for classes, enums and script files, `UPPER_CASE` for constants and enum values. Use plain descriptive names with no leading underscore; `_` is only for engine callbacks and `_on_<node>_<signal>` handlers.
+- **Floats** keep the decimal: `1.0`, not `1`. Strings use double quotes.
+- **Logic:** `not`, `and`, `or`. `!` is fine for flipping a bool (`visible = !visible`). Return early instead of nesting. Use one-line `x if cond else y` for simple choices, and an `enum` with `match` for state.
+- **Change over time** goes in `_process(delta)` with a plain variable (`time_elapsed`, `open_progress`, a cooldown), or a `Timer` node in the scene. Don't introduce tweens. `await` belongs in story beats, not ordinary objects.
+- **Nodes:** get children with `@onready var x: Type = $Path`. Check with `is_instance_valid()` before using something that may have been freed. Report setup mistakes with `printerr()`.
+- **Spacing:** one blank line between functions, and blank lines between logical steps inside them.
+- **Comments:** few, short, `#` only, saying why or marking a step. No `##` doc blocks, banner dividers or comments that repeat the code.
+- **Keep it simple:** one small script per thing, direct calls through `Main.game`, no extra layers, managers or base classes for something used once.
+
+**When editing:** change only what the task needs. Don't reformat, retype or rename surrounding code, and don't restyle the October scripts unless Dave asks. In those files, write new code in the style above.
+
+Don't copy these leftovers from the older code: empty `_ready()`/`_process()` stubs, "Called when the node enters the scene tree" template comments, debug `print()` calls, commented-out code, or the `camelCase` names in old versions of `GameStateTracker.gd`.
+
+## Gotchas
+
 - Use `class_name` for anything referenced by type. Don't call script methods through a variable typed as a native class (`var gui: CanvasLayer` then `gui.set_prompt()` fails to compile); leave it untyped or use the script's class.
-- **Signal connections live in the `.tscn` files.** Handlers named `_on_<node>_<signal>` are wired in the editor; renaming one means editing the scene's `[connection ...]` line.
+- **Most signal connections live in the `.tscn` files.** Use `.connect()` only for nodes created in code. Handlers named `_on_<node>_<signal>` are wired in the editor; renaming one means editing the scene's `[connection ...]` line.
 - `@onready` node paths are coupled to scene trees. Check the `.tscn` before renaming or moving nodes.
 - Prefer building new things in code (as the director does) over hand-editing large `.tscn` files. If you must edit a scene by hand, keep `ext_resource` ids and `uid://` values intact.
 - Coroutines and freed nodes: awaiting a `SceneTreeTimer` can resume after `Game` is freed (on reload). Use `d.wait()`, which uses a child `Timer` that dies with the director.

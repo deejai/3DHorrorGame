@@ -2,17 +2,18 @@ extends RefCounted
 
 class_name Act2
 
-## Act 2, steps 7-12 in docs/STORY.md: the polaroids.
-## Three photos (master bedroom, dining room, fridge) can be found in any order,
-## but their memories always play in the same sequence. After the second one
-## every door slams and the upstairs bathroom mirror gives up the office key.
+## Act 2, steps 7-12 in docs/STORY.md: the six polaroids from Christina's car.
+## The first three (master bedroom, dining room, fridge) can be found in any
+## order, but their memories always play in the same sequence. After the third
+## one every door slams, the bathroom mirror breaks and the office opens.
 ## The office photo ends with Richard thrown out of the window into the
-## backyard, where he has to hide. Then the backyard and laundry photos.
+## backyard, where he has to hide. Then the backyard and laundry photos, and
+## Christina's necklace.
 
-const BEATS := ["free_explore", "two_photos", "mirror", "office", "backyard", "laundry_photo"]
+const BEATS := ["free_explore", "family_photos", "mirror", "office", "backyard", "laundry_photo"]
 
 ## Memories for the any-order set, in the order they play
-const SET_SEQUENCE := ["HAPPY", "H", "ACCIDENT"]
+const SET_SEQUENCE := ["D", "E", "F"]
 const SET_SPOTS := {
     "master bedroom": Locations.MASTER_POLAROID,
     "dining room": Locations.DINING_TABLE,
@@ -28,7 +29,7 @@ func _init(director: StoryDirector):
 
 func start_position(id: String):
     match id:
-        "free_explore", "two_photos": return [Locations.KIDS_ROOM, 0.0]
+        "free_explore", "family_photos": return [Locations.KIDS_ROOM, 0.0]
         "mirror", "office": return [Locations.UPSTAIRS_HALL, 0.0]
         "backyard": return [Locations.BELOW_OFFICE_WINDOW, 180.0]
         "laundry_photo": return [Locations.PLAYGROUND, 0.0]
@@ -37,7 +38,7 @@ func start_position(id: String):
 func run(id: String) -> void:
     match id:
         "free_explore": await free_explore()
-        "two_photos": await two_photos()
+        "family_photos": await family_photos()
         "mirror": await mirror()
         "office": await office()
         "backyard": await backyard()
@@ -48,15 +49,16 @@ func restore(id: String):
         "free_explore":
             unlock_house()
             spawn_set_photos()
-            enable_hicks_photo()
-        "two_photos":
+        "family_photos":
             pass
         "mirror":
-            d.give_placeholder_item("office_key", "Office Key", Color(0.8, 0.65, 0.2))
+            open_office()
         "office":
             d.door("GlassWindowDoor").unlock()
-        "backyard", "laundry_photo":
+        "backyard":
             pass
+        "laundry_photo":
+            d.give_placeholder_item("necklace", "Christina's Necklace", Color(0.75, 0.77, 0.8))
 
 # ---------------------------------------------------------------- helpers
 
@@ -66,6 +68,10 @@ func unlock_house():
         if name not in ["GlassWindowDoor", "CommonInsideDoorOffice", "FrontDoor"]:
             d.door(name).unlock()
 
+func open_office():
+    d.door("CommonInsideDoorOffice").unlock()
+    d.door("CommonInsideDoorOffice").set_open(true)
+
 func set_found_count() -> int:
     return GameStateTracker.flags.get("set_found", []).size()
 
@@ -74,7 +80,7 @@ func spawn_set_photos():
     for spot in SET_SPOTS:
         if spot in found:
             continue
-        var prop := d.spawn_polaroid(spot, SET_SPOTS[spot])
+        var prop: StoryTrigger = d.spawn_polaroid(spot, SET_SPOTS[spot])
         set_props[spot] = prop
         prop.interacted.connect(_on_set_photo.bind(spot))
 
@@ -86,50 +92,57 @@ func _on_set_photo(spot: String):
     var memory: String = SET_SEQUENCE[found.size()]
     found.append(spot)
     GameStateTracker.flags["set_found"] = found
+    d.player.frozen = true
+    if found.size() == 1:
+        await d.say("Richard", "This is ours. It was in Christy's car.")
     await d.flashback(memory)
+    d.player.frozen = false
     set_photo_found.emit()
 
-## The existing Hicks polaroid in the living room (House/StoryTriggers) becomes
-## an optional photo that plays flashback G.
-func enable_hicks_photo():
-    var hicks = d.house_node("StoryTriggers/P_HicksDevise")
-    if hicks == null or GameStateTracker.flags.get("seen_G", false):
-        d.remove(hicks)
-        return
-    d.set_node_enabled(hicks, true)
-    hicks.use_director = true
-    hicks.interacted.connect(func():
-        d.remove(hicks)
-        d.flashback("G"))
-
-func hide_hicks_photo():
-    d.set_node_enabled(d.house_node("StoryTriggers/P_HicksDevise"), false)
+# She stands in the upstairs hall until Richard gets close
+func glimpse_christina():
+    var figure: Node3D = d.spawn_christina(Locations.UPSTAIRS_HALL)
+    var trigger: PlayerTrigger = d.spawn_trigger("christina", Locations.UPSTAIRS_HALL, Vector3(3.5, 2.0, 3.5))
+    await d.wait_for_trigger(trigger)
+    await d.say("Richard", "Christy?")
+    d.remove(figure)
+    d.remove(trigger)
 
 # ---------------------------------------------------------------- beats
 
 func free_explore() -> void:
     unlock_house()
     spawn_set_photos()
-    enable_hicks_photo()
-    await d.say("Richard", "Maddy's pictures... Christy's... Why are they all over the house?")
+    await d.say("Richard", "Where the hell is this girl?", "res://Audio/Voice/Richard/calling_out/where_the_hell_is_this_girl.mp3")
 
-func two_photos() -> void:
+func family_photos() -> void:
     d.objective("Look for photographs")
-    while set_found_count() < 2:
+    while set_found_count() < SET_SPOTS.size():
         await set_photo_found
+        if set_found_count() == 2:
+            glimpse_christina()
 
 func mirror() -> void:
-    # Step 9: every door slams; the upstairs bathroom mirror jumpscare.
+    # Step 9: every door slams. Christina looks out of the bathroom mirror, then
+    # it's the demon, the glass breaks and the office opens across the hall.
     for name in StoryDirector.ALL_DOORS:
-        d.door(name).set_open(false)
+        d.door(name).set_open(name == "CommonInsideDoorSecondFloorBathroom")
     d.play_stream(SynthSounds.slam(), 4.0)
-    await d.say("", "Every door in the house slams shut at once.")
-    d.objective("Something is wrong upstairs")
-    var mirror_prop := d.spawn_prop("bathroom mirror", "box", Vector3(0.7, 0.9, 0.05), Color(0.7, 0.8, 0.85),
-        "Look in the mirror", Locations.BATHROOM_MIRROR + Vector3(0, 1.1, 0))
+    await d.say("", "Every door in the house slams shut but one.")
+    d.objective("Check the upstairs bathroom")
+    var mirror_position: Vector3 = Locations.BATHROOM_MIRROR + Vector3(0.0, 1.1, 0.0)
+    var mirror_prop: StoryProp = d.spawn_prop("bathroom mirror", "box", Vector3(0.7, 0.9, 0.05), Color(0.7, 0.8, 0.85),
+        "Look in the mirror", mirror_position)
     await mirror_prop.interacted
+    d.objective("")
+    mirror_prop.interactive_area.enabled = false
+    var christina: Node3D = d.spawn_christina(Locations.BATHROOM_MIRROR)
+    await d.say("Richard", "Christy...")
+    d.remove(christina)
+
     # Jumpscare: the demon's face in the glass, a flash, the mirror breaks
     d.ghost.spawn_at(Locations.BATHROOM_MIRROR + Vector3(0.0, 0.3, 0.6))
+    d.ghost.can_catch = false
     d.ghost.linger(0.0)
     d.player.gui.flash_screen()
     d.play_stream(SynthSounds.glass_smash(), 2.0)
@@ -139,19 +152,20 @@ func mirror() -> void:
     d.ghost.despawn()
     d.remove(mirror_prop)
     d.spawn_prop("broken mirror", "box", Vector3(0.7, 0.9, 0.05), Color(0.3, 0.33, 0.35), "",
-        Locations.BATHROOM_MIRROR + Vector3(0, 1.1, 0)).interactive_area.enabled = false
-    d.spawn_item("office_key", "Office Key", Vector3(0.1, 0.02, 0.04), Color(0.8, 0.65, 0.2),
-        Locations.BATHROOM_MIRROR + Vector3(0, 0.0, 0.5))
-    d.objective("Pick up the key")
-    await d.wait_for_item("office_key")
+        mirror_position).interactive_area.enabled = false
+
+    await d.wait(1.5)
+    open_office()
+    d.say("", "Across the hall, the office door creaks open.")
+    await d.play_clip(StoryDirector.FIRST_ENCOUNTER_CUES, 0.0, 1.4)
 
 func office() -> void:
     # Step 10: the office photo, then Richard is thrown out of the window.
-    d.objective("Open the office")
-    var photo := d.spawn_polaroid("office desk", Locations.OFFICE_DESK)
+    d.objective("Look in the office")
+    var photo: StoryTrigger = d.spawn_polaroid("office desk", Locations.OFFICE_DESK)
     await photo.interacted
     d.remove(photo)
-    await d.flashback("PHONE")
+    await d.flashback("G")
 
     await d.player.gui.fade_to_black(0.3).finished
     d.play_sound("res://Audio/Voice/Richard/scared/uagh.mp3")
@@ -184,18 +198,21 @@ func office() -> void:
 func backyard() -> void:
     # Step 11
     d.objective("Search the backyard")
-    var photo := d.spawn_polaroid("playground", Locations.PLAYGROUND)
+    var photo: StoryTrigger = d.spawn_polaroid("playground", Locations.PLAYGROUND)
     await photo.interacted
     d.remove(photo)
-    await d.flashback("WATCHED")
+    await d.flashback("H")
 
 func laundry_photo() -> void:
-    # Step 12
+    # Step 12, then the turning point: Richard takes back the necklace the Hicks
+    # stole from the car, and the demon loses its temper.
     d.objective("Go back inside through the kitchen")
-    var photo := d.spawn_polaroid("laundry room", Locations.LAUNDRY_ROOM)
+    var photo: StoryTrigger = d.spawn_polaroid("laundry room", Locations.LAUNDRY_ROOM)
     await photo.interacted
     d.remove(photo)
     await d.flashback("I")
-    while set_found_count() < SET_SPOTS.size():
-        d.objective("There's still a photograph somewhere downstairs")
-        await set_photo_found
+    d.spawn_item("necklace", "Christina's Necklace", Vector3(0.12, 0.02, 0.12), Color(0.75, 0.77, 0.8),
+        Locations.LAUNDRY_ROOM)
+    d.objective("Take Christina's necklace")
+    await d.wait_for_item("necklace")
+    await d.say("Richard", "She never took this off.")
