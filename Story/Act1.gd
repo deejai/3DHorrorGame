@@ -100,6 +100,8 @@ func set_initial_locks():
     place_heart_key()
     kids_wardrobe = d.spawn_furniture("res://Objects/HouseholdObjects/c1/Old closet/Old closet.tscn", Locations.KIDS_HIDE, 90.0)
     crib = d.spawn_furniture("res://Objects/StoryProps/Crib.tscn", Locations.KIDS_CRIB, 0.0)
+    # Richard barricades himself with this one in Act 3
+    d.bathroom_cabinet = d.spawn_furniture("res://Objects/HouseholdObjects/c1/Commode/Commode.tscn", Locations.BATHROOM_CABINET, 0.0)
     # Board, step 2: office and kid's room locked, both bathrooms open,
     # side (kitchen) door locked, front door open, laundry boarded up.
     d.door("CommonInsideDoorOffice").lock()

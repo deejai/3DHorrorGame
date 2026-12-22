@@ -21,6 +21,7 @@ var game: Game
 var player: Player
 var ghost: Ghost
 var acts: Array = []
+var bathroom_cabinet: Node3D
 var current_beat: String = ""
 var failing: bool = false
 ## Story-created nodes live here so they're easy to find in the remote tree

@@ -9,6 +9,7 @@ class_name Act3
 const BEATS := ["rage", "fake_family", "attic", "escape", "ending"]
 
 var d: StoryDirector
+var cabinet_layer: int = 1
 
 func _init(director: StoryDirector):
     d = director
@@ -32,10 +33,8 @@ func restore(id: String):
     match id:
         "rage":
             d.door("CommonInsideDoorSecondFloorBathroom").unlock()
-        "fake_family", "attic":
-            pass
-        "escape":
-            pass
+        "attic":
+            spawn_ladder().set_open()
 
 # ---------------------------------------------------------------- beats
 
@@ -58,8 +57,10 @@ func rage() -> void:
     bathroom_door.slam()
     bathroom_door.lock()
     d.objective("")
-    d.play_stream(SynthSounds.scrape(), -6.0)
-    await d.say("", "Richard drags the cabinet across the door.")
+    d.say("", "Richard drags the cabinet across the door.")
+    d.player.frozen = true
+    await push_cabinet(Locations.BATHROOM_BARRICADE, -90.0)
+    d.player.frozen = false
     # It knocks, then it pounds, then nothing, then once more
     for i in range(3):
         bathroom_door.bang(-6.0)
@@ -72,8 +73,36 @@ func rage() -> void:
     await d.wait(3.0)
     d.set_heartbeat(false)
     await d.say("", "It goes quiet.")
+    await push_cabinet(Locations.BATHROOM_CABINET, 0.0)
     bathroom_door.unlock()
     d.objective("Leave the bathroom")
+
+# Not solid while it moves, or as long as the player stands where it ends up
+func push_cabinet(to: Vector3, yaw_degrees: float):
+    var cabinet: Node3D = d.bathroom_cabinet
+    var body: StaticBody3D = cabinet.find_children("*", "StaticBody3D", true, false)[0]
+    if body.collision_layer > 0:
+        cabinet_layer = body.collision_layer
+    var from: Vector3 = cabinet.position
+    var from_yaw: float = cabinet.rotation.y
+    to.y = from.y
+    body.collision_layer = 0
+    d.play_stream(SynthSounds.scrape(), -6.0)
+
+    var moved: float = 0.0
+    while moved < 1.0:
+        await d.wait(0.01)
+        moved = min(1.0, moved + d.get_process_delta_time() / 1.8)
+        cabinet.position = from.lerp(to, smoothstep(0.0, 1.0, moved))
+        cabinet.rotation.y = lerp_angle(from_yaw, deg_to_rad(yaw_degrees), smoothstep(0.0, 1.0, moved))
+    make_solid_again(body, to)
+
+func make_solid_again(body: StaticBody3D, place: Vector3):
+    while d.player.position.distance_to(place + Vector3.UP * 0.8) < 0.8:
+        await d.wait(0.2)
+    # It may have been pushed on in the meantime
+    if d.bathroom_cabinet.position.distance_to(place) < 0.1:
+        body.collision_layer = cabinet_layer
 
 # The demon comes out of the laundry room once Richard has run from it, so a player
 # who keeps moving stays ahead. If he doesn't run, it comes for him anyway.
@@ -106,11 +135,22 @@ func attic() -> void:
         "Pull the attic cord")
     d.use_scene(cord, "AtticCord")
     d.place(cord, d.ceiling_above(Locations.ATTIC_CORD) + Vector3.DOWN * 1.2, 0.0, false)
+    var ladder: AtticLadder = spawn_ladder()
     await cord.interacted
+    d.remove(cord)
     # The ladder creaks down (a door creak from the cue track) and hits the floor
-    await d.play_clip(StoryDirector.FIRST_ENCOUNTER_CUES, 20.3, 21.3)
+    d.player.frozen = true
+    await step_back_from(ladder)
+    d.play_clip(StoryDirector.FIRST_ENCOUNTER_CUES, 20.3, 21.3)
+    ladder.open()
+    await ladder.landed
     d.play_stream(SynthSounds.slam(), -6.0)
-    await d.player.gui.fade_to_black(0.6).finished
+    await d.wait(1.2)
+    d.player.gui.fade_to_black(1.0)
+    for i in range(4):
+        d.play_stream(SynthSounds.footstep(), -8.0)
+        await d.wait(0.3)
+    d.player.frozen = false
     var madeline_trigger := build_attic()
     d.play_music("res://Audio/Music/ambient-horror-vibe.mp3")
     d.player.teleport(Locations.ATTIC_ORIGIN + Vector3(0, 0.9, 3.0), 0.0)
@@ -198,6 +238,28 @@ func throw_junk(local_position: Vector3, count: int):
 func _on_junk_hit(_body, thud: AudioStreamPlayer3D):
     if not thud.playing:
         thud.play()
+
+# The hatch is hinged so that its free end, and later the ladder's foot, is where the cord hangs
+func spawn_ladder():
+    var ladder: AtticLadder = load("res://Objects/StoryProps/AtticLadder.tscn").instantiate()
+    d.place(ladder, d.ceiling_above(Locations.ATTIC_CORD) + Vector3(0.0, 0.0, 1.1), 180.0, false)
+    return ladder
+
+# Out of the way of the ladder, and looking up at the hatch
+func step_back_from(ladder: AtticLadder):
+    var player: Player = d.player
+    var back: Vector3 = Vector3(ladder.position.x - 0.35, player.position.y, ladder.position.z - 2.6)
+    var from: Vector3 = player.position
+    var yaw: float = player.rotation.y
+    var pitch: float = player.camera_node.rotation.x
+    var look: Vector3 = ladder.position + Vector3(0.0, -0.8, -0.7) - back - Vector3.UP * 0.8
+    var moved: float = 0.0
+    while moved < 1.0:
+        await d.wait(0.01)
+        moved = min(1.0, moved + d.get_process_delta_time() / 0.9)
+        player.position = from.lerp(back, smoothstep(0.0, 1.0, moved))
+        player.rotation.y = lerp_angle(yaw, atan2(-look.x, -look.z), smoothstep(0.0, 1.0, moved))
+        player.camera_node.rotation.x = lerp(pitch, atan2(look.y, Vector2(look.x, look.z).length()), smoothstep(0.0, 1.0, moved))
 
 # The attic is far above the house, out of sight. Returns the trigger next to Madeline.
 func build_attic() -> PlayerTrigger:
