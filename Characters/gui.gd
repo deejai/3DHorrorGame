@@ -14,6 +14,8 @@ var flash_rect: ColorRect
 var hiding_rect: ColorRect
 var fade_rect: ColorRect
 var center_label: Label
+var photo_back: ColorRect
+var photo_rect: TextureRect
 
 var subtitle_time_left: float = 0.0
 
@@ -41,6 +43,17 @@ func _ready():
     hiding_rect.visible = false
     # Behind the text, so objectives and subtitles stay readable while hidden
     move_child(hiding_rect, 0)
+    photo_back = make_overlay(Color(0, 0, 0, 0.7))
+    photo_back.visible = false
+    photo_rect = TextureRect.new()
+    photo_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+    photo_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+    photo_rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    photo_rect.anchor_top = 0.08
+    photo_rect.anchor_bottom = 0.78
+    photo_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    photo_rect.visible = false
+    add_child(photo_rect)
     flash_rect = make_overlay(Color(1, 1, 1, 0))
     fade_rect = make_overlay(Color(0, 0, 0, 0))
     # Subtitles stay readable over a fade to black
@@ -89,6 +102,12 @@ func set_objective(text: String):
 func show_subtitle(text: String, duration: float):
     subtitle_label.text = text
     subtitle_time_left = duration
+
+# Holds a photo up to the camera. Call it with null to put the photo away.
+func show_photo(picture: Texture2D):
+    photo_rect.texture = picture
+    photo_rect.visible = picture != null
+    photo_back.visible = picture != null
 
 func set_hiding(on: bool):
     hiding_rect.visible = on

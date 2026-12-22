@@ -278,7 +278,7 @@ Every step is a beat in `Story/Act1.gd`, `Act2.gd` or `Act3.gd`, run by `Story/S
 | 11 Backyard | `backyard` | Playground photo → flashback H (the crash) | — |
 | 12 Laundry | `laundry_photo` | Laundry photo → flashback I (summoning), then Richard takes Christina's necklace | Necklace model |
 | 13 Barricade | `rage` | Junk flies, screech. The demon comes out of the laundry room once Richard has run 5 m from it (or from the living room if he stays 8 s), chase to the upstairs bathroom, door slams and locks, banging, silence | Screech is a pitched-up ambience stem |
-| Act 3 memory | `fake_family` | Photo in the kid's room → Maddy's voicemail over dinner with the demon's fake family | Placeholder line art |
+| Act 3 memory | `fake_family` | Photo in the kid's room → Maddy's voicemail over dinner with the demon's fake family | — |
 | 14 Attic | `attic` | Attic cord → placeholder attic with the dead Hicks and Madeline → final cutscene placeholder | Real attic level, models (ART-4/5). Maddy and the Hicks are drawn cut-outs |
 | 15 Chase | `escape` | Madeline follows Richard; demon chases; reach the front yard | Madeline is a drawn cut-out |
 | Ending | `ending` | Ending card, save cleared, back to the main menu | Parallax + voiceover ending (ART-1) |

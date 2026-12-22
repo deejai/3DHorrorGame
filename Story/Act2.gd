@@ -133,13 +133,13 @@ func _on_set_photo(spot: String):
     var found: Array = GameStateTracker.flags.get("set_found", [])
     if spot in found:
         return
-    d.remove(set_props.get(spot))
     var memory: String = SET_SEQUENCE[found.size()]
     found.append(spot)
     GameStateTracker.flags["set_found"] = found
     d.player.frozen = true
     if found.size() == 1:
-        await d.say("Richard", "This is ours. It was in Christy's car.")
+        d.say("Richard", "This is ours. It was in Christy's car.")
+    await d.pick_up_photo(set_props.get(spot), 3.5 if found.size() == 1 else 2.5)
     await d.flashback(memory)
     # The next checkpoint is only after the third photo
     GameStateTracker.save_game_state()
@@ -225,7 +225,7 @@ func office() -> void:
     d.objective("Look in the office")
     var photo: StoryTrigger = d.spawn_polaroid("office desk", Locations.OFFICE_DESK, "plan")
     await photo.interacted
-    d.remove(photo)
+    await d.pick_up_photo(photo)
     await d.flashback("G")
 
     await d.player.gui.fade_to_black(0.3).finished
@@ -266,7 +266,7 @@ func backyard() -> void:
     d.objective("Search the backyard")
     var photo: StoryTrigger = d.spawn_polaroid("playground", Locations.PLAYGROUND, "crash")
     await photo.interacted
-    d.remove(photo)
+    await d.pick_up_photo(photo)
     await d.flashback("H")
 
 func laundry_photo() -> void:
@@ -277,7 +277,7 @@ func laundry_photo() -> void:
     offering_box.interactive_area.enabled = false
     var photo: StoryTrigger = d.spawn_polaroid("laundry room", Locations.LAUNDRY_ROOM, "summoning")
     await photo.interacted
-    d.remove(photo)
+    await d.pick_up_photo(photo)
     await d.flashback("I")
     await open_offering_box()
     var necklace: InventoryItem = d.spawn_item("necklace", "Christina's Necklace", Vector3(0.12, 0.02, 0.12), Color(0.75, 0.77, 0.8),

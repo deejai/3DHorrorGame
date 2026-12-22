@@ -87,7 +87,7 @@ func fake_family() -> void:
     d.objective("Look for Madeline in the bedrooms")
     var photo: StoryTrigger = d.spawn_polaroid("kids' room bed", Locations.KIDS_BED_POLAROID, "dinner")
     await photo.interacted
-    d.remove(photo)
+    await d.pick_up_photo(photo)
     await d.flashback("DINNER")
 
 func attic() -> void:

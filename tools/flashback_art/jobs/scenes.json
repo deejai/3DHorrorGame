@@ -241,17 +241,6 @@
   "prompt": "Edit image 1: one young woman sits on the wooden chair in the centre, fully clothed in a dark plaid shirt, grey T-shirt and jeans, tired and pale but unhurt, looking up with relief in her eyes. She is exactly the young woman from image 2: her long dark brown hair parted in the middle, full dark eyebrows and brown eyes, her hair tangled. She is the only person in the picture. A real 35mm film photograph, natural skin, correct hands with five fingers. Keep the room, the furniture, the camera position and the light of image 1 exactly as they are."
  },
  {
-  "name": "t2",
-  "seed": 82,
-  "width": 1024,
-  "height": 576,
-  "refs": [
-   "t1.png",
-   "richard.png"
-  ],
-  "prompt": "Edit image 1: add one man kneeling on the floor beside her on the left, seen from the side, one hand on her shoulder and an empty cloth sack in his other hand, looking at her with tears of relief. He is exactly the man from image 2: his face, side-parted dark brown hair, black-framed glasses and stubble, in a dirty white shirt. There are exactly two people in the picture now. Change nothing else: keep every other person, their faces, their hands, the room and the light of image 1 exactly as they are. A real 35mm film photograph, natural skin, correct hands with five fingers. Keep the room, the furniture, the camera position and the light of image 1 exactly as they are."
- },
- {
   "name": "z1",
   "seed": 83,
   "width": 1024,
@@ -260,5 +249,16 @@
    "p_street.png"
   ],
   "prompt": "Edit image 1: an old dark station wagon drives straight towards the camera in the middle of the street, headlights on, with a man with black-framed glasses at the wheel and a young woman with long dark hair beside him, both staring ahead. Behind them, a warm yellow light now shines in the small window under the roof of the blue house, with the thin dark shape of a woman standing in it. All other windows stay dark. It is still dark, just before dawn. Keep the street, the houses, the trees and the camera position of image 1 exactly as they are. A real 35mm film photograph, mist, wet asphalt."
+ },
+ {
+  "name": "t2",
+  "seed": 93,
+  "width": 1024,
+  "height": 576,
+  "refs": [
+   "t1.png",
+   "richard.png"
+  ],
+  "prompt": "Edit image 1: add one man kneeling on the floor beside her on the left, seen from the side, leaning close to her, both of his hands resting on her shoulder and upper arm as he looks up at her face with tears of relief. He has exactly two arms and two hands. He is exactly the man from image 2: his face, side-parted dark brown hair, black-framed glasses and stubble, in a dirty white shirt with rolled-up sleeves and dark trousers. An empty brown cloth sack lies on the floor beside his knee; nobody holds it. There are exactly two people in the picture now. Change nothing else: keep every other person, their faces, their hands, the room and the light of image 1 exactly as they are. A real 35mm film photograph, natural skin, correct hands with five fingers. Keep the room, the furniture, the camera position and the light of image 1 exactly as they are."
  }
 ]

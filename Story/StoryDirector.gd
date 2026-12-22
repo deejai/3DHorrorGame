@@ -280,6 +280,20 @@ func spawn_polaroid(name_text: String, local_position: Vector3, picture: String 
     polaroid.position.y += 0.01
     return polaroid
 
+# Richard picks up a photo and looks at it for a moment before the memory starts
+func pick_up_photo(photo: StoryTrigger, seconds: float = 2.5):
+    var material: StandardMaterial3D = photo.get_node("MeshInstance3DFront").material_override
+    remove(photo)
+    if material == null:
+        return
+
+    var was_frozen: bool = player.frozen
+    player.frozen = true
+    player.gui.show_photo(material.albedo_texture)
+    await wait(seconds)
+    player.gui.show_photo(null)
+    player.frozen = was_frozen
+
 # The demon wearing Christina's shape: a flat glowing drawing, like the flashbacks
 func make_christina(height: float):
     var figure: Sprite3D = Placeholder.make_cutout(CHRISTINA, height)
