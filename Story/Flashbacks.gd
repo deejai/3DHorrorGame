@@ -190,7 +190,9 @@ const DATA := {
     },
     "DINNER": {
         "title": "Dinner with the neighbors",
-        "images": [],
+        "images": ["res://Images/flashbacks/dinner.png",
+                   "res://Images/flashbacks/dinner_eyes.png"],
+        "image_at": {4: 1},
         "art_note": "Madeline at the Hicks' dinner table. Billy, Merideth and Peggy smile at her, eyes glowing",
         "lines": [
             ["Madeline", "I met the girl from there today after school.", VOICEMAIL, 5.7, 7.9],

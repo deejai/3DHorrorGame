@@ -75,6 +75,24 @@ static func glass_smash() -> AudioStreamWAV:
             s[i] = v
         return _make(s))
 
+# Washer and dryer running: a motor hum with a slow tumble. Loops every 2 s,
+# so every part fits a whole number of cycles.
+static func washer_dryer():
+    return _cached("washer_dryer", func():
+        var count: int = RATE * 2
+        var samples: PackedFloat32Array = PackedFloat32Array()
+        samples.resize(count)
+        var low: float = 0.0
+        for i in range(count):
+            var t: float = float(i) / RATE
+            var tumble: float = 0.5 - 0.5 * cos(TAU * 1.5 * t)
+            low += (randf_range(-1.0, 1.0) - low) * 0.06
+            samples[i] = sin(TAU * 60.0 * t) * 0.22 + sin(TAU * 120.0 * t) * 0.1 + low * tumble * 1.2
+        var wav: AudioStreamWAV = _make(samples)
+        wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
+        wav.loop_end = count
+        return wav)
+
 # Two soft low beats and a rest. Loops.
 static func heartbeat():
     return _cached("heartbeat", func():

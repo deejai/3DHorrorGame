@@ -9,6 +9,7 @@ class_name Act1
 const BEATS := ["arrival", "explore", "first_encounter", "keys_and_camera", "monologue", "kids_room"]
 
 var d: StoryDirector
+var washer_dryer: AudioStreamPlayer3D = null
 
 func _init(director: StoryDirector):
     d = director
@@ -37,10 +38,13 @@ func restore(id: String):
             for n in ["CalloutTrigger1", "CalloutTrigger2", "CalloutTrigger3", "CalloutTrigger4"]:
                 d.remove(d.game.get_node_or_null(n))
             d.player.speed = d.player.DEFAULT_SPEED if not Main.debug else d.player.speed
-        "explore":
             set_initial_locks()
+            start_washer_dryer()
+        "explore":
+            pass
         "first_encounter":
             d.set_node_enabled(keys_node(), true)
+            d.remove(washer_dryer)
         "keys_and_camera":
             d.remove(d.house_node("PBR Wooden Planks"))
             d.door("LaundryRoomDoor").unlock()
@@ -61,6 +65,13 @@ func restore(id: String):
 
 func keys_node() -> InventoryItem:
     return d.house_node("HouseSkeleton/SetOfKeys") as InventoryItem
+
+func start_washer_dryer():
+    washer_dryer = AudioStreamPlayer3D.new()
+    washer_dryer.stream = SynthSounds.washer_dryer()
+    washer_dryer.unit_size = 4.0
+    d.place(washer_dryer, Locations.LAUNDRY_ROOM)
+    washer_dryer.play()
 
 func set_initial_locks():
     # Board, step 2: office and kid's room locked, both bathrooms open,
@@ -85,6 +96,7 @@ func arrival() -> void:
     # Richard's call-outs fire from the CalloutTrigger areas in Game.tscn.
     d.objective("Find Madeline")
     set_initial_locks()
+    start_washer_dryer()
     var door_trigger := d.spawn_trigger("front door", Locations.FRONT_DOOR_INSIDE, Vector3(3.0, 2.0, 1.5))
     await d.wait_for_trigger(door_trigger)
     d.remove(door_trigger)
@@ -125,6 +137,7 @@ func first_encounter() -> void:
     d.set_heartbeat(false)
     # The cue track ends with the demon leaving and the door slamming
     await d.play_clip(StoryDirector.FIRST_ENCOUNTER_CUES, 50.0, 55.2)
+    d.remove(washer_dryer)
     await d.say("", "Downstairs, the washer and dryer shut off.")
     if d.player.is_hidden():
         d.objective("Leave the wardrobe")

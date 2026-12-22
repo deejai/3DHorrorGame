@@ -147,8 +147,8 @@ Recorded and in the repo: flashbacks A (dance), B (layoff), C (birthday), D (hom
 |---|---|
 | VO-1 | Richard: the step 5 monologue and the short new lines (subtitle-only `say("Richard", ...)` calls in `Story/`). Madeline: the voicemail line with "Burgundy" |
 | VO-2 | Demon voice (Gemory), if WRITE-8 says it speaks |
-| SFX-1 | ● Synthesized placeholders in `UtilityScripts/SynthSounds.gd` for the slam; still needed as recordings: front door, keys set down, washer and dryer stopping. Heartbeat is synthesized |
-| SFX-2 | ● Synthesized placeholders for camera flash, mirror smash, screech and demon laugh; still needed: objects flying, door banging (uses the locked-door sounds), attic ladder |
+| SFX-1 | ● Synthesized placeholders in `UtilityScripts/SynthSounds.gd` for the slam; still needed as recordings: washer and dryer. Front door and keys come from the cue track; the heartbeat and the washer/dryer hum are synthesized |
+| SFX-2 | ● Synthesized placeholders for camera flash, mirror smash, screech and demon laugh; still needed as recordings: objects flying and door banging (both reuse the synthesized slam) and the attic ladder (a door creak from the cue track) |
 | SFX-3 | ● Ghost footsteps are a synthesized thud; still needed: per-surface footsteps for player and ghost, floor creaks |
 | MUS-1 | Assign music (unused so far: `ambient-horror-vibe`, `halloweenish-theme`, `life-is-strange-ish-theme`; `parasite-eve-ish-calm-buildup` is referenced in a scene) |
 

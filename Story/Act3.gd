@@ -60,7 +60,7 @@ func rage() -> void:
     d.objective("")
     await d.say("", "Richard drags the cabinet across the door.")
     for i in range(10):
-        bathroom_door.locked_noise_player.play()
+        d.play_stream(SynthSounds.slam(), randf_range(-6.0, 0.0))
         await d.wait(0.5 + randf() * 0.4)
     await d.wait(3.0)
     d.set_heartbeat(false)
@@ -83,6 +83,9 @@ func attic() -> void:
     var cord := d.spawn_prop("attic cord", "cylinder", Vector3(0.03, 0.9, 0.03), Color(0.8, 0.75, 0.6),
         "Pull the attic cord", Locations.ATTIC_CORD + Vector3(0, 1.4, 0))
     await cord.interacted
+    # The ladder creaks down (a door creak from the cue track) and hits the floor
+    await d.play_clip(StoryDirector.FIRST_ENCOUNTER_CUES, 20.3, 21.3)
+    d.play_stream(SynthSounds.slam(), -6.0)
     await d.player.gui.fade_to_black(0.6).finished
     var madeline_trigger := build_attic()
     d.player.teleport(Locations.ATTIC_ORIGIN + Vector3(0, 0.9, 3.0), 0.0)
@@ -131,9 +134,23 @@ func throw_junk(local_position: Vector3, count: int):
         var mesh := Placeholder.make_mesh("box", size, Color(0.4, 0.35, 0.3))
         mesh.position = Vector3.ZERO
         body.add_child(mesh)
+
+        var thud: AudioStreamPlayer3D = AudioStreamPlayer3D.new()
+        thud.stream = SynthSounds.slam()
+        thud.volume_db = -10.0
+        thud.pitch_scale = randf_range(1.4, 2.2)
+        body.add_child(thud)
+        body.contact_monitor = true
+        body.max_contacts_reported = 1
+        body.body_entered.connect(_on_junk_hit.bind(thud))
+
         d.objects.add_child(body)
         body.position = local_position + Vector3(randf_range(-1, 1), 1.2, randf_range(-1, 1))
         body.apply_impulse(Vector3(randf_range(-3, 3), randf_range(1, 3), randf_range(-3, 3)))
+
+func _on_junk_hit(_body, thud: AudioStreamPlayer3D):
+    if not thud.playing:
+        thud.play()
 
 ## Builds a placeholder attic far above the house. Returns the trigger next to Madeline.
 func build_attic() -> PlayerTrigger:
