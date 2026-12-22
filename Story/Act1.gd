@@ -166,6 +166,7 @@ func first_encounter() -> void:
     await d.wait(6.0)
     await d.ghost_walk(Locations.FRONT_DOOR_INSIDE, false)
     d.ghost.despawn()
+    d.objective_hide_over(hide)
     d.door("FrontDoor").set_open(false)
     d.set_heartbeat(false)
     # The cue track ends with the demon leaving and the door slamming

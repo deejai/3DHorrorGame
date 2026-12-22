@@ -91,7 +91,7 @@ Placeholders: anything without real art is built by `UtilityScripts/Placeholder.
 - `GlobalClasses/`: `InteractiveArea` (anything you press **E** on; has `prompt` and `enabled`), `HideSpot`, `Settings` (mouse sensitivity and volume, saved to `user://settings.cfg`, edited in `Views/GUI/SettingsPanel.gd`, which both the pause menu and the main menu show).
 - `UtilityScripts/`: `Placeholder` (stand-in props), `SynthSounds` (placeholder sound effects generated in code: ghost footsteps, demon laugh, camera flash, door slam, glass smash, screech; replace with recordings when they exist), `FloorType` (what the floor is made of at a position, for footsteps), `ThreePieceParallax`.
 - `Objects/Doors/`: `DoorAssembly` (open/close/lock, key check, story controls), `DoorNavLink` (makes the ghost open the door), `OpenDoorInteractiveArea`.
-- `Objects/StoryProps/`: the props the story spawns. `Objects/Attic/`: the attic. Both were first built by the scripts in `tools/prop_builders/`; running those again overwrites edits made in the editor.
+- `Objects/StoryProps/`: the props the story spawns. `Objects/Attic/`: the attic. All but `AtticLadder.tscn` were first built by the scripts in `tools/prop_builders/`; running those again overwrites edits made in the editor.
 - `tools/flashback_art/`: how the flashback pictures are made, with the portraits that keep the six faces the same. Read its README before making or changing one.
 - `Objects/House/`, `Objects/HouseholdObjects/`: the house and its props. `Objects/InventoryItems/`: `InventoryItem` base class, keys, hatchet.
 - `Triggers/`: `StoryTrigger` (the polaroid; the director spawns one for each photo), the old `Cutscenes/Cutscene.gd`, `TraversalTrigger` (ambience intensity).
@@ -177,6 +177,7 @@ Don't copy these leftovers from the older code: empty `_ready()`/`_process()` st
 - `@onready` node paths are coupled to scene trees. Check the `.tscn` before renaming or moving nodes.
 - Prefer building new things in code (as the director does) over hand-editing large `.tscn` files. If you must edit a scene by hand, keep `ext_resource` ids and `uid://` values intact.
 - Coroutines and freed nodes: awaiting a `SceneTreeTimer` can resume after `Game` is freed (on reload). Use `d.wait()`, which uses a child `Timer` that dies with the director.
+- To move something frame by frame inside a beat, wait `ONE_FRAME` (`Act3.gd`) and add `d.get_process_delta_time()`. A longer wait skips frames on fast monitors, and everything runs at half speed. The bots run at 60 fps, so also try `--fixed-fps 144` after a change like that.
 - **Never save big meshes into a `.tscn`.** Text scenes with embedded meshes made the game take two minutes to load. The furniture in `Objects/HouseholdObjects/` is a small `X.tscn` that inherits a binary `X.scn` holding the meshes. Open the `.scn` to edit the model itself.
 - **Limit new furniture textures to 1024 px**: set `process/size_limit=1024` in the texture's import settings. Up close it looks the same as 4K, and it saves a lot of video memory.
 - **Don't delete art sources because nothing uses them yet.** Two `.blend1` files are the only Blender source left: `3D_Imports/Yard/ladymonstermodel.blend1` (the demon and her rig) and `3D_Imports/Windows/lower_window.blend1`. `Images/stable_diffusion/` holds sources for the flashback pictures.

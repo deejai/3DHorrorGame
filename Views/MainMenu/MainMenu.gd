@@ -8,6 +8,8 @@ var game_scene: PackedScene = preload("res://Game.tscn")
 
 const BUTTON_SPACING: float = 52.0
 const ERASE_TEXT: String = "Erase saved game?"
+const ERASE_CD: float = 0.7
+var erase_cd: float = 0.0
 var buttons: Array[Button] = []
 
 func _ready():
@@ -26,6 +28,9 @@ func _ready():
     enter_button.visible = false
     buttons[0].grab_focus()
 
+func _process(delta):
+    erase_cd = max(0.0, erase_cd - delta)
+
 func add_button(text: String, on_pressed: Callable):
     var button: Button = enter_button.duplicate(0)
     button.text = text
@@ -43,6 +48,10 @@ func add_button(text: String, on_pressed: Callable):
     buttons.append(button)
 
 func leave_to(scene: PackedScene):
+    # Still fading in, so the change of scene would be refused
+    if Main.transition_node.mouse_screen.visible:
+        return
+
     for button in buttons:
         button.disabled = true
     Settings.save()
@@ -60,9 +69,12 @@ func _on_continue_pressed():
 func _on_new_game_pressed():
     var button: Button = buttons[1]
     if button.text == ERASE_TEXT:
-        start_new_game()
+        # A double click isn't an answer
+        if erase_cd == 0.0:
+            start_new_game()
         return
 
+    erase_cd = ERASE_CD
     button.text = ERASE_TEXT
     button.focus_exited.connect(func(): button.text = "New Game", CONNECT_ONE_SHOT)
 

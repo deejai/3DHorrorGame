@@ -11,6 +11,9 @@ const BEATS := ["rage", "fake_family", "attic", "escape", "ending"]
 var d: StoryDirector
 var cabinet_layer: int = 1
 
+# Short enough that d.wait() always comes back on the very next frame
+const ONE_FRAME: float = 0.001
+
 func _init(director: StoryDirector):
     d = director
 
@@ -59,17 +62,19 @@ func rage() -> void:
     d.objective("")
     d.say("", "Richard drags the cabinet across the door.")
     d.player.frozen = true
+    # Clear of where the cabinet ends up, and watching it
+    step_and_look(Locations.UPSTAIRS_BATHROOM, Locations.BATHROOM_BARRICADE + Vector3.UP * 0.9, 0.7)
     await push_cabinet(Locations.BATHROOM_BARRICADE, -90.0)
     d.player.frozen = false
     # It knocks, then it pounds, then nothing, then once more
     for i in range(3):
-        bathroom_door.bang(-6.0)
+        bathroom_door.bang(-18.0)
         await d.wait(1.0)
     for i in range(9):
-        bathroom_door.bang(randf_range(-3.0, 1.0))
+        bathroom_door.bang(randf_range(-15.0, -11.0))
         await d.wait(randf_range(0.25, 0.5))
     await d.wait(2.5)
-    bathroom_door.bang(6.0)
+    bathroom_door.bang(-6.0)
     await d.wait(3.0)
     d.set_heartbeat(false)
     await d.say("", "It goes quiet.")
@@ -91,7 +96,7 @@ func push_cabinet(to: Vector3, yaw_degrees: float):
 
     var moved: float = 0.0
     while moved < 1.0:
-        await d.wait(0.01)
+        await d.wait(ONE_FRAME)
         moved = min(1.0, moved + d.get_process_delta_time() / 1.8)
         cabinet.position = from.lerp(to, smoothstep(0.0, 1.0, moved))
         cabinet.rotation.y = lerp_angle(from_yaw, deg_to_rad(yaw_degrees), smoothstep(0.0, 1.0, moved))
@@ -140,7 +145,8 @@ func attic() -> void:
     d.remove(cord)
     # The ladder creaks down (a door creak from the cue track) and hits the floor
     d.player.frozen = true
-    await step_back_from(ladder)
+    # Out of the way of the ladder, and looking up at the hatch
+    await step_and_look(Locations.ATTIC_CORD + Vector3(-0.35, 0.0, -1.5), Locations.ATTIC_CORD + Vector3(0.0, 1.5, 0.4), 0.9)
     d.play_clip(StoryDirector.FIRST_ENCOUNTER_CUES, 20.3, 21.3)
     ladder.open()
     await ladder.landed
@@ -245,21 +251,23 @@ func spawn_ladder():
     d.place(ladder, d.ceiling_above(Locations.ATTIC_CORD) + Vector3(0.0, 0.0, 1.1), 180.0, false)
     return ladder
 
-# Out of the way of the ladder, and looking up at the hatch
-func step_back_from(ladder: AtticLadder):
+# Walks Richard a few steps and turns his head to something, while he's frozen.
+# Only sideways, so gravity keeps him on the floor.
+func step_and_look(to: Vector3, look_at: Vector3, seconds: float):
     var player: Player = d.player
-    var back: Vector3 = Vector3(ladder.position.x - 0.35, player.position.y, ladder.position.z - 2.6)
     var from: Vector3 = player.position
     var yaw: float = player.rotation.y
     var pitch: float = player.camera_node.rotation.x
-    var look: Vector3 = ladder.position + Vector3(0.0, -0.8, -0.7) - back - Vector3.UP * 0.8
+    var look: Vector3 = look_at - to - Vector3.UP * 1.6
     var moved: float = 0.0
     while moved < 1.0:
-        await d.wait(0.01)
-        moved = min(1.0, moved + d.get_process_delta_time() / 0.9)
-        player.position = from.lerp(back, smoothstep(0.0, 1.0, moved))
-        player.rotation.y = lerp_angle(yaw, atan2(-look.x, -look.z), smoothstep(0.0, 1.0, moved))
-        player.camera_node.rotation.x = lerp(pitch, atan2(look.y, Vector2(look.x, look.z).length()), smoothstep(0.0, 1.0, moved))
+        await d.wait(ONE_FRAME)
+        moved = min(1.0, moved + d.get_process_delta_time() / seconds)
+        var progress: float = smoothstep(0.0, 1.0, moved)
+        player.position.x = lerp(from.x, to.x, progress)
+        player.position.z = lerp(from.z, to.z, progress)
+        player.rotation.y = lerp_angle(yaw, atan2(-look.x, -look.z), progress)
+        player.camera_node.rotation.x = lerp(pitch, atan2(look.y, Vector2(look.x, look.z).length()), progress)
 
 # The attic is far above the house, out of sight. Returns the trigger next to Madeline.
 func build_attic() -> PlayerTrigger:

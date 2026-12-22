@@ -337,6 +337,8 @@ func _on_navigation_agent_3d_link_reached(details):
         door_exit_distance = maxf(0.17, flat_distance(link.global_position, details.link_exit_position) - 0.5)
 
 func despawn():
+    pain = 0.0
+    scream(0.0)
     if is_traversing_door and door_assembly_being_traversed:
         door_assembly_being_traversed.being_traversed_by_npc = false
     is_traversing_door = false

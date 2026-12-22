@@ -169,9 +169,16 @@ func objective(text: String):
 
 # Tells him to hide, and once he's inside, to stay there
 func objective_hide(text: String, hide: HideSpot):
-    objective(text)
+    objective("Stay hidden until it's gone" if player.hide_spot == hide else text)
     hide.player_entered.connect(objective.bind("Stay hidden until it's gone"))
     hide.player_exited.connect(objective.bind(text))
+
+# The danger is over, so climbing out no longer brings the hint back
+func objective_hide_over(hide: HideSpot):
+    hide.player_exited.disconnect(objective)
+    hide.player_exited.connect(objective.bind(""))
+    if player.hide_spot != hide:
+        objective("")
 
 ## Shows a subtitle. With `audio`, plays that clip and keeps the line up while it plays.
 func say(speaker: String, text: String, audio: String = "", volume_db: float = 0.0) -> void:

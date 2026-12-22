@@ -108,6 +108,7 @@ func slam():
     play_from_door(SynthSounds.slam())
 
 # Something hits it from the other side. It jumps in its frame but stays shut.
+# Up close, anything above about -6 dB sounds the same (the 3D sound is capped).
 func bang(volume_db: float = 0.0):
     shake = 1.0
     play_from_door(SynthSounds.door_bang(), volume_db, randf_range(0.9, 1.1))
