@@ -54,9 +54,11 @@ var hide_spot_target: HideSpot = null
 var steps: AudioStreamPlayer3D
 var voice: AudioStreamPlayer3D
 var step_time: float = 0.0
+var pain: float = 0.0
 
 func _ready():
-    animation_player.current_animation = "Action"
+    animation_player.get_animation("hovering").loop_mode = Animation.LOOP_LINEAR
+    animation_player.play("hovering")
     # Placeholder footsteps and voice (see UtilityScripts/SynthSounds.gd)
     steps = AudioStreamPlayer3D.new()
     steps.unit_size = 4.0
@@ -73,6 +75,23 @@ func scream(amount: float):
         var shape: int = part.find_blend_shape_by_name("scream")
         if shape >= 0:
             part.set_blend_shape_value(shape, amount)
+
+func update_animation(delta):
+    var moving: bool = Vector2(velocity.x, velocity.z).length() > 0.2
+    var animation: String = "Action" if moving else "hovering"
+    if animation_player.current_animation != animation:
+        animation_player.play(animation, 0.35)
+
+    # Her legs keep up with her speed, and the flash makes her thrash and scream
+    if mode == Mode.STUNNED:
+        animation_player.speed_scale = 5.0
+    else:
+        animation_player.speed_scale = clampf(speed / WALK_SPEED, 1.0, 2.0) if moving else 1.0
+
+    var target_pain: float = 1.0 if mode == Mode.STUNNED else 0.0
+    if pain != target_pain:
+        pain = move_toward(pain, target_pain, 5.0 * delta)
+        scream(pain)
 
 func play_voice(stream: AudioStream):
     voice.stream = stream
@@ -133,6 +152,7 @@ func _physics_process(delta):
 
     move_and_slide()
     update_footsteps(delta)
+    update_animation(delta)
     check_catch()
 
 func update_mode(delta):
@@ -289,6 +309,7 @@ func stun():
         return
     mode = Mode.STUNNED
     mode_time_left = STUN_TIME
+    play_voice(SynthSounds.screech())
 
 ## Runs to the flee point (set by the story, defaults to the front door) and vanishes.
 var flee_point_local: Vector3 = Vector3(0, 0, 4.0)

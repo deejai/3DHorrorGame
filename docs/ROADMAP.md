@@ -142,7 +142,7 @@ The game is driven by voice, so captions are needed for flashbacks, phone calls 
 | ART-3 | ✅ All ten flashbacks have pictures in the painted sepia look, with the same faces throughout (2026-12-22). Made with `tools/flashback_art`; read its README before changing one. The layoff and past-midnight scenes use the two original paintings |
 | ART-4 | ● Built from simple shapes in `Objects/StoryProps/`: teddy bear, crib, picture frame, mirror and broken mirror, necklace, attic cord. The camera pickup is a real model. Richard holds the camera (`Characters/HeldCamera.tscn`). Still needed: better models for the simple shapes, hands, attic ladder. Christina and Madeline are flat painted figures made from the flashback portraits (`tools/flashback_art/cutout.py`); real character models would be better |
 | ART-5 | ✅ The attic is built (`Objects/Attic/Attic.tscn`, 2026-12-22) to match the flashback paintings: rafters, round window, chalk circle and candles, trunks, the Hicks under sheets. The backyard already has its playground model |
-| ART-6 | Demon refinement (current model: `ladymonstermodel`), stun/flee animations |
+| ART-6 | ● She hovers when she stands still (the model's own unused animation), runs faster when she's faster, and screams and thrashes when the flash hits her (`Monster.gd`, `update_animation`). Still needed: refinement of the model (`ladymonstermodel`), and a real recoil animation if somebody can animate one |
 | ART-7 | Lighting pass, flashlight decision |
 
 ## AUDIO
