@@ -70,7 +70,7 @@ All scene changes go through `Main.transition_node.transition_to(scene_or_node, 
 | Player | `d.player.teleport(pos, yaw)`, `d.player.frozen = true`, `d.give_item(item)` |
 | First of several signals | `await SignalRace.first([sig_a, sig_b])` → index |
 
-Real-looking props go in `Objects/StoryProps/*.tscn` (crib, bear, picture frame, mirrors, necklace, attic cord; simple shapes for now). Put one on a prop with `d.use_scene(prop, "Crib")`, or replace the scene with a real model and keep the file name.
+Real-looking props go in `Objects/StoryProps/*.tscn` (crib, bear, picture frame, mirrors, necklace, attic cord, attic ladder; simple shapes with textures from `Textures/`). Put one on a prop with `d.use_scene(prop, "Crib")`, or replace the scene with a real model and keep the file name.
 
 Placeholders: anything without real art is built by `UtilityScripts/Placeholder.gd` (coloured primitive + floating `PLACEHOLDER: <name>` label). Props are dropped onto whatever surface is below their position (`d.on_surface`), so a location only needs the right floor height.
 

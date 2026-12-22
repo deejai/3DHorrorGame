@@ -9,13 +9,18 @@ func _init():
     crib(); bear(); frame(); mirror(false); mirror(true); necklace(); cord(); offering_box()
     quit()
 
-func mat(n, color, rough = 0.85, metal = 0.0):
+# A texture is laid over the shape from three sides, so the parts need no UVs; tiles is repeats per metre
+func mat(n, color, rough = 0.85, metal = 0.0, texture = "", tiles = 1.0):
     if not mats.has(n):
         var m = StandardMaterial3D.new()
         m.resource_name = n
         m.albedo_color = color
         m.roughness = rough
         m.metallic = metal
+        if texture != "":
+            m.albedo_texture = load("res://Textures/%s.png" % texture)
+            m.uv1_triplanar = true
+            m.uv1_scale = Vector3.ONE * tiles
         mats[n] = m
     return mats[n]
 func start(n):
@@ -37,7 +42,7 @@ func save(file):
 
 func crib():
     start("Crib")
-    var wood = mat("paint", Color(0.72, 0.68, 0.6), 0.7)
+    var wood = mat("paint", Color(0.8, 0.77, 0.72), 0.7, 0.0, "old_paint", 1.6)
     var sheet = mat("sheet", Color(0.62, 0.6, 0.56), 1.0)
     for x in [-0.325, 0.325]:
         for z in [-0.575, 0.575]:
@@ -64,8 +69,8 @@ func crib():
 
 func bear():
     start("TeddyBear")
-    var fur = mat("fur", Color(0.36, 0.22, 0.12), 1.0)
-    var pale = mat("pale fur", Color(0.55, 0.4, 0.26), 1.0)
+    var fur = mat("fur", Color(0.5, 0.31, 0.17), 1.0, 0.0, "worn_fur", 5.0)
+    var pale = mat("pale fur", Color(0.74, 0.55, 0.37), 1.0, 0.0, "worn_fur", 7.0)
     var black = mat("eyes", Color(0.02, 0.02, 0.02), 0.15)
     ball("Body", 0.085, fur, Vector3(0, 0.09, 0), Vector3(1, 1.1, 0.9))
     ball("Belly", 0.06, pale, Vector3(0, 0.085, 0.032), Vector3(1, 1.1, 0.85))
@@ -89,14 +94,15 @@ func border(w, h, t, d, m, base):
 
 func frame():
     start("PictureFrame")
-    var wood = mat("frame", Color(0.2, 0.11, 0.06), 0.45)
+    var wood = mat("frame", Color(0.5, 0.3, 0.18), 0.45, 0.0, "attic_beam", 2.5)
     border(0.24, 0.31, 0.025, 0.02, wood, 0.0)
     box("Back", Vector3(0.22, 0.29, 0.008), wood, Vector3(0, 0.155, -0.006))
     var photo = mat("photo", Color.WHITE, 0.35)
     photo.albedo_texture = load("res://Images/flashbacks/christina_photo.png")
     photo.emission_enabled = true
     photo.emission_texture = photo.albedo_texture
-    photo.emission_energy_multiplier = 0.6
+    # Just enough to notice it in the dark room
+    photo.emission_energy_multiplier = 0.2
     var q = QuadMesh.new(); q.size = Vector2(0.195, 0.26)
     add("Photo", q, photo, Vector3(0, 0.155, 0.001))
     # Lean the whole thing back on its stand
@@ -107,7 +113,7 @@ func frame():
 
 func mirror(broken):
     start("BrokenMirror" if broken else "Mirror")
-    var wood = mat("frame", Color(0.23, 0.14, 0.08), 0.5)
+    var wood = mat("frame", Color(0.55, 0.35, 0.22), 0.5, 0.0, "attic_beam", 1.5)
     border(0.7, 0.9, 0.05, 0.05, wood, 0.0)
     box("Back", Vector3(0.62, 0.82, 0.01), mat("back", Color(0.05, 0.045, 0.04), 0.95) if broken else wood, Vector3(0, 0.45, -0.01))
     # Old, dark glass. No highlights: the yard light would show up in it as a white disc
@@ -148,7 +154,7 @@ func necklace():
 
 func offering_box():
     start("OfferingBox")
-    var wood = mat("dark wood", Color(0.42, 0.24, 0.13), 0.55)
+    var wood = mat("dark wood", Color(0.95, 0.55, 0.32), 0.55, 0.0, "attic_beam", 2.0)
     var burnt = mat("burnt marks", Color(0.03, 0.02, 0.015), 0.95)
     var brass = mat("brass", Color(0.62, 0.45, 0.18), 0.35, 0.8)
     var felt = mat("red felt", Color(0.5, 0.05, 0.06), 1.0)

@@ -1,0 +1,26 @@
+[
+ {
+  "name": "tex_fur",
+  "seed": 121,
+  "width": 768,
+  "height": 768,
+  "prompt": "The short, matted, curly mohair fur of a very old brown teddy bear, worn thin in places so the woven cloth shows through, slightly dusty. The camera looks straight at the surface, perfectly flat and parallel to it, no perspective. The surface fills the whole picture evenly from edge to edge. Even, soft light without shadows or highlights. No objects, no text, no people. A sharp, detailed texture photograph."
+ },
+ {
+  "name": "tex_paint",
+  "seed": 122,
+  "width": 768,
+  "height": 768,
+  "prompt": "Old cream-white painted wood from the 1970s, the glossy paint yellowed with age, with fine cracks, a few small chips where bare brown wood shows, and faint scratches. One continuous board, no gaps. The camera looks straight at the surface, perfectly flat and parallel to it, no perspective. The surface fills the whole picture evenly from edge to edge. Even, soft light without shadows or highlights. No objects, no text, no people. A sharp, detailed texture photograph."
+ },
+ {
+  "name": "photo_christina",
+  "seed": 123,
+  "width": 768,
+  "height": 1024,
+  "refs": [
+   "christina.png"
+  ],
+  "prompt": "A framed family portrait photograph of exactly one person: the woman from image 1, with the same face, the same shoulder-length brown hair and the same age. She smiles warmly at the camera, head and shoulders, wearing a simple light blue blouse and a thin silver necklace with a small pendant. Behind her a blurred sunny garden. A real colour photograph from the 1990s, slightly faded, warm colours, soft film grain. No text, no border, no frame."
+ }
+]
