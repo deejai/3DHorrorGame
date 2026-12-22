@@ -141,7 +141,7 @@ The game is driven by voice, so captions are needed for flashbacks, phone calls 
 | ART-2 | ✅ The seven photos in the house show real pictures (`Images/polaroids/`), and Richard holds each one up before its memory starts |
 | ART-3 | ✅ All ten flashbacks have pictures in the painted sepia look, with the same faces throughout (2026-12-22). Made with `tools/flashback_art`; read its README before changing one. The layoff and past-midnight scenes use the two original paintings |
 | ART-4 | ● Built from simple shapes in `Objects/StoryProps/`: teddy bear, crib, picture frame, mirror and broken mirror, necklace, attic cord. The camera pickup is a real model. Still needed: better models for those, the camera in the hand, attic ladder. Christina and Madeline are flat painted figures made from the flashback portraits (`tools/flashback_art/cutout.py`); real character models would be better |
-| ART-5 | ● The attic is built (`Objects/Attic/Attic.tscn`, 2026-12-22) to match the flashback paintings: rafters, round window, chalk circle and candles, trunks, the Hicks under sheets. Still needed: backyard playground |
+| ART-5 | ✅ The attic is built (`Objects/Attic/Attic.tscn`, 2026-12-22) to match the flashback paintings: rafters, round window, chalk circle and candles, trunks, the Hicks under sheets. The backyard already has its playground model |
 | ART-6 | Demon refinement (current model: `ladymonstermodel`), stun/flee animations |
 | ART-7 | Lighting pass, flashlight decision |
 
@@ -165,7 +165,7 @@ Recorded and in the repo: flashbacks A (dance), B (layoff), C (birthday), D (hom
 | SHIP-1 | ● Pause menu has mouse sensitivity, volume, brightness, render quality, fog and fullscreen (saved). Still to do: main menu polish | M |
 | SHIP-2 | ● Load time cut from about 2 minutes to a few seconds by moving furniture meshes into binary `.scn` files. Frame rate measured 2026-12-22 on an RX 580 at 1080p: 260 to 430 fps with fog, 1.5 GB of video memory. Still to do: check a weak laptop (occlusion is set up; desktop runs Forward+ with volumetric fog, so check low-end hardware) | M |
 | SHIP-3 | Full playtest, then fix | L |
-| SHIP-4 | Export builds (`export_presets.cfg` exists) | S |
+| SHIP-4 | ● Windows and Linux builds export with Godot 4.3 (`godot --headless --path . --export-release "Linux"`), and the bots finish the story in the Linux release build (2026-12-22). Still to do: an icon for the Windows .exe (needs rcedit), and a smaller download (1.8 GB, mostly 2K and 4K textures on small props) | S |
 | SHIP-5 | Credits completion (title currently "Made Up Studio Name") | S |
 
 ## Suggested order
