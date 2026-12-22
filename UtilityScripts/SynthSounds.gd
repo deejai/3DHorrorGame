@@ -161,6 +161,51 @@ static func slam() -> AudioStreamWAV:
             s[i] = (sin(TAU * 55.0 * t) * 0.8 + low * 1.8) * exp(-t * 11.0)
         return _make(s))
 
+# A fist on a hollow door, and the latch rattling after it
+static func door_bang():
+    return _cached("door_bang", func():
+        var s: PackedFloat32Array = PackedFloat32Array()
+        s.resize(int(RATE * 0.5))
+        var low: float = 0.0
+        for i in range(s.size()):
+            var t: float = float(i) / RATE
+            var noise: float = randf_range(-1.0, 1.0)
+            low += (noise - low) * 0.2
+            var body: float = sin(TAU * 98.0 * t) * 0.6 + sin(TAU * 171.0 * t) * 0.35 + low * 1.4
+            var rattle: float = noise * maxf(sin(TAU * 26.0 * t), 0.0) * 0.16 * exp(-t * 9.0)
+            s[i] = body * exp(-t * 17.0) + rattle
+        return _make(s))
+
+# Something small and hard hitting the floor and bouncing twice
+static func clatter():
+    return _cached("clatter", func():
+        var s: PackedFloat32Array = PackedFloat32Array()
+        s.resize(int(RATE * 0.45))
+        for i in range(s.size()):
+            var t: float = float(i) / RATE
+            for bounce in [[0.0, 0.7], [0.16, 0.35], [0.26, 0.18]]:
+                var since: float = t - bounce[0]
+                if since < 0.0:
+                    continue
+                var ring: float = sin(TAU * 420.0 * since) * 0.5 + sin(TAU * 1130.0 * since) * 0.3
+                s[i] += (ring + randf_range(-0.5, 0.5) * exp(-since * 90.0)) * exp(-since * 42.0) * bounce[1]
+        return _make(s))
+
+# Heavy furniture dragged over a floor: it sticks and slips
+static func scrape():
+    return _cached("scrape", func():
+        var s: PackedFloat32Array = PackedFloat32Array()
+        s.resize(int(RATE * 1.8))
+        var low: float = 0.0
+        var phase: float = 0.0
+        for i in range(s.size()):
+            var t: float = float(i) / RATE
+            low += (randf_range(-1.0, 1.0) - low) * 0.25
+            phase += (62.0 + 14.0 * sin(TAU * 2.3 * t)) / RATE
+            var slip: float = 1.0 - fmod(phase, 1.0)
+            s[i] = (low * 1.2 + (slip - 0.5) * 0.5) * slip * minf(t / 0.1, 1.0) * minf((1.8 - t) / 0.3, 1.0) * 0.8
+        return _make(s))
+
 ## The demon's shriek: a detuned sawtooth wobbling in pitch, with breath noise.
 static func screech() -> AudioStreamWAV:
     return _cached("screech", func():

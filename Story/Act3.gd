@@ -58,10 +58,17 @@ func rage() -> void:
     bathroom_door.slam()
     bathroom_door.lock()
     d.objective("")
+    d.play_stream(SynthSounds.scrape(), -6.0)
     await d.say("", "Richard drags the cabinet across the door.")
-    for i in range(10):
-        d.play_stream(SynthSounds.slam(), randf_range(-6.0, 0.0))
-        await d.wait(0.5 + randf() * 0.4)
+    # It knocks, then it pounds, then nothing, then once more
+    for i in range(3):
+        bathroom_door.bang(-6.0)
+        await d.wait(1.0)
+    for i in range(9):
+        bathroom_door.bang(randf_range(-3.0, 1.0))
+        await d.wait(randf_range(0.25, 0.5))
+    await d.wait(2.5)
+    bathroom_door.bang(6.0)
     await d.wait(3.0)
     d.set_heartbeat(false)
     await d.say("", "It goes quiet.")
@@ -176,9 +183,9 @@ func throw_junk(local_position: Vector3, count: int):
         body.add_child(model)
 
         var thud: AudioStreamPlayer3D = AudioStreamPlayer3D.new()
-        thud.stream = SynthSounds.slam()
-        thud.volume_db = -10.0
-        thud.pitch_scale = randf_range(1.4, 2.2)
+        thud.stream = SynthSounds.clatter()
+        thud.volume_db = -4.0
+        thud.pitch_scale = randf_range(0.7, 1.5)
         body.add_child(thud)
         body.contact_monitor = true
         body.max_contacts_reported = 1

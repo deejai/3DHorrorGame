@@ -25,6 +25,9 @@ var interact_cd: float = 0.0
 
 var being_traversed_by_npc: bool = false
 
+const SHAKE_ANGLE: float = 0.07
+var shake: float = 0.0
+
 @export var locked_noise_player: AudioStreamPlayer = null
 @export var unlock_noise_player: AudioStreamPlayer = null
 
@@ -72,6 +75,10 @@ func _process(delta):
 
         update_door_angle()
 
+    if shake > 0.0:
+        shake = max(0.0, shake - 3.5 * delta)
+        update_door_angle()
+
 func openclose():
     if interact_cd > 0.0:
         return
@@ -98,12 +105,22 @@ func set_open(open: bool):
 func slam():
     set_open(false)
     open_progress = min(open_progress, 0.25)
-    var boom := AudioStreamPlayer3D.new()
-    boom.stream = SynthSounds.slam()
-    boom.unit_size = 6.0
-    door_node.add_child(boom)
-    boom.play()
-    boom.finished.connect(boom.queue_free)
+    play_from_door(SynthSounds.slam())
+
+# Something hits it from the other side. It jumps in its frame but stays shut.
+func bang(volume_db: float = 0.0):
+    shake = 1.0
+    play_from_door(SynthSounds.door_bang(), volume_db, randf_range(0.9, 1.1))
+
+func play_from_door(stream: AudioStream, volume_db: float = 0.0, pitch: float = 1.0):
+    var sound: AudioStreamPlayer3D = AudioStreamPlayer3D.new()
+    sound.stream = stream
+    sound.volume_db = volume_db
+    sound.pitch_scale = pitch
+    sound.unit_size = 6.0
+    door_node.add_child(sound)
+    sound.play()
+    sound.finished.connect(sound.queue_free)
 
 func lock(key_name: String = ""):
     locked = true
@@ -113,4 +130,4 @@ func unlock():
     locked = false
 
 func update_door_angle():
-    door_node.rotation.y = closed_angle + open_angle_diff * open_progress
+    door_node.rotation.y = closed_angle + open_angle_diff * open_progress + sin(shake * 40.0) * shake * SHAKE_ANGLE
