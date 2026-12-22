@@ -59,7 +59,6 @@ func _ready():
     animation_player.current_animation = "Action"
     # Placeholder footsteps and voice (see UtilityScripts/SynthSounds.gd)
     steps = AudioStreamPlayer3D.new()
-    steps.stream = SynthSounds.footstep()
     steps.unit_size = 4.0
     steps.volume_db = -2.0
     add_child(steps)
@@ -86,6 +85,8 @@ func update_footsteps(delta):
         return
     step_time -= delta
     if step_time <= 0.0:
+        # What she walks on gives away which room she's in
+        steps.stream = SynthSounds.footstep(FloorType.at(position))
         steps.pitch_scale = randf_range(0.85, 1.1)
         steps.play()
         step_time = 0.55 / clampf(speed / WALK_SPEED, 1.0, 2.5)

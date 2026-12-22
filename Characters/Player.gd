@@ -62,7 +62,6 @@ func _ready():
 
     # Placeholder footsteps (see UtilityScripts/SynthSounds.gd)
     steps = AudioStreamPlayer.new()
-    steps.stream = SynthSounds.footstep()
     steps.volume_db = -14.0
     add_child(steps)
     creak = AudioStreamPlayer.new()
@@ -147,10 +146,11 @@ func update_footsteps(delta):
         return
 
     step_distance = 0.0
+    steps.stream = SynthSounds.footstep(FloorType.at(position))
     steps.pitch_scale = randf_range(1.2, 1.5)
     steps.play()
 
-    # Only the wooden upstairs creaks
+    # Only the upstairs creaks
     if position.y > 2.0 and randf() < CREAK_CHANCE:
         creak.pitch_scale = randf_range(0.8, 1.2)
         creak.play()

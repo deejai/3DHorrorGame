@@ -27,18 +27,38 @@ static func _cached(key: String, builder: Callable) -> AudioStreamWAV:
         _cache[key] = builder.call()
     return _cache[key]
 
-## Soft thud for the ghost's footsteps.
-static func footstep() -> AudioStreamWAV:
-    return _cached("footstep", func():
-        var n := int(RATE * 0.16)
-        var s := PackedFloat32Array()
-        s.resize(n)
-        var low := 0.0
-        for i in range(n):
-            var t := float(i) / RATE
-            var env := exp(-t * 38.0)
-            low += (randf_range(-1, 1) - low) * 0.08   # crude low-pass on noise
-            s[i] = (sin(TAU * 70.0 * t) * 0.6 + low * 2.5) * env * 0.8
+# One step for each floor in FloorType: a thud on wood, a click on tile, muffled on carpet, gritty on dirt
+static func footstep(floor_type: int = FloorType.WOOD):
+    return _cached("footstep%d" % floor_type, func():
+        var length: float = [0.16, 0.12, 0.18, 0.24][floor_type]
+        var s: PackedFloat32Array = PackedFloat32Array()
+        s.resize(int(RATE * length))
+        var low: float = 0.0
+        var lower: float = 0.0
+        var mid: float = 0.0
+        var grit: float = 0.0
+        for i in range(s.size()):
+            var t: float = float(i) / RATE
+            var noise: float = randf_range(-1.0, 1.0)
+            match floor_type:
+                FloorType.WOOD:
+                    low += (noise - low) * 0.08
+                    s[i] = (sin(TAU * 70.0 * t) * 0.6 + low * 2.5) * exp(-t * 38.0) * 0.8
+                FloorType.TILE:
+                    mid += (noise - mid) * 0.35
+                    s[i] = (noise - mid) * exp(-t * 160.0) * 0.55 + mid * exp(-t * 55.0) * 0.5
+                    s[i] += sin(TAU * 95.0 * t) * exp(-t * 60.0) * 0.45
+                FloorType.CARPET:
+                    low += (noise - low) * 0.06
+                    lower += (low - lower) * 0.06
+                    s[i] = (lower * 5.0 + sin(TAU * 55.0 * t) * 0.35) * minf(t / 0.012, 1.0) * exp(-t * 28.0) * 0.6
+                FloorType.DIRT:
+                    if i % 60 == 0:
+                        grit = randf() * randf()
+                    mid += (noise - mid) * 0.45
+                    low += (noise - low) * 0.1
+                    s[i] = (mid - low) * (0.35 + grit) * exp(-t * 16.0) * 1.1 + low * exp(-t * 34.0) * 1.4
+                    s[i] *= minf(t / 0.006, 1.0)
         return _make(s))
 
 ## Camera flash: a rising charge whine, then a pop.
