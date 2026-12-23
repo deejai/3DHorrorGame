@@ -59,11 +59,14 @@ static func dress(parent: Node3D, text: String, shape: String, size: Vector3, co
     parent.add_child(make_label(text, size.y))
     return mesh
 
+# Clear pixels around the painted figures (see tools/prop_builders/figure_edges.py), so their feet don't show above their heads
+const FIGURE_BORDER: float = 32.0
+
 # A flat painted figure standing on its parent's origin. A glowing one ignores the light in the room.
 static func make_cutout(path: String, height: float, glowing: bool = false):
     var figure: Sprite3D = Sprite3D.new()
     figure.texture = load(path)
-    figure.pixel_size = height / figure.texture.get_height()
+    figure.pixel_size = height / (figure.texture.get_height() - FIGURE_BORDER * 2.0)
     figure.position.y = height / 2.0
     figure.alpha_cut = SpriteBase3D.ALPHA_CUT_OPAQUE_PREPASS
     figure.shaded = not glowing

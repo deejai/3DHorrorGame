@@ -43,6 +43,7 @@ var inventory_items: Dictionary = {}
 const STEP_LENGTH: float = 1.1
 const CREAK_CHANCE: float = 0.08
 var step_distance: float = 0.0
+var steps_taken: int = 0
 var steps: AudioStreamPlayer
 var creak: AudioStreamPlayer
 
@@ -68,6 +69,8 @@ func _ready():
     creak.stream = SynthSounds.floor_creak()
     creak.volume_db = -12.0
     add_child(creak)
+
+    gui.show_hint("walk", "[WASD] Walk        [Mouse] Look around")
 
 func _process(delta):
     flash_cd = max(0.0, flash_cd - delta)
@@ -107,10 +110,6 @@ func _process(delta):
             else:
                 Main.game.ghost.spawn()
 
-    if Input.is_action_just_pressed("open_inventory") and not frozen:
-        inventory_canvas_node.visible = !inventory_canvas_node.visible
-        Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if inventory_canvas_node.visible else Input.MOUSE_MODE_CAPTURED
-
 func _physics_process(delta):
     if is_hidden():
         return
@@ -146,6 +145,9 @@ func update_footsteps(delta):
         return
 
     step_distance = 0.0
+    steps_taken += 1
+    if steps_taken == 3:
+        gui.hint_used("walk")
     steps.stream = SynthSounds.footstep(FloorType.at(position))
     steps.pitch_scale = randf_range(1.2, 1.5)
     steps.play()
@@ -184,12 +186,18 @@ func get_prompt_text() -> String:
     if frozen or inventory_canvas_node.visible:
         return ""
     if is_hidden():
-        return "[E] Stop hiding"
+        return "[E] Come out"
     if hovered_object is InventoryItem:
-        return "[E] Pick up " + hovered_object.display_name
+        return "[E] Take " + name_in_a_sentence(hovered_object)
     if hovered_area:
         return "[E] " + hovered_area.prompt
     return ""
+
+# "the hatchet", but not "the Christina's necklace"
+func name_in_a_sentence(item: InventoryItem):
+    if "'s " in item.display_name:
+        return item.display_name
+    return "the " + item.display_name.to_lower()
 
 func has_item(name: String) -> bool:
     return inventory_items.has(name)
@@ -199,8 +207,6 @@ func use_item(name: String):
     if item_to_use:
         if item_to_use.custom_use_message != "":
             gui.generate_feedback(item_to_use.custom_use_message)
-        else:
-            gui.generate_feedback("Used " + item_to_use.display_name + " to unlock")
         inventory_items.erase(name)
         item_to_use.queue_free()
         position_items_in_inventory()
@@ -217,14 +223,20 @@ func pickup_item(item: InventoryItem):
         label.visible = false
     position_items_in_inventory()
     inventory_control_node.go_to_first_item()
-    gui.generate_feedback("Picked up " + item.display_name)
+    gui.generate_feedback("Picked up " + name_in_a_sentence(item))
+    # Getting items back at a checkpoint isn't the first time he sees them
+    if Main.game.director.current_beat != "":
+        if item.lookup_name == "camera":
+            gui.show_hint("flash", "[F] or [Right mouse] Camera flash")
+        gui.show_hint("inventory", "[I] Look at what you're carrying")
     item_picked_up.emit(item.lookup_name)
 
 func position_items_in_inventory():
     var keys = inventory_items.keys()
     for i in range(len(keys)):
         var item: InventoryItem = inventory_items[keys[i]]
-        item.position = Vector3(0.5 * i, 0.0, 0.0)
+        # Far enough apart to see only one at a time
+        item.position = Vector3(1.5 * i, 0.0, 0.0)
         item.rotation = item.rotation_offset
 
 func try_flash():
@@ -232,6 +244,7 @@ func try_flash():
         return
     flash_cd = FLASH_COOLDOWN
     gui.flash_screen()
+    gui.hint_used("flash")
     var click := AudioStreamPlayer.new()
     click.stream = SynthSounds.camera_flash()
     add_child(click)
@@ -264,7 +277,7 @@ func enter_hiding(spot: HideSpot):
     velocity = Vector3.ZERO
     global_position = spot.get_view_position()
     # He climbed in facing it, so turn him round to look out at the room
-    var way_out: Vector3 = pre_hide_transform.origin - spot.global_position
+    var way_out: Vector3 = spot.get_way_out(pre_hide_transform.origin)
     rotation.y = atan2(-way_out.x, -way_out.z)
     camera_node.rotation.x = 0.0
     gui.set_hiding(true)

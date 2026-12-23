@@ -19,6 +19,8 @@ var in_motion: bool = false
 
 @export var required_key_name: String = ""
 @export var locked: bool = false
+# Something stands in front of it, so there's nothing to try
+var blocked: bool = false
 
 const INTERACT_CD: float = 0.5
 var interact_cd: float = 0.0
@@ -88,13 +90,21 @@ func openclose():
     if locked and Main.game.player.use_item(required_key_name):
         unlock_noise_player.play()
         locked = false
+        Main.game.player.gui.generate_feedback("The key turns.")
 
     if locked:
         locked_noise_player.play()
-        Main.game.player.gui.generate_feedback("It's locked.")
+        Main.game.player.gui.generate_feedback("The keys don't fit." if Main.game.player.has_item("set_of_keys") else "It's locked.")
     else:
         in_motion = true
         state = State.OPENED if state == State.CLOSED else State.CLOSED
+
+func get_prompt():
+    if state == State.OPENED:
+        return "Close"
+    if locked and Main.game.player.has_item(required_key_name):
+        return "Unlock"
+    return "Open"
 
 # Story controls (used by StoryDirector)
 

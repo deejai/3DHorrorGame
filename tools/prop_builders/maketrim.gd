@@ -33,6 +33,8 @@ func _init():
     skirting(dark)
     # The upstairs wall over the foot of the stairs hung past the corner below it, and the two walls met in an open crack
     block("StairsCorner", Vector3(-1.68, 2.402, 3.262), Vector3(-0.07, 4.9, 3.45), load("res://Materials/House/Walls.tres")); block("StairsCornerCeiling", Vector3(-1.69, 2.39, 3.255), Vector3(-0.06, 2.404, 3.51), load("res://Materials/House/Ceiling.tres")); block("StairsJoint", Vector3(-1.685, 2.36, -1.1), Vector3(-1.66, 2.48, 3.262), dark)
+    # The office's wall to the landing stops 13 mm short of the back wall, and light came through the slot
+    block("OfficeCorner", Vector3(0.68, 2.5, -4.935), Vector3(0.712, 4.9, -4.895), load("res://Materials/House/Walls.tres"))
     # Stairs: a tread is 0.15 high and 0.272 deep, two balusters on each, up to the underside of the rail
     block("Newel", Vector3(-0.24, 0.14, 3.03), Vector3(-0.15, 1.1, 3.12), pale); block("NewelCap", Vector3(-0.255, 1.1, 3.015), Vector3(-0.135, 1.135, 3.135), pale)
     block("TopNewel", Vector3(-0.24, 2.5, -0.86), Vector3(-0.15, 3.42, -0.77), pale); block("TopNewelCap", Vector3(-0.255, 3.42, -0.875), Vector3(-0.135, 3.455, -0.755), pale)

@@ -10,6 +10,8 @@ var game
 var in_cutscene: bool = false
 
 func _ready():
+    # The project's own name decides where saves are kept, so it can't change
+    get_window().title = "The Haunting on Burgundy Street"
     debug = debug and OS.is_debug_build()
     Settings.load_and_apply()
 

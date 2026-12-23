@@ -96,7 +96,16 @@ func place_heart_key():
     GameStateTracker.flags["heart_key"] = true
     GameStateTracker.save_game_state()
 
+# Once he's in the room, the keys no longer matter
+func look_around():
+    var inside: PlayerTrigger = d.spawn_trigger("kids room", Locations.KIDS_ROOM, Vector3(3.0, 2.0, 5.5))
+    await d.wait_for_trigger(inside)
+    d.remove(inside)
+    if d.current_beat == "kids_room" and "keys" in d.player.gui.objective_label.text:
+        d.objective("Look around the room")
+
 func set_initial_locks():
+    d.hang_mirror()
     place_heart_key()
     kids_wardrobe = d.spawn_furniture("res://Objects/HouseholdObjects/c1/Old closet/Old closet.tscn", Locations.KIDS_HIDE, 90.0)
     crib = d.spawn_furniture("res://Objects/StoryProps/Crib.tscn", Locations.KIDS_CRIB, 0.0)
@@ -150,21 +159,30 @@ func first_encounter() -> void:
     d.door("FrontDoor").set_open(true)
     d.set_heartbeat(true)
     d.objective_hide("Hide in the wardrobe!", hide)
-    d.say("", "Downstairs, the front door opens.")
+    d.say("", "A door opens downstairs")
     await d.play_clip(StoryDirector.FIRST_ENCOUNTER_CUES, 0.0, 5.0)
     d.set_node_enabled(keys_node(), true)
-    d.say("", "Keys hit the table.")
+    d.say("", "Keys drop on a table")
     await d.play_clip(StoryDirector.FIRST_ENCOUNTER_CUES, 5.0, 7.5)
     d.ghost.spawn_at(Locations.FRONT_DOOR_INSIDE + Vector3.UP * 0.3)
     await d.ghost_walk(Locations.UPSTAIRS_HALL)
     await d.ghost_walk(Locations.MASTER_BEDROOM)
     # Right up to the wardrobe
     await d.ghost_walk(Locations.MASTER_WARDROBE_FRONT)
-    d.ghost.linger(6.0, true)
+    d.ghost.linger(8.0, true)
     d.ghost.play_voice(SynthSounds.demon_laugh())
-    d.say("", "The demon laughs softly.")
-    await d.wait(6.0)
-    await d.ghost_walk(Locations.FRONT_DOOR_INSIDE, false)
+    d.say("", "Soft laughter")
+    await d.wait(1.8)
+    # The light goes out, and in the dark she turns and looks straight at him
+    d.put_out(["MasterLamp", "WardrobeCandles"])
+    await d.wait(0.9)
+    await d.turn_ghost_to_player(0.6)
+    await d.wait(1.1)
+    d.strike_lightning()
+    await d.wait(1.7)
+    # Nobody sees her on the stairs, so she only walks as far as the hall
+    await d.ghost_walk(Locations.UPSTAIRS_HALL, false)
+    d.put_out(["MasterLamp", "WardrobeCandles"], false)
     d.ghost.despawn()
     d.objective_hide_over(hide)
     d.door("FrontDoor").set_open(false)
@@ -172,7 +190,7 @@ func first_encounter() -> void:
     # The cue track ends with the demon leaving and the door slamming
     await d.play_clip(StoryDirector.FIRST_ENCOUNTER_CUES, 50.0, 55.2)
     d.remove(washer_dryer)
-    await d.say("", "Downstairs, the washer and dryer shut off.")
+    d.say("", "The washing machine stops")
     if d.player.is_hidden():
         d.objective("Leave the wardrobe")
         await hide.player_exited
@@ -186,7 +204,7 @@ func keys_and_camera() -> void:
         Color(0.2, 0.2, 0.22), Locations.LAUNDRY_SHELF)
     d.use_model(camera, d.house_node("Polaroid Camera"))
     await d.wait_for_item("camera")
-    await d.say("", "A photo is tucked into the camera strap.")
+    await d.say("Richard", "There's a photo tucked into the strap.")
     await d.flashback("B")
 
 func monologue() -> void:
@@ -204,7 +222,7 @@ func monologue() -> void:
 
     d.door("FrontDoor").set_open(true)
     d.objective("Check the front door")
-    d.say("", "The front door creaks open.")
+    d.say("", "The front door creaks open")
     await d.play_clip(StoryDirector.FIRST_ENCOUNTER_CUES, 0.0, 1.4)
     # Well inside the doorway, so the door can't shut the player out
     var door_trigger: PlayerTrigger = d.spawn_trigger("front door slam", Vector3(0.6, 0.0, 3.3), Vector3(4.0, 2.0, 1.6))
@@ -224,7 +242,8 @@ func kids_room() -> void:
     if d.door("CommonInsideDoorKidsRoom").locked and not d.player.has_item("set_of_keys"):
         d.objective("Find the keys in the living room")
         await d.wait_for_item("set_of_keys")
-    d.objective("Get into the locked bedroom upstairs")
+    d.objective("Use the keys on the locked bedroom upstairs")
+    look_around()
     var bear := d.spawn_prop("teddy bear", "sphere", Vector3(0.25, 0.3, 0.25), Color(0.55, 0.35, 0.2), "Pick up the bear",
         Locations.KIDS_CRIB)
     d.use_scene(bear, "TeddyBear")
@@ -233,6 +252,7 @@ func kids_room() -> void:
     bear.rotation.y = -PI / 2.0
     var hide: HideSpot = d.spawn_hide_spot_in("wardrobe", kids_wardrobe)
     await bear.interacted
+    d.objective("")
     d.remove(bear)
     # Frozen so the player can't wander to where the demon is about to appear
     d.player.frozen = true
@@ -244,7 +264,7 @@ func kids_room() -> void:
     d.ghost.flee_point_local = Locations.FRONT_DOOR_INSIDE
     # It comes up the stairs, so there's time to hear it, turn round and raise the camera
     d.ghost.spawn_at(Locations.FRONT_DOOR_INSIDE + Vector3.UP * 0.3)
-    d.objective("It's coming up the stairs! Flash it with the camera [F] when you see it")
+    d.objective("It's coming up the stairs! Flash it with the camera [F] when you see it", true)
     d.say("Richard", "Get the fuck away from me!")
     d.play_clip("res://Audio/Voice/Richard/__raw/screams_and_exclamations_1.mp3", 46.1, 48.0)
     await d.ghost_chase_until_gone(true)

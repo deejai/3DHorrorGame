@@ -46,8 +46,10 @@ func rage() -> void:
     d.objective("")
     d.play_stream(SynthSounds.screech(), 2.0)
     throw_junk(Locations.LAUNDRY_ROOM, 10)
-    await d.say("", "The whole house screams. Things fly off the shelves.")
-    d.objective("Get upstairs to the bathroom! Barricade the door!")
+    d.put_out(["LaundryCandles"])
+    haunt_the_way()
+    await d.wait(2.5)
+    d.objective("Get upstairs to the bathroom! Barricade the door!", true)
     d.set_heartbeat(true)
     # Small and away from the doorway, so the door never slams with Richard outside
     var bathroom := d.spawn_trigger("bathroom barricade", Locations.UPSTAIRS_BATHROOM, Vector3(0.6, 2.0, 0.8))
@@ -59,11 +61,11 @@ func rage() -> void:
     d.ghost.despawn()
     bathroom_door.slam()
     bathroom_door.lock()
+    bathroom_door.blocked = true
     d.objective("")
-    d.say("", "Richard drags the cabinet across the door.")
     d.player.frozen = true
     # Clear of where the cabinet ends up, and watching it
-    step_and_look(Locations.UPSTAIRS_BATHROOM, Locations.BATHROOM_BARRICADE + Vector3.UP * 0.9, 0.7)
+    d.step_and_look(Locations.UPSTAIRS_BATHROOM, Locations.BATHROOM_BARRICADE + Vector3.UP * 1.35, 0.7)
     await push_cabinet(Locations.BATHROOM_BARRICADE, -90.0)
     d.player.frozen = false
     # It knocks, then it pounds, then nothing, then once more
@@ -74,12 +76,17 @@ func rage() -> void:
         bathroom_door.bang(randf_range(-15.0, -11.0))
         await d.wait(randf_range(0.25, 0.5))
     await d.wait(2.5)
+    # The last blow puts the candles out. When they burn again, she has gone.
     bathroom_door.bang(-6.0)
+    d.put_out(["UpstairsBathroomCandle"])
     await d.wait(3.0)
     d.set_heartbeat(false)
-    await d.say("", "It goes quiet.")
+    Lamp.rage = 0.0
+    d.light_everything()
+    await d.wait(2.0)
     await push_cabinet(Locations.BATHROOM_CABINET, 0.0)
     bathroom_door.unlock()
+    bathroom_door.blocked = false
     d.objective("Leave the bathroom")
 
 # Not solid while it moves, or as long as the player stands where it ends up
@@ -134,7 +141,7 @@ func fake_family() -> void:
 func attic() -> void:
     # Step 14: the attic cord, the murdered Hicks, Madeline tied to a chair.
     d.play_sound("res://Audio/sfx/unlock_door.ogg")
-    d.objective("Something creaks above the hallway")
+    d.objective("Find what creaked above the hallway")
     # The cord hangs from the hall ceiling down to eye level
     var cord: StoryProp = StoryProp.create("attic cord", "cylinder", Vector3(0.03, 0.9, 0.03), Color(0.8, 0.75, 0.6),
         "Pull the attic cord")
@@ -146,7 +153,7 @@ func attic() -> void:
     # The ladder creaks down (a door creak from the cue track) and hits the floor
     d.player.frozen = true
     # Out of the way of the ladder, and looking up at the hatch
-    await step_and_look(Locations.ATTIC_CORD + Vector3(-0.35, 0.0, -1.5), Locations.ATTIC_CORD + Vector3(0.0, 1.5, 0.4), 0.9)
+    await d.step_and_look(Locations.ATTIC_CORD + Vector3(-0.35, 0.0, -1.5), Locations.ATTIC_CORD + Vector3(0.0, 1.5, 0.4), 0.9)
     d.play_clip(StoryDirector.FIRST_ENCOUNTER_CUES, 20.3, 21.3)
     ladder.open()
     await ladder.landed
@@ -165,6 +172,11 @@ func attic() -> void:
     d.objective("")
     await d.say("Richard", "Oh, fuck.", "res://Audio/Voice/Richard/scared/oh_fuck.mp3")
     await d.wait_for_trigger(madeline_trigger)
+    # Every flame goes out. She is a shape against the window.
+    var attic: Node3D = madeline_trigger.get_parent()
+    for node in attic.find_children("Flame*", "", true, false) + [attic.get_node("CandleLight"), attic.get_node("CandleLight2"), attic.get_node("Bulb"), attic.get_node("BulbGlass")]:
+        node.visible = false
+    await d.wait(1.4)
     await d.flashback("ATTIC")
 
 func escape() -> void:
@@ -177,21 +189,48 @@ func escape() -> void:
     # The fenced backyard is a dead end
     d.door("GlassWindowDoor").set_open(false)
     d.door("GlassWindowDoor").lock()
-    d.objective("Get Madeline out of the house!")
+    # The house is dark, except for the porch lamp behind the open front door. She is waiting there.
+    d.put_out(["StairsBulb", "LandingCandles", "LivingRoomLamp", "DiningBulb", "KitchenTube", "MasterLamp", "WardrobeCandles"])
+    d.objective("Get Madeline out of the house!", true)
     d.play_music("res://Audio/Music/halloweenish-theme.mp3")
     d.set_heartbeat(true)
-    d.ghost.flee_point_local = Locations.UPSTAIRS_HALL
-    d.ghost.spawn_at(Locations.MASTER_BEDROOM + Vector3.UP * 0.3)
-    d.ghost.chase(true)
+    d.ghost.flee_point_local = Locations.KITCHEN_DOOR_INSIDE
+    d.ghost.spawn_at(Vector3(0.1, 0.3, 5.7))
+    d.ghost.linger(600.0)
+    d.turn_ghost_to_player()
     var yard := d.spawn_trigger("front yard escape", Locations.FRONT_YARD, Vector3(10.0, 3.0, 2.0))
+    # He may get past her sooner than she expects
+    wait_in_the_doorway(yard)
     await d.wait_for_trigger(yard)
+    d.remove(yard)
     d.play_music("res://Audio/Music/life-is-strange-ish-theme.mp3")
     d.ghost.despawn()
     d.set_heartbeat(false)
 
+func wait_in_the_doorway(yard: PlayerTrigger):
+    var halfway: PlayerTrigger = d.spawn_trigger("halfway down", Vector3(-0.9, 0.0, 1.7), Vector3(1.6, 3.5, 1.0))
+    await d.wait_for_trigger(halfway)
+    d.remove(halfway)
+    d.strike_lightning()
+    d.play_stream(SynthSounds.screech(), 0.0)
+    d.objective("Flash it with the camera [F] and run!", true)
+    if d.ghost.active:
+        await d.ghost_chase_until_gone(true)
+    if not is_instance_valid(yard):
+        return
+
+    # One last time, right behind them
+    d.objective("Run!", true)
+    d.ghost.spawn_at(Locations.LIVING_ROOM + Vector3(1.0, 0.3, -1.0))
+    d.ghost.chase(true)
+
 func ending() -> void:
     d.objective("")
+    # Black, so the house doesn't come back for a moment after the last picture
+    await d.player.gui.fade_to_black(0.6).finished
     await d.flashback("ENDING")
+    d.player.gui.fade_to_black(0.1, "The Haunting on Burgundy Street")
+    await d.wait(4.0)
     GameStateTracker.clear_save()
     AudioManager.ambience_player.stop()
     # If the game was resumed at this beat, the fade from loading may still be running
@@ -207,6 +246,26 @@ const JUNK: Dictionary = {
     "Stack of folded towels (fixed bottom)": Vector3(0.29, 0.17, 0.26),
     "Trash can": Vector3(0.31, 0.61, 0.31),
 }
+
+# The whole house rages while he runs: lamps falter everywhere, and things fly at him along the way
+func haunt_the_way():
+    Lamp.rage = 0.75
+    # The dark comes after him: every room goes out as he runs through it, and the next one still burns
+    haunt(Vector3(0.5, 0.0, -3.3), ["KitchenTube", "DiningBulb"])
+    haunt(Vector3(1.5, 0.0, 0.5), ["LivingRoomLamp"])
+    haunt(Vector3(-0.8, Locations.UP, -1.5), ["StairsBulb", "LandingCandles"])
+
+func haunt(place: Vector3, lamps: Array):
+    var trigger: PlayerTrigger = d.spawn_trigger("haunting", place, Vector3(3.0, 2.0, 2.5))
+    await d.wait_for_trigger(trigger)
+    d.remove(trigger)
+    if Lamp.rage == 0.0:
+        return
+
+    d.put_out(lamps)
+    d.strike_lightning()
+    throw_junk(place, 5)
+    d.play_stream(SynthSounds.slam(), -6.0)
 
 ## Spawns loose things near `local_position` and hurls them around.
 func throw_junk(local_position: Vector3, count: int):
@@ -250,24 +309,6 @@ func spawn_ladder():
     var ladder: AtticLadder = load("res://Objects/StoryProps/AtticLadder.tscn").instantiate()
     d.place(ladder, d.ceiling_above(Locations.ATTIC_CORD) + Vector3(0.0, 0.0, 1.1), 180.0, false)
     return ladder
-
-# Walks Richard a few steps and turns his head to something, while he's frozen.
-# Only sideways, so gravity keeps him on the floor.
-func step_and_look(to: Vector3, look_at: Vector3, seconds: float):
-    var player: Player = d.player
-    var from: Vector3 = player.position
-    var yaw: float = player.rotation.y
-    var pitch: float = player.camera_node.rotation.x
-    var look: Vector3 = look_at - to - Vector3.UP * 1.6
-    var moved: float = 0.0
-    while moved < 1.0:
-        await d.wait(ONE_FRAME)
-        moved = min(1.0, moved + d.get_process_delta_time() / seconds)
-        var progress: float = smoothstep(0.0, 1.0, moved)
-        player.position.x = lerp(from.x, to.x, progress)
-        player.position.z = lerp(from.z, to.z, progress)
-        player.rotation.y = lerp_angle(yaw, atan2(-look.x, -look.z), progress)
-        player.camera_node.rotation.x = lerp(pitch, atan2(look.y, Vector2(look.x, look.z).length()), progress)
 
 # The attic is far above the house, out of sight. Returns the trigger next to Madeline.
 func build_attic() -> PlayerTrigger:

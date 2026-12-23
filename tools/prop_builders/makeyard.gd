@@ -323,9 +323,18 @@ func weeds():
         tall.quad(at + d * size - side / 2, at + d * size + side / 2, at + side / 2, at - side / 2, up, [u, u + Vector2(0.25, 0), u + Vector2(0.25, 0.25), u + Vector2(0, 0.25)], [c0, c0, c0, c0])
     for k in 2: var a = PI * k / 2.0; card(tall, Vector3(0, -0.03, 0), Vector3(cos(a), 0, sin(a)) * 0.5, 0.3, clumps[1])
     var meshes = {"Wide": save("WeedWide", [[wide, "Weeds"]]), "Small": save("WeedSmall", [[small, "Weeds"]]), "Tall": save("WeedTall", [[tall, "Weeds"]])}
+    # How far each kind reaches from its middle. What stands against the house is moved out until it ends inside the wall (10 cm thick), not in the room behind it
+    var reach = {}
+    for kind in meshes:
+        reach[kind] = 0.0
+        for p in meshes[kind].surface_get_arrays(0)[Mesh.ARRAY_VERTEX]: reach[kind] = max(reach[kind], Vector2(p.x, p.z).length())
     var spots = {}
     var plant = func(kind, x, z, size, bigness = 0.1):
         if not clear_of_things(x, z, bigness): return
+        var short = reach[kind] * size - 0.04 - to_house(x, z)
+        if short > 0.0:
+            if abs(x) > abs(z): x += short * sign(x)
+            else: z += short * sign(z)
         var zone = "Street" if z > 14.9 else ("Front" if z > 4.5 else "Back")
         var key = kind + zone; if not spots.has(key): spots[key] = []
         var tone = r(0.65, 1.15); spots[key].append([Transform3D(Basis(Vector3.UP, r(0, TAU)).scaled(Vector3(size, size * r(0.75, 1.2), size)), Vector3(x, height(x, z), z)), Color(tone * r(0.92, 1.05), tone, tone * r(0.85, 1.0))])

@@ -24,6 +24,9 @@ const OUTDOOR_PARTS: Array[String] = ["Yard", "FenceNodes", "Playgroundequipment
 const FLASH_TIME: float = 0.75
 const FLASH_COLOR: Color = Color(0.82, 0.88, 1.0)
 const SKY_BRIGHTNESS: float = 3.5
+# The rooms light up too, even those the moon doesn't reach. The first is the value in Game.tscn.
+const CALM_AMBIENT: float = 0.33
+const FLASH_AMBIENT: float = 1.1
 var flash_time_left: float = 0.0
 var lightning_cd: float = 0.0
 var thunder_cd: float = -1.0
@@ -86,3 +89,4 @@ func show_flash(level: float):
     light_energy = full_energy + flash_energy * level
     light_color = moon_color.lerp(FLASH_COLOR, level)
     environment.background_energy_multiplier = 1.0 + SKY_BRIGHTNESS * level
+    environment.ambient_light_energy = CALM_AMBIENT + FLASH_AMBIENT * level

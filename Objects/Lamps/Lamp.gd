@@ -20,9 +20,13 @@ enum Flicker {STEADY, CANDLE, FAILING, TELEVISION}
 const SHORT_REACH: float = 5.0
 const SHORT_FADE: float = 1.5
 const DEMON_DISTANCE: float = 7.0
+# How much every lamp in the house falters when the demon is furious, wherever she is
+static var rage: float = 0.0
 const FALTER_TIME: float = 0.06
 const SWING_SPEED: float = 1.3
 
+# The story puts lamps out, and on again
+var out: bool = false
 var time_elapsed: float = 0.0
 var falter_cd: float = 0.0
 var falter: float = 1.0
@@ -61,6 +65,9 @@ func _process(delta):
     if flicker == Flicker.CANDLE:
         level *= 0.88 + 0.08 * sin(time_elapsed * 7.3) + 0.06 * sin(time_elapsed * 17.1 + 2.0) * sin(time_elapsed * 2.9)
 
+    if out:
+        level = 0.0
+
     light.light_energy = full_energy * level
     for i in range(len(glowing_parts)):
         glowing_parts[i].material_override.emission_energy_multiplier = glow_energy[i] * level
@@ -85,7 +92,7 @@ func get_falter():
 # 0 when the demon is far away, 1 when she is right here
 func get_fear():
     if not is_instance_valid(Main.game) or Main.game.ghost.mode == Ghost.Mode.INACTIVE:
-        return 0.0
+        return rage
 
     var distance: float = global_position.distance_to(Main.game.ghost.global_position)
-    return clampf(1.0 - distance / DEMON_DISTANCE, 0.0, 1.0)
+    return max(rage, clampf(1.0 - distance / DEMON_DISTANCE, 0.0, 1.0))

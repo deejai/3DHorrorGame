@@ -1,12 +1,12 @@
 extends SceneTree
-# Builds the story props out of simple shapes and saves them as small text scenes
+# Builds the story props out of simple shapes and saves them as small text scenes. The cloth in the crib is saved beside it as .res files
 const OUT = "res://Objects/StoryProps/"
 var prop: Node3D
 var mats = {}
 
 func _init():
     DirAccess.make_dir_recursive_absolute(OUT)
-    crib(); bear(); frame(); mirror(false); mirror(true); necklace(); cord(); offering_box()
+    crib(); bear(); frame(); mirror(false); mirror(true); necklace(); cord(); offering_box(); attic_ladder()
     quit()
 
 # A texture is laid over the shape from three sides, so the parts need no UVs; tiles is repeats per metre
@@ -43,7 +43,7 @@ func save(file):
 func crib():
     start("Crib")
     var wood = mat("paint", Color(0.8, 0.77, 0.72), 0.7, 0.0, "old_paint", 1.6)
-    var sheet = mat("sheet", Color(0.62, 0.6, 0.56), 1.0)
+    var sheet = cloth("sheet", Color(0.72, 0.68, 0.6)); var case = cloth("pillow case", Color(0.76, 0.71, 0.62)); case.uv2_offset = Vector3(0.35, 0.2, 0.6)
     for x in [-0.325, 0.325]:
         for z in [-0.575, 0.575]:
             box("Post", Vector3(0.05, 0.95, 0.05), wood, Vector3(x, 0.475, z))
@@ -57,9 +57,9 @@ func crib():
             box("EndRail", Vector3(0.6, 0.05, 0.03), wood, Vector3(0, y, z))
         for k in 5:
             box("Slat", Vector3(0.028, 0.5, 0.018), wood, Vector3(-0.22 + k * 0.11, 0.59, z))
-    box("Mattress", Vector3(0.6, 0.12, 1.1), sheet, Vector3(0, 0.38, 0))
-    box("Blanket", Vector3(0.61, 0.02, 0.5), mat("blanket", Color(0.42, 0.3, 0.32), 1.0), Vector3(0, 0.445, 0.29))
-    ball("Pillow", 0.17, sheet, Vector3(0, 0.45, -0.4), Vector3(1.2, 0.28, 0.7))
+    var quilt = StandardMaterial3D.new(); quilt.resource_name = "quilt"; quilt.albedo_texture = load("res://Textures/crib_quilt.jpg"); quilt.albedo_color = Color(0.86, 0.82, 0.76); quilt.roughness = 1.0; quilt.metallic_specular = 0.2; quilt.cull_mode = BaseMaterial3D.CULL_DISABLED
+    quilt.normal_enabled = true; quilt.normal_scale = 0.8; quilt.normal_texture = load("res://Textures/crib_quilt_normal.jpg"); dirt(quilt, "spills", 0.9)
+    bedding(sheet, case, quilt)
     var body = StaticBody3D.new(); body.name = "StaticBody3D"; prop.add_child(body); body.owner = prop
     for s in [[Vector3(0.7, 0.44, 1.2), Vector3(0, 0.22, 0)], [Vector3(0.05, 0.9, 1.2), Vector3(-0.325, 0.45, 0)], [Vector3(0.05, 0.9, 1.2), Vector3(0.325, 0.45, 0)],
             [Vector3(0.7, 0.9, 0.05), Vector3(0, 0.45, -0.575)], [Vector3(0.7, 0.9, 0.05), Vector3(0, 0.45, 0.575)]]:
@@ -204,3 +204,128 @@ func cord():
     add("Cord", c, mat("cord", Color(0.72, 0.66, 0.52), 1.0), Vector3(0, 0.625, 0))
     ball("Handle", 0.026, mat("handle", Color(0.35, 0.2, 0.1), 0.5), Vector3(0, 0.035, 0), Vector3(1, 1.35, 1))
     save("AtticCord.tscn")
+
+
+# ---- The attic ladder. AtticLadder.gd swings $Hatch and slides $Hatch/Section1 to 3 out of it, so keep those names, and $Hole and $Candlelight ----
+const LADDER_ANGLE = 1.13        # open_angle in AtticLadder.gd: the steps are level when the hatch hangs at this angle
+const LADDER_SLIDE = 0.7         # slide_length: three steps, so the steps stay evenly spaced from one section to the next
+const HATCH = Vector2(0.55, 1.1)
+
+func attic_ladder():
+    start("AtticLadder")
+    prop.set_script(load("res://Objects/StoryProps/AtticLadder.gd"))
+    # Three versions of the wood, so that the steps don't all have the same knot
+    var wood = []
+    for k in 3:
+        var m = grained("old wood " + "abc"[k], [Color(0.74, 0.6, 0.45), Color(0.66, 0.55, 0.42), Color(0.78, 0.65, 0.5)][k], 1.7); m.uv1_offset = Vector3(0.31, 0.47, 0.13) * k; wood.append(m)
+    var boards = grained("raw boards", Color(0.5, 0.41, 0.33), 1.1)
+    var paint = mat("ceiling paint", Color(0.62, 0.58, 0.51), 0.85, 0.0, "old_paint", 1.3); dirt(paint, "grime", 1.4)
+    var iron = load("res://Materials/Worn/BlackIron.tres")
+
+    # What can be seen through the opening is worked out by the material: the ceiling above it has no hole
+    var hole = ShaderMaterial.new(); hole.resource_name = "up into the attic"; hole.shader = load("res://Objects/StoryProps/AtticHole.gdshader")
+    hole.set_shader_parameter("planks", load("res://Textures/attic_planks.png")); hole.set_shader_parameter("beams", load("res://Textures/attic_beam.png")); hole.set_shader_parameter("opening", HATCH)
+    var face = PlaneMesh.new(); face.size = HATCH; face.orientation = PlaneMesh.FACE_Y; face.flip_faces = true
+    add("Hole", face, hole, Vector3(0, -0.003, HATCH.y / 2)).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+    # A painted frame round it, with a thinner bead inside
+    for s in [-1.0, 1.0]:
+        plank("Trim" + ("Left" if s < 0 else "Right"), 1.23, Vector2(0.065, 0.024), paint, Vector3(0.3075 * s, -0.012, 0.55), "z"); plank("BeadSide", 1.1, Vector2(0.014, 0.036), paint, Vector3(0.272 * s, -0.018, 0.55), "z")
+    plank("TrimHinge", 0.55, Vector2(0.024, 0.065), paint, Vector3(0, -0.012, -0.0325), "x"); plank("TrimEnd", 0.55, Vector2(0.024, 0.065), paint, Vector3(0, -0.012, 1.1325), "x")
+
+    var hatch = group("Hatch", prop, Vector3(0, -0.02, 0))
+    # Painted like the ceiling below, bare boards above, which is the side that shows when it hangs open
+    plank("Panel", 1.096, Vector2(0.546, 0.014), paint, Vector3(0, -0.003, 0.55), "z", hatch)
+    for k in 3: plank("Board", 1.09, Vector2(0.182, 0.012), boards, Vector3(-0.181 + 0.181 * k, 0.01 + 0.0015 * (k % 2), 0.55), "z", hatch).rotation_degrees.z = [0.0, 180.0, 0.0][k]
+    for z in [0.1, 1.0]: plank("Batten", 0.5, Vector2(0.018, 0.06), wood[1], Vector3(0, 0.024, z), "x", hatch)
+    for s in [-1.0, 1.0]:
+        plank("Hinge", 0.2, Vector2(0.03, 0.005), iron, Vector3(0.245 * s, 0.019, 0.105), "z", hatch); cylinder("HingePin", 0.009, 0.05, iron, Vector3(0.245 * s, 0.017, 0.004), Vector3(0, 0, 90), hatch)
+        for z in [0.05, 0.12, 0.185]: cylinder("Bolt", 0.0055, 0.006, iron, Vector3(0.245 * s, 0.023, z), Vector3.ZERO, hatch)
+    var ring = TorusMesh.new(); ring.inner_radius = 0.02; ring.outer_radius = 0.026; ring.rings = 20; ring.ring_segments = 6; put("Ring", ring, iron, Transform3D(Basis(), Vector3(0, -0.012, 1.02)), hatch)
+
+    for k in 3:
+        var side = 0.2 - 0.032 * k; var part = group("Section%d" % (k + 1), hatch, Vector3(0, 0.045 + 0.03 * k, 0))
+        plank("RailLeft", 1.05, Vector2(0.028, 0.06), wood[k], Vector3(-side, 0, 0.575), "z", part); plank("RailRight", 1.05, Vector2(0.028, 0.06), wood[(k + 1) % 3], Vector3(side, 0, 0.575), "z", part)
+        for r in (4 if k == 2 else 3):
+            var at = Vector3(0, 0, 0.17 + LADDER_SLIDE / 3.0 * r); var level = Basis(Vector3.RIGHT, -LADDER_ANGLE); var step = BoxMesh.new(); step.size = Vector3(0.022, side * 2 - 0.028, 0.07)
+            put("Rung%d" % (r + 1), step, wood[(k + r) % 3], Transform3D(level * Basis(Vector3.BACK, -PI / 2), at), part)
+            for s in [-1.0, 1.0]: cylinder("Bolt", 0.007, 0.004, iron, at + Vector3((side + 0.0155) * s, 0, 0), Vector3(0, 0, 90), part)
+        # The irons that hold it to the section above
+        if k > 0:
+            for s in [-1.0, 1.0]:
+                for z in [0.075, 0.33]: put("Iron", iron_strap(Vector3(0.006, 0.075, 0.032)), iron, Transform3D(Basis(), Vector3((side + 0.0165) * s, -0.012, z)), part)
+
+    # The candles up there. AtticLadder.gd turns it up as the hatch opens
+    var light = OmniLight3D.new(); light.name = "Candlelight"; light.position = Vector3(0, -0.12, 0.6); light.light_color = Color(1, 0.58, 0.26); light.light_energy = 1.4; light.omni_range = 3.6; prop.add_child(light); light.owner = prop
+    save("AtticLadder.tscn")
+
+# Wood with its grain along y, which is why plank() builds everything standing and turns it
+func grained(n, color, tiles):
+    var m = mat(n, color, 0.95, 0.0, "attic_beam", tiles); m.uv1_triplanar_sharpness = 4.0; m.normal_enabled = true; m.normal_scale = 0.6; m.normal_texture = load("res://Textures/attic_beam_normal.jpg"); dirt(m, "grime", 0.8); return m
+func dirt(m, kind, metres):
+    m.detail_enabled = true; m.detail_blend_mode = BaseMaterial3D.BLEND_MODE_MUL; m.detail_albedo = load("res://Materials/Worn/%s.png" % kind); m.detail_uv_layer = BaseMaterial3D.DETAIL_UV_2; m.uv2_triplanar = true; m.uv2_scale = Vector3.ONE / metres
+func group(n, parent, pos):
+    var g = Node3D.new(); g.name = n; g.position = pos; parent.add_child(g); g.owner = prop; return g
+func put(n, mesh, m, where, parent):
+    var i = MeshInstance3D.new(); i.name = n; mesh.material = m; i.mesh = mesh; i.transform = where; parent.add_child(i, true); i.owner = prop; return i
+func cylinder(n, r, h, m, pos, rot, parent):
+    var c = CylinderMesh.new(); c.top_radius = r; c.bottom_radius = r; c.height = h; c.radial_segments = 10; c.rings = 0; return put(n, c, m, Transform3D(Basis.from_euler(rot * PI / 180.0), pos), parent)
+func iron_strap(size):
+    var b = BoxMesh.new(); b.size = size; return b
+# size: across and up
+func plank(n, long, size, m, pos, along, parent = null):
+    var b = BoxMesh.new(); b.size = Vector3(size.x, long, size.y); return put(n, b, m, Transform3D(Basis(Vector3.RIGHT, PI / 2) if along == "z" else Basis(Vector3.BACK, -PI / 2), pos), parent if parent else prop)
+
+# ---- What lies in the crib: every piece is a grid of points that a function puts in place. The mattress is 0.6 by 1.1 m and its top is at 0.445 ----
+const BED_TOP = 0.445
+func cloth(n, color):
+    var m = StandardMaterial3D.new(); m.resource_name = n; m.albedo_color = color; m.roughness = 1.0; m.metallic_specular = 0.2; m.albedo_texture = load("res://Textures/House/cloth_albedo.jpg"); m.normal_enabled = true; m.normal_texture = load("res://Textures/House/cloth_normal.jpg"); m.uv1_triplanar = true; m.uv1_scale = Vector3.ONE * 4.0; dirt(m, "spills", 0.8); return m
+
+func bedding(sheet, case, quilt):
+    var noise = FastNoiseLite.new(); noise.seed = 8; noise.frequency = 1.0; noise.fractal_octaves = 2
+    var fold = func(x, z): return pow(1.0 - absf(noise.get_noise_2d(x, z)), 6.0)      # sharp creases in between soft hollows
+    # The sheet is stretched over the mattress and tucked in under it
+    var over = func(a, half, r): return [a, 0.0] if absf(a) < half - r else ([(half - r + r * sin((absf(a) - half + r) / r)) * sign(a), r - r * cos((absf(a) - half + r) / r)] if absf(a) < half - r + r * PI / 2 else [half * sign(a), r + absf(a) - half + r - r * PI / 2])
+    piece("Mattress", 36, 60, sheet, func(u, v):
+        var x = over.call((u - 0.5) * 0.82, 0.3, 0.03); var z = over.call((v - 0.5) * 1.32, 0.55, 0.03); var flat = 1.0 - smoothstep(0.0, 0.02, maxf(x[1], z[1]))
+        var y = BED_TOP - maxf(x[1], z[1]) + flat * (0.005 * fold.call(x[0] * 5.0, z[0] * 2.2 + 3.0) - 0.004 - 0.005 * exp(-pow(z[0] / 0.3, 2.0)) * exp(-pow(x[0] / 0.2, 2.0)))
+        return Vector3(x[0] + 0.004 * noise.get_noise_2d(y * 22.0, z[0] * 9.0) * (1.0 - flat), y, z[0]))
+    # The pillow: thin at the seam, drawn in between its corners, with a hollow where a head lay. u goes once round it
+    var tilt = Transform3D(Basis(Vector3.UP, 0.13) * Basis(Vector3.RIGHT, 0.1), Vector3(-0.012, BED_TOP + 0.030, -0.405))
+    piece("Pillow", 56, 26, case, func(u, v):
+        var a = u * 4.0; var b = v * 2.0 - 1.0; var top = 1.0 if a < 2.0 else -1.0; var c = (a - 1.0) if a < 2.0 else (3.0 - a)
+        var thick = pow(maxf(1.0 - pow(absf(c), 3.2), 0.0), 0.55) * pow(maxf(1.0 - pow(absf(b), 3.0), 0.0), 0.55)
+        var x = c * 0.215 * (1.0 - 0.10 * (1.0 - b * b) * c * c); var z = b * 0.125 * (1.0 - 0.13 * (1.0 - c * c) * b * b)
+        var y = thick * (0.043 if top > 0.0 else 0.027) * top
+        if top > 0.0: y -= 0.022 * exp(-pow((x + 0.02) / 0.085, 2.0) - pow((z - 0.01) / 0.065, 2.0)); y += thick * (0.012 * fold.call(x * 7.0 + 20.0, z * 7.0) - 0.007)
+        return tilt * Vector3(x, y, z))
+    # The quilt was thrown over the foot end: rumpled, wider than the mattress, one corner folded back
+    var line = Vector2(-0.6, -0.8).normalized(); var from = Vector2(-0.15, 0.13); var roll = 0.011
+    piece("Quilt", 60, 56, quilt, func(u, v):
+        var p = Vector2((u - 0.5) * 0.66, 0.075 + v * 0.50); p += Vector2(noise.get_noise_2d(p.y * 3.0, 5.0) * 0.03, noise.get_noise_2d(p.x * 4.0 + 9.0, 2.0) * 0.05 + 0.05 * p.x)
+        var lift = 0.0; var past = (p - from).dot(line)
+        if past > 0.0:      # rolls round the fold and lies back on itself
+            var turn = minf(past / roll, PI); p += line * (roll * sin(turn) - past - maxf(past - roll * PI, 0.0)); lift = roll * (1.0 - cos(turn)) + 0.004 * noise.get_noise_2d(p.x * 20.0, p.y * 20.0)
+        var side = over.call(p.x, 0.307, 0.018); var bear = smoothstep(0.17, 0.10, Vector2(p.x, p.y).length())
+        var rumple = 0.030 * fold.call(p.x * 2.6 + p.y * 1.5, p.y * 2.1 - p.x + 7.0) + 0.012 * noise.get_noise_2d(p.x * 5.0, p.y * 5.0) - 0.004
+        var foot = over.call(p.y, 0.556, 0.018)
+        return Vector3(side[0], BED_TOP + 0.007 + lift + maxf(rumple, 0.0) * (1.0 - bear) * (1.0 - smoothstep(0.0, 0.02, maxf(side[1], foot[1]))) - maxf(side[1], foot[1]) - 0.005 * smoothstep(0.03, 0.0, v), foot[0]))
+    # Its loose end has slipped out between two bars and hangs down the front
+    piece("QuiltEnd", 14, 24, quilt, func(u, v):
+        var out = v * 0.25; var wide = lerpf(0.062, 0.17, smoothstep(0.15, 0.9, v)); var w = (u - 0.5) * wide; var bend = minf(out, 0.045); var down = maxf(out - 0.045, 0.0)
+        var crease = 0.012 * sin(u * 13.0 + 0.6) * smoothstep(0.0, 0.3, v) * lerpf(1.0, 0.7, v)
+        return Vector3(-0.292 - 0.070 * sin(bend / 0.045 * PI / 2) + crease * smoothstep(0.02, 0.08, out) + 0.010 * down / 0.2, BED_TOP + 0.012 - 0.030 * (1.0 - cos(bend / 0.045 * PI / 2)) - down + 0.6 * crease * (1.0 - smoothstep(0.02, 0.08, out)), 0.33 + w + 0.05 * down - 0.014 * sin(v * 5.0) + down * (u - 0.5) * 0.1), Vector2(0.28, 0.5))
+
+# at(u, v) gives the place of each point, 0 to 1 both ways. patch: the share of the picture on it
+func piece(n, across, along, m, at, patch = Vector2.ONE):
+    var st = SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)
+    for k in along + 1:
+        for j in across + 1:
+            var u = float(j) / across; var v = float(k) / along; st.set_uv(Vector2(u, v) * patch); st.add_vertex(at.call(u, v))
+    for k in along:
+        for j in across:
+            var a = k * (across + 1) + j; var b = a + across + 1
+            for i in [a, a + 1, b, a + 1, b + 1, b]: st.add_index(i)
+    st.generate_normals(); st.generate_tangents(); var mesh = st.commit(null, Mesh.ARRAY_FLAG_COMPRESS_ATTRIBUTES); mesh.surface_set_material(0, m)
+    var path = OUT + "Crib%s.res" % n; mesh.resource_name = n; mesh.surface_set_material(0, null); ResourceSaver.save(mesh, path, ResourceSaver.FLAG_COMPRESS); mesh.take_over_path(path)
+    var i = MeshInstance3D.new(); i.name = n; i.mesh = mesh; i.set_surface_override_material(0, m); prop.add_child(i, true); i.owner = prop

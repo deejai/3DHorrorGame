@@ -1,0 +1,57 @@
+[
+ {
+  "name": "l1",
+  "seed": 231,
+  "width": 1024,
+  "height": 576,
+  "refs": [
+   "p_kitchen.png",
+   "christina.png"
+  ],
+  "prompt": "Edit image 1: add one woman standing on the right behind the round table, in front of the fridge, seen from the waist up, holding a sleeping newborn baby wrapped in a pale blanket against her chest with both arms. She looks to the left, worried and shocked. She is exactly the woman from image 2: her round freckled face, hazel eyes and shoulder-length wavy light brown hair, wearing a soft grey cardigan and a thin silver necklace with a small diamond-shaped pendant. The fridge door is bare, without any drawings. She and the baby are the only people in the picture. A real 35mm film photograph, natural skin, correct hands with five fingers. Keep the room, the furniture, the camera position and the light of image 1 exactly as they are."
+ },
+ {
+  "name": "l2",
+  "seed": 232,
+  "width": 1024,
+  "height": 576,
+  "refs": [
+   "l1.png",
+   "richard.png"
+  ],
+  "prompt": "Edit image 1: add one man standing on the left behind the round table, seen from the waist up, facing the woman, one hand raised a little as he explains bad news, his face tired and ashamed. He is exactly the man from image 2: his face, side-parted dark brown hair, black-framed glasses and stubble, in a white office shirt with a loosened dark tie. On the table in front of him stands an open cardboard box with a desk lamp, a picture frame and a plant from his office in it. There are exactly two adults in the picture now, the man on the left and the woman with the baby on the right. Take the round clock off the door: the open door is a plain white panelled door with nothing hanging on it. Change nothing else: keep every other person, their faces, their hands, the room and the light of image 1 exactly as they are. A real 35mm film photograph, natural skin, correct hands with five fingers. Keep the room, the furniture, the camera position and the light of image 1 exactly as they are."
+ },
+ {
+  "name": "k1",
+  "seed": 233,
+  "width": 1024,
+  "height": 576,
+  "refs": [
+   "p_stairs.png",
+   "maddy.png"
+  ],
+  "prompt": "Edit image 1: the grey door in the back wall stands wide open, and outside is a dark street at night with one distant street lamp. A teenage girl stands in the open doorway, just come home, full body, a bag over her shoulder, one hand still on the door, looking a little guilty. She is exactly the girl from image 2: her face, full dark eyebrows and long straight dark brown hair, in a dark denim jacket, grey T-shirt and jeans. The bottle, the glasses and the newspapers on the floor are gone, and the carpet is clean. A round wall clock hangs on the wall left of the door and shows half past twelve. She is the only person in the picture. A real 35mm film photograph, natural skin, correct hands with five fingers. Keep the room, the furniture, the camera position and the light of image 1 exactly as they are."
+ },
+ {
+  "name": "k2",
+  "seed": 234,
+  "width": 1024,
+  "height": 576,
+  "refs": [
+   "k1.png",
+   "christina.png"
+  ],
+  "prompt": "Edit image 1: add one woman standing at the foot of the stairs on the left, seen from the knees up, her arms crossed, looking at the girl in the doorway with worry and relief. She is exactly the woman from image 2: her round freckled face, hazel eyes and shoulder-length wavy light brown hair, wearing a long pale dressing gown and a thin silver necklace with a small diamond-shaped pendant. There are exactly two people in the picture now: the girl in the doorway and the woman. Change nothing else: keep every other person, their faces, their hands, the room and the light of image 1 exactly as they are. A real 35mm film photograph, natural skin, correct hands with five fingers. Keep the room, the furniture, the camera position and the light of image 1 exactly as they are."
+ },
+ {
+  "name": "k3",
+  "seed": 235,
+  "width": 1024,
+  "height": 576,
+  "refs": [
+   "k2.png",
+   "richard.png"
+  ],
+  "prompt": "Edit image 1: add one man sitting forward in the armchair on the right, his elbows on his knees, holding a phone, looking at the girl in the doorway, tired. He is exactly the man from image 2: his face, side-parted dark brown hair, black-framed glasses and stubble, in a dark T-shirt and pyjama trousers. There are exactly three people in the picture now: the woman, the girl in the doorway and the man in the armchair. Take the round clock off the door: the open door is a plain white panelled door with nothing hanging on it. Change nothing else: keep every other person, their faces, their hands, the room and the light of image 1 exactly as they are. A real 35mm film photograph, natural skin, correct hands with five fingers. Keep the room, the furniture, the camera position and the light of image 1 exactly as they are."
+ }
+]

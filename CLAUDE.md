@@ -62,12 +62,14 @@ All scene changes go through `Main.transition_node.transition_to(scene_or_node, 
 | Need | Call |
 |---|---|
 | Wait | `await d.wait(seconds)`, `await d.wait_for_trigger(trigger)`, `await d.wait_for_item("camera")`, `await prop.interacted` |
-| Text / audio | `d.objective(text)`, `d.objective_hide(text, hide_spot)`, `await d.say(speaker, text, audio_path)`, `d.play_sound(path)`, `await d.play_clip(path, from, to)`, `d.set_heartbeat(on)` |
+| Text / audio | `d.objective(text)` (a second `true` makes it urgent), `d.objective_hide(text, hide_spot)`, `await d.say(speaker, text, audio_path)`, `d.play_sound(path)`, `await d.play_clip(path, from, to)`, `d.set_heartbeat(on)` |
 | Flashback | `await d.flashback("A")` (data in `Story/Flashbacks.gd`) |
 | Props | `d.spawn_prop(...)`, `d.spawn_polaroid(name, pos, picture)`, `await d.pick_up_photo(polaroid)`, `d.spawn_christina(pos)`, `d.spawn_hide_spot(name, pos, size)`, `d.spawn_hide_spot_in(name, furniture)`, `d.spawn_item(lookup, display, ...)`, `d.spawn_trigger(name, pos, size)`, `d.remove(node)`, `d.set_node_enabled(node, on)` |
 | Doors | `d.door("CommonInsideDoorKidsRoom").lock("set_of_keys")` / `.unlock()` / `.set_open(bool)` / `.slam()`; names in `StoryDirector.ALL_DOORS` |
 | Ghost | `d.ghost.spawn_at(pos)`, `await d.ghost_walk(pos)`, `d.ghost.linger(s, look)`, `await d.ghost_chase_until_gone(high)`, `d.ghost.despawn()` |
 | Player | `d.player.teleport(pos, yaw)`, `d.player.frozen = true`, `d.give_item(item)` |
+| Light | `d.put_out(["MasterLamp"])` / `d.put_out([...], false)` (names in `Lights.tscn`), `d.light_everything()`, `d.strike_lightning()`, `Lamp.rage = 0.75` (every lamp falters) |
+| Scares | `await d.turn_ghost_to_player(0.6)`, `await d.face_the_demon()` (she screams in his face), `await d.step_and_look(to, look_at, seconds)`, `d.fade_in(seconds)` |
 | First of several signals | `await SignalRace.first([sig_a, sig_b])` → index |
 
 Real-looking props go in `Objects/StoryProps/*.tscn` (crib, bear, picture frame, mirrors, necklace, attic cord, attic ladder; simple shapes with textures from `Textures/`). Put one on a prop with `d.use_scene(prop, "Crib")`, or replace the scene with a real model and keep the file name.
@@ -91,10 +93,10 @@ Placeholders: anything without real art is built by `UtilityScripts/Placeholder.
 - `GlobalClasses/`: `InteractiveArea` (anything you press **E** on; has `prompt` and `enabled`), `HideSpot`, `Settings` (mouse sensitivity and volume, saved to `user://settings.cfg`, edited in `Views/GUI/SettingsPanel.gd`, which both the pause menu and the main menu show).
 - `UtilityScripts/`: `Placeholder` (stand-in props), `SynthSounds` (placeholder sound effects generated in code: ghost footsteps, demon laugh, camera flash, door slam, glass smash, screech; replace with recordings when they exist), `FloorType` (what the floor is made of at a position, for footsteps), `ThreePieceParallax`.
 - `Objects/Doors/`: `DoorAssembly` (open/close/lock, key check, story controls), `DoorNavLink` (makes the ghost open the door), `OpenDoorInteractiveArea`.
-- `Objects/StoryProps/`: the props the story spawns. `Objects/Attic/`: the attic. All but `AtticLadder.tscn` were first built by the scripts in `tools/prop_builders/`; running those again overwrites edits made in the editor.
+- `Objects/StoryProps/`: the props the story spawns. `Objects/Attic/`: the attic. All of them were first built by the scripts in `tools/prop_builders/`; running those again overwrites edits made in the editor.
 - `Shaders/Demon.gdshader`, `Textures/Demon/`: the demon's skin, hair and dress, made from the original texture by `tools/demon_texture/build.py`. Only her eyes and outline glow.
 - `tools/flashback_art/`: how the flashback pictures are made, with the portraits that keep the six faces the same. Read its README before making or changing one.
-- `Objects/House/Lights.tscn`: the moon and every lamp in the house. `Objects/Lamps/`: the lamps (`Lamp.gd` flickers them, and makes them falter when the demon is near), built by `tools/prop_builders/makelamps.gd`.
+- `Objects/House/Lights.tscn`: the moon and every lamp in the house, written by `tools/prop_builders/makelights.py`. `Objects/Lamps/`: the lamps (`Lamp.gd` flickers them, and makes them falter when the demon is near), built by `tools/prop_builders/makelamps.gd`.
 - `Objects/House/Trim.tscn`: window and door casings, skirting, balusters, and the boards that hide the joints of the house model, built by `tools/prop_builders/maketrim.gd`.
 - `Objects/House/Yard.tscn`: everything outside (ground, street, fence, oaks, neighbours, fog), built by `tools/prop_builders/makeyard.gd`; its meshes are in `Objects/House/Yard/`. What is only there to look at goes under its `Scenery` node, which the walking bot skips. Leaves that sway must not cast shadows (each tree has a still, invisible twin for that).
 - `Shaders/House/`: `Walls` (one material for every inside wall; it works out which room it faces, see below), `Worn` (floors and ceilings), `Door` (sunk panels on the flat door models). Their settings are in `Materials/House/*.tres`, their scans in `Textures/House/` (made by `tools/house_textures/`, all CC0).
@@ -115,7 +117,7 @@ Placeholders: anything without real art is built by `UtilityScripts/Placeholder.
 
 **Camera flash.** **F** or right mouse, needs the `camera` item, 3 s cooldown. Stuns the ghost if it's within 7 m and roughly in front of the camera; a stunned ghost flees to `flee_point_local` and despawns. The flash also lights up the room for a moment. `HeldCamera` shows the camera in Richard's hand; its light is red during the cooldown and green when it's ready.
 
-**Ghost.** Vision is a ~140° cone with a line-of-sight raycast; it loses the player after 5 s without sight, searches for 8 s, then emits `search_finished`. Catching needs a clear line to the player, so it can't happen through a wall or a closed door, and emits `caught_player` → `StoryDirector.fail()`. `despawn()` moves the node underground and switches its collision shape off; without that the physics body stays behind as an invisible obstacle. Door traversal through `DoorNavLink` is unchanged.
+**Ghost.** Vision is a ~140° cone with a line-of-sight raycast; it loses the player after 5 s without sight, searches for 8 s, then emits `search_finished`. Catching needs a clear line to the player, so it can't happen through a wall or a closed door, and emits `caught_player` → `StoryDirector.fail()`, which turns him to her face before it goes dark. `despawn()` moves the node underground and switches its collision shape off; without that the physics body stays behind as an invisible obstacle. Door traversal through `DoorNavLink` is unchanged.
 
 **Flashbacks.** Most scenes were recorded one actor at a time, so `Story/Flashbacks.gd` assembles them line by line from slices of the takes (`[speaker, text, clip, from, to]`). Lines nobody has recorded yet (Christina, the Officer) are subtitle-only. The Hicks scenes are pre-mixed tracks with timed subtitles.
 
@@ -174,6 +176,8 @@ func toggle():
 - **Spacing:** one blank line between functions, and blank lines between logical steps inside them.
 - **Comments:** few, short, `#` only, saying why or marking a step. No `##` doc blocks, banner dividers or comments that repeat the code.
 - **Keep it simple:** one small script per thing, direct calls through `Main.game`, no extra layers, managers or base classes for something used once.
+
+**Text on screen:** Richard's lines have his name. `d.say("", text)` is only for sounds the player can hear but not see; it shows them in brackets. Don't describe what is on screen.
 
 **When editing:** change only what the task needs. Don't reformat, retype or rename surrounding code, and don't restyle the October scripts unless Dave asks. In those files, write new code in the style above.
 

@@ -14,7 +14,7 @@ config/name="3DCornProject"
 config/tags=PackedStringArray("3d")
 run/main_scene="res://Views/MainMenu/MainMenu.tscn"
 config/features=PackedStringArray("4.3", "GL Compatibility")
-config/icon="res://icon.svg"
+config/icon="res://icon.png"
 
 [autoload]
 

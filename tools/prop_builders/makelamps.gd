@@ -11,7 +11,7 @@ var glowing: Array[MeshInstance3D] = []
 func _ready():
     candles("Candles", [[Vector3(0, 0, 0), 0.15, 0.024], [Vector3(0.062, 0, 0.03), 0.09, 0.022], [Vector3(-0.05, 0, 0.055), 0.055, 0.026], [Vector3(-0.03, 0, -0.06), 0.11, 0.02]])
     candles("OneCandle", [[Vector3.ZERO, 0.11, 0.022]])
-    table_lamp(); hanging_bulb(); tube(); porch_light(); television()
+    table_lamp(); hanging_bulb(); tube(); porch_light(); television(); night_light()
     get_tree().quit()
 
 func start(n, flicker):
@@ -80,7 +80,12 @@ func porch_light():
     part("Hood", tin(0.085, 0.025, 0.05, 6), iron, Vector3(0, 0.045, 0.14)).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; part("Glass", tin(0.045, 0.06, 0.12, 6), glow(Color(1.0, 0.6, 0.26), 2.4), Vector3(0, -0.045, 0.14)); part("Bottom", tin(0.03, 0.05, 0.015, 6), iron, Vector3(0, -0.112, 0.14)).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
     shine(Vector3(0, -0.05, 0.24), Color(1.0, 0.62, 0.3), 1.6, 6.5, 2.0); save("PorchLight")
 
+func night_light():      # plugged into the wall of the kids' room, low beside the crib
+    start("NightLight", Lamp.Flicker.STEADY); var white = scan("painted", Color(0.6, 0.56, 0.5), 8.0); var b = BoxMesh.new(); b.size = Vector3(0.055, 0.075, 0.022); part("Plug", b, white, Vector3(0, 0, 0.011)).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+    part("Moon", ball(0.038, 0.076), glow(Color(1.0, 0.58, 0.4), 2.6, Color(0.9, 0.7, 0.6)), Vector3(0, 0.05, 0.03), Vector3.ZERO, Vector3(1, 1, 0.45))
+    shine(Vector3(0, 0.05, 0.1), Color(1.0, 0.58, 0.4), 0.85, 4.6, 0.6); save("NightLight")
+
 func television():      # sits on the glass of the old TV in the kids' room
     start("Television", Lamp.Flicker.TELEVISION); var s = ShaderMaterial.new(); s.shader = load("res://Shaders/Static.gdshader"); var q = QuadMesh.new(); q.size = Vector2(0.3, 0.235); part("Screen", q, s, Vector3.ZERO).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-    var l = SpotLight3D.new(); l.name = "Light"; l.position = Vector3(0, 0, -0.02); l.rotation_degrees = Vector3(0, 180, 0); l.light_color = Color(0.62, 0.78, 1.0); l.light_energy = 6.0; l.spot_range = 7.0; l.spot_angle = 68.0; l.spot_attenuation = 1.1; l.spot_angle_attenuation = 0.7; l.light_volumetric_fog_energy = 1.5
+    var l = OmniLight3D.new(); l.name = "Light"; l.position = Vector3(0, 0, 0.15); l.light_color = Color(0.62, 0.78, 1.0); l.light_energy = 2.2; l.omni_range = 7.0; l.omni_attenuation = 1.1; l.light_volumetric_fog_energy = 1.5
     l.shadow_enabled = true; l.shadow_bias = 0.04; l.shadow_blur = 2.0; l.distance_fade_enabled = true; l.distance_fade_begin = 14.0; l.distance_fade_shadow = 9.0; l.distance_fade_length = 3.0; own(l); lamp.light = l; save("Television")

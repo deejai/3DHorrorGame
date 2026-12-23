@@ -4,11 +4,14 @@ class_name SettingsPanel
 
 # The settings in the pause menu and the main menu
 
-const TITLE_THEME = preload("res://Fonts/Title.tres")
+signal closed
+
+# What the arrow keys and Tab go through, from top to bottom
+var rows: Array[Control] = []
 
 func _ready():
-    custom_minimum_size = Vector2(400, 0)
-    add_theme_constant_override("separation", 4)
+    custom_minimum_size = Vector2(420, 0)
+    add_theme_constant_override("separation", 3)
     add_slider("Mouse sensitivity", 0.2, 3.0, Settings.mouse_sensitivity,
         func(v): Settings.mouse_sensitivity = v)
     add_slider("Volume", 0.0, 1.0, Settings.master_volume,
@@ -37,30 +40,59 @@ func _ready():
             Settings.apply_fullscreen())
 
     var controls: Label = Label.new()
-    controls.theme = TITLE_THEME
     controls.add_theme_font_size_override("font_size", 18)
-    controls.text = "WASD move   E use   I inventory   F camera flash   Space jump"
+    controls.modulate.a = 0.75
+    controls.text = "[WASD] walk    [Mouse] look    [E] use    [Space] jump\n[F] or [Right mouse] camera flash    [I] inventory    [Esc] pause"
     add_child(controls)
+
+    var back_button: Button = Button.new()
+    back_button.add_theme_font_size_override("font_size", 26)
+    back_button.text = "Back"
+    back_button.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+    back_button.pressed.connect(closed.emit)
+    add_row(back_button)
+    link_rows()
+
+func _process(delta):
+    if is_visible_in_tree() and Input.is_action_just_pressed("pause_or_cancel"):
+        closed.emit()
+
+func take_focus():
+    rows[0].grab_focus()
 
 # There is no house to change yet when this is open in the main menu
 func apply_graphics():
     if is_instance_valid(Main.game):
         Main.game.apply_graphics()
 
+func add_row(row: Control):
+    add_child(row)
+    rows.append(row)
+    # One highlight, shared by the mouse and the keyboard
+    row.mouse_entered.connect(row.grab_focus)
+
+# Up and down go round in a circle, so the keyboard never wanders off into the menu behind
+func link_rows():
+    for i in range(len(rows)):
+        var above: NodePath = rows[i].get_path_to(rows[i - 1])
+        var below: NodePath = rows[i].get_path_to(rows[(i + 1) % len(rows)])
+        rows[i].focus_neighbor_top = above
+        rows[i].focus_previous = above
+        rows[i].focus_neighbor_bottom = below
+        rows[i].focus_next = below
+        rows[i].focus_neighbor_left = ^"."
+        rows[i].focus_neighbor_right = ^"."
+
 func add_checkbox(text: String, on: bool, on_change: Callable):
     var checkbox: CheckBox = CheckBox.new()
-    checkbox.theme = TITLE_THEME
-    checkbox.add_theme_font_size_override("font_size", 20)
     checkbox.text = text
     checkbox.button_pressed = on
     checkbox.toggled.connect(on_change)
-    add_child(checkbox)
+    add_row(checkbox)
 
 func add_slider(text: String, min_value: float, max_value: float,
         value: float, on_change: Callable):
     var label: Label = Label.new()
-    label.theme = TITLE_THEME
-    label.add_theme_font_size_override("font_size", 20)
     label.text = text
     add_child(label)
     var slider: HSlider = HSlider.new()
@@ -69,4 +101,4 @@ func add_slider(text: String, min_value: float, max_value: float,
     slider.step = 0.05
     slider.value = value
     slider.value_changed.connect(on_change)
-    add_child(slider)
+    add_row(slider)

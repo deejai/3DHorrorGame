@@ -179,7 +179,8 @@ func teleport(local: Vector3):
 
 func use_prop(name_part: String) -> bool:
     var p = prop(name_part)
-    if p == null:
+    # Some things hang there long before they matter
+    if p == null or (p is StoryProp and not p.interactive_area.enabled):
         return false
     use_node(p)
     return true
@@ -309,6 +310,13 @@ func act():
             if step == 0:
                 next(2.0)
             elif step == 1:
+                teleport(Vector3(-0.9, 0.0, 3.1)) # the foot of the stairs
+                next(0.5)
+            elif step == 2 and game.ghost.mode == Ghost.Mode.LINGER:
+                teleport(Vector3(-0.9, 1.0, 1.7)) # on the stairs, which this bot skips
+            elif step == 2 and game.ghost.mode == Ghost.Mode.CHASE and "Run!" != game.player.gui.objective_label.text:
+                flash_ghost()
+            elif step == 2 and "Run!" == game.player.gui.objective_label.text:
                 teleport(Locations.FRONT_YARD)
                 next()
         "ending":

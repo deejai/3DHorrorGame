@@ -27,6 +27,11 @@ const SET_PICTURES: Dictionary = {
     "fridge": "maddy",
 }
 
+
+const WINDOW_PANE = preload("res://Materials/House/WindowPane1.tres")
+const BROKEN_PANE = preload("res://Materials/House/BrokenPane.tres")
+const SHARD = preload("res://Materials/House/GlassShard.tres")
+
 var d: StoryDirector
 var set_props: Dictionary = {}
 var offering_box: StoryProp = null
@@ -56,14 +61,17 @@ func restore(id: String):
     match id:
         "free_explore":
             unlock_house()
+            hang_garland()
             spawn_set_photos()
         "family_photos":
             pass
         "mirror":
             open_office()
+            d.remove(d.mirror)
             spawn_broken_mirror()
         "office":
             d.door("GlassWindowDoor").unlock()
+            break_office_window()
         "backyard":
             pass
         "laundry_photo":
@@ -94,7 +102,7 @@ func open_offering_box():
     await offering_box.interacted
     while not d.player.use_item("mystery_key"):
         d.objective("Find the heart-shaped key on the dining table")
-        await d.say("", "It's locked. The keyhole is shaped like a heart.")
+        await d.say("Richard", "It's locked. The keyhole is shaped like a heart.")
         if not d.player.has_item("mystery_key"):
             await d.wait_for_item("mystery_key")
             d.objective("Open the box in the laundry room")
@@ -113,9 +121,52 @@ func spawn_broken_mirror():
     mirror_prop.interactive_area.enabled = false
     d.use_scene(mirror_prop, "BrokenMirror")
 
+# Her head and shoulders, as somebody behind him would look in the glass
+func reflection_of_christina():
+    var figure: Sprite3D = d.make_christina(0.78)
+    var size: Vector2 = figure.texture.get_size()
+    var shown: float = size.y * 0.44
+    figure.region_enabled = true
+    figure.region_rect = Rect2(0.0, 0.0, size.x, shown)
+    figure.pixel_size = 0.78 / shown
+    figure.position = Vector3(0.05, 0.45, 0.04)
+    figure.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+    return figure
+
+# The pane he flew through, and what is left of it on the ground
+func break_office_window():
+    for mesh in d.house_node("MediumWindow5").find_children("*", "MeshInstance3D", true, false):
+        for i in range(mesh.mesh.get_surface_count()):
+            if mesh.get_active_material(i) == WINDOW_PANE:
+                mesh.set_surface_override_material(i, BROKEN_PANE)
+
+    var random: RandomNumberGenerator = RandomNumberGenerator.new()
+    random.seed = 5
+    for i in range(22):
+        var shard: MeshInstance3D = MeshInstance3D.new()
+        shard.mesh = PrismMesh.new()
+        shard.mesh.size = Vector3(random.randf_range(0.04, 0.16), random.randf_range(0.06, 0.2), 0.004)
+        shard.mesh.left_to_right = random.randf()
+        shard.material_override = SHARD
+        shard.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+        d.objects.add_child(shard)
+        shard.position = Locations.BELOW_OFFICE_WINDOW + Vector3(random.randf_range(-0.9, 0.9), 0.03, random.randf_range(-0.6, 0.9))
+        shard.rotation = Vector3(PI / 2.0 + random.randf_range(-0.12, 0.12), random.randf_range(0.0, TAU), 0.0)
+
 func open_office():
     d.door("CommonInsideDoorOffice").unlock()
     d.door("CommonInsideDoorOffice").set_open(true)
+
+# Ten more polaroids hang in the kids' room, so somebody looking for photos will try them
+func hang_garland():
+    var photos: Node3D = d.house_node("Photos_Garland")
+    var area: StoryProp = StoryProp.create("garland", "box", Vector3(1.6, 0.35, 0.12), Color.BLACK, "Look at the photos")
+    for part in area.find_children("*", "VisualInstance3D", true, false):
+        part.visible = false
+    d.place(area, photos.position + Vector3(0.0, -0.25, 0.0), 90.0, false)
+    while true:
+        await area.interacted
+        await d.say("Richard", "Not ours. I don't know any of these people.")
 
 func set_found_count() -> int:
     return GameStateTracker.flags.get("set_found", []).size()
@@ -151,20 +202,31 @@ func glimpse_christina():
     var figure: Node3D = d.spawn_christina(Locations.UPSTAIRS_HALL)
     var trigger: PlayerTrigger = d.spawn_trigger("christina", Locations.UPSTAIRS_HALL, Vector3(3.5, 2.0, 3.5))
     await d.wait_for_trigger(trigger)
-    await d.say("Richard", "Christy?")
-    d.remove(figure)
     d.remove(trigger)
+    # The bulb goes out, she glows in the dark for a moment, and when it's light again she is gone
+    d.say("Richard", "Christy?")
+    await d.wait(0.9)
+    d.put_out(["StairsBulb"])
+    await d.wait(0.7)
+    d.remove(figure)
+    await d.wait(0.6)
+    d.put_out(["StairsBulb"], false)
 
 # ---------------------------------------------------------------- beats
 
 func free_explore() -> void:
     unlock_house()
+    hang_garland()
     spawn_set_photos()
     await d.say("Richard", "Where the hell is this girl?", "res://Audio/Voice/Richard/calling_out/where_the_hell_is_this_girl.mp3", 16.0) # a very quiet take
 
 func family_photos() -> void:
-    d.objective("Look for photographs")
     while set_found_count() < SET_SPOTS.size():
+        # He only knows whose photos they are once he has seen one
+        if set_found_count() == 0:
+            d.objective("Look around the house")
+        else:
+            d.objective("Find the photos from Christy's car (%d of %d)" % [set_found_count(), SET_SPOTS.size()])
         if set_found_count() == 2:
             glimpse_christina()
         await set_photo_found
@@ -175,22 +237,21 @@ func mirror() -> void:
     for name in StoryDirector.ALL_DOORS:
         d.door(name).set_open(name == "CommonInsideDoorSecondFloorBathroom")
     d.play_stream(SynthSounds.slam(), 4.0)
-    await d.say("", "Every door in the house slams shut but one.")
+    await d.say("", "Doors slam all over the house")
     d.objective("Check the upstairs bathroom")
-    var mirror_position: Vector3 = Locations.BATHROOM_MIRROR + Vector3(0.0, 1.1, 0.0)
-    var mirror_prop: StoryProp = d.spawn_prop("bathroom mirror", "box", Vector3(0.7, 0.9, 0.05), Color(0.7, 0.8, 0.85),
-        "Look in the mirror", mirror_position, 90.0)
-    d.use_scene(mirror_prop, "Mirror")
+    var mirror_prop: StoryProp = d.mirror
+    mirror_prop.interactive_area.enabled = true
     await mirror_prop.interacted
     d.objective("")
     mirror_prop.interactive_area.enabled = false
     # She stands behind Richard in the glass, then her eyes light up
-    var christina: Sprite3D = d.make_christina(0.8)
-    christina.position.z = 0.04
-    mirror_prop.add_child(christina)
+    mirror_prop.add_child(reflection_of_christina())
+    var christina: Sprite3D = mirror_prop.get_node("Christina")
     await d.say("Richard", "Christy...")
+    # The candles go out, and only her eyes are left in the glass
     christina.texture = load(StoryDirector.CHRISTINA_EYES)
-    await d.wait(0.6)
+    d.put_out(["UpstairsBathroomCandle"])
+    await d.wait(1.1)
 
     # Jumpscare: the demon's face in the glass, a flash, the mirror breaks
     d.player.gui.flash_screen()
@@ -210,14 +271,20 @@ func mirror() -> void:
     d.play_stream(SynthSounds.screech(), -6.0)
     d.play_sound("res://Audio/Voice/Richard/scared/quick_scream.mp3")
     await d.wait(1.0)
+    # She is gone between one blink and the next
+    await d.player.gui.fade_to_black(0.05).finished
     d.ghost.scream(0.0)
     d.ghost.despawn()
     d.remove(mirror_prop)
     spawn_broken_mirror()
+    await d.wait(0.5)
+    d.fade_in(0.3)
 
-    await d.wait(1.5)
+    await d.wait(1.2)
+    d.put_out(["UpstairsBathroomCandle"], false)
+    await d.wait(0.6)
     open_office()
-    d.say("", "Across the hall, the office door creaks open.")
+    d.say("", "A door creaks open across the hall")
     await d.play_clip(StoryDirector.FIRST_ENCOUNTER_CUES, 0.0, 1.4)
 
 func office() -> void:
@@ -228,12 +295,30 @@ func office() -> void:
     await d.pick_up_photo(photo)
     await d.flashback("G")
 
-    await d.player.gui.fade_to_black(0.3).finished
+    # The lamp goes out, the door opens, and she stands in it. Then she is on him.
+    d.player.frozen = true
+    d.put_out(["OfficeLamp"])
+    d.door("CommonInsideDoorOffice").set_open(true)
+    await d.wait(0.8)
+    var doorway: Vector3 = Vector3(1.0, Locations.UP + 0.3, -3.4)
+    d.ghost.spawn_at(doorway)
+    d.ghost.can_catch = false
+    d.ghost.linger(20.0)
+    d.turn_ghost_to_player()
+    await d.step_and_look(Vector3(d.player.position.x, Locations.UP, d.player.position.z), doorway + Vector3.UP * 1.1, 0.5)
+    await d.wait(0.6)
+    await d.face_the_demon()
+    await d.player.gui.fade_to_black(0.1).finished
+    d.ghost.scream(0.0)
+    d.ghost.despawn()
+    d.put_out(["OfficeLamp"], false)
+    d.player.frozen = false
+    d.play_stream(SynthSounds.glass_smash(), 0.0)
     d.play_sound("res://Audio/Voice/Richard/scared/uagh.mp3")
     d.player.teleport(Locations.BELOW_OFFICE_WINDOW + Vector3.UP * 0.8, 0.0) # facing the playground
-    await d.say("", "Something throws Richard through the office window.")
-    var fade := d.player.gui.create_tween()
-    fade.tween_property(d.player.gui.fade_rect, "color:a", 0.0, 0.8)
+    break_office_window()
+    await d.wait(2.6)
+    d.fade_in(0.8)
 
     # Hide in the playground until it gives up
     var hide: HideSpot = d.spawn_hide_spot("playground house", Locations.PLAYGROUND_HIDE, Vector3(2.6, 1.8, 0.8))

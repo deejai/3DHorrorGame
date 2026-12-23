@@ -67,3 +67,17 @@ p = scan("peeling_wood_albedo", 1024); orange = p[..., 0] - p[..., 2]; hold = np
 bare = ramp(orange, .08 + .20 * hold, .20 + .24 * hold)[..., None]; g = p.mean(axis=2, keepdims=True); crack = ramp(orange, .02, .14)[..., None]      # hold: where the paint still sticks
 paint = np.clip(.80 + (g - g[crack < .2].mean()) * 1.2, .45, .92) * (1 - .22 * crack) * np.array([1.0, .97, .90], np.float32)
 save("peeling_white.jpg", paint * (1 - bare) + np.clip(p * .8 + .16, 0, 1) * bare)
+
+# Dust on a dark screen or table top: pale and dry, with streaks where a sleeve went over it and a few finger marks. This one is laid on top (blend mode Mix), because it is lighter than what is under it
+arm = np.real(np.fft.ifft2(np.fft.fft2(np.random.default_rng(81).random((512, 512))) * np.exp(-(np.fft.fftfreq(512)[None] * 700) ** 2 - (np.fft.fftfreq(512)[:, None] * 17) ** 2))); arm = ramp(rank(arm), .45, .95) * ramp(cloudy(83, 3), .45, .75)
+fluff = ramp(np.random.default_rng(85).random((512, 512)), .975, 1.0)
+finger = np.zeros((512, 512), np.float32); yy, xx = np.mgrid[0:512, 0:512]; pick = np.random.default_rng(84)
+for _ in range(9):
+    cx, cy, lean = pick.uniform(60, 450), pick.uniform(60, 450), pick.uniform(-.6, .6); u, v = (xx - cx) * np.cos(lean) + (yy - cy) * np.sin(lean), (yy - cy) * np.cos(lean) - (xx - cx) * np.sin(lean); tail = pick.uniform(8, 70)
+    finger = np.maximum(finger, np.clip(1.4 - np.hypot(u / 6.5, np.where(v > 0, v / tail, v / 8)) * 1.4, 0, 1))
+dirt("dust.png", ((.50, .48, .43), (.62, .59, .53)), (.10 + .20 * cloudy(86, 3) + .10 * cloudy(87, 9) + .07 * grit + .22 * fluff) * (1 - .45 * arm) * (1 - .7 * finger))
+
+# Glass in a shower: almost clear, with chalky runs and spots. Its alpha is used as the glass's own, so the material's colour only sets how strong it is
+drop = rank(np.roll(fine, 60, 0) * .4 + cloudy(91, 1.6) * .6 + grit * .1)
+scale = .10 + .13 * ramp(lying, .3, .95) + .50 * ramp(np.roll(runs, 140, 1), .78, .995) + .30 * ramp(np.roll(narrow, 60, 1), .90, .995) + .55 * ramp(drop, .955, .99)
+dirt("limescale.png", ((.80, .84, .80), (.95, .95, .90)), scale)

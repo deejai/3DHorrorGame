@@ -48,7 +48,7 @@ const DATA := {
     },
     "B": {
         "title": "The layoff",
-        "images": ["res://Images/placeholder/dad_listening_to_voicemail.png"],
+        "images": ["res://Images/flashbacks/layoff.png"],
         "art_note": "Richard and Christina in the kitchen, newborn Madeline in her arms",
         "lines": [
             ["Richard", "Honey, I... I've got some bad news.", LAYOFF, 1.7, 5.6],
@@ -86,7 +86,7 @@ const DATA := {
     },
     "D": {
         "title": "Past midnight",
-        "images": ["res://Images/placeholder/daughter_on_phone.png"],
+        "images": ["res://Images/flashbacks/late.png"],
         "lines": [
             ["", "The front door opens"],
             ["Christina", "Maddy? It's past midnight."],
@@ -105,7 +105,7 @@ const DATA := {
         "art_note": "An officer with a notepad at the kitchen table; Madeline storming out",
         "lines": [
             ["", "Police radio chatter in the background"],
-            ["Officer", "We're following every lead we have. But Mr. Campbell, you have to work with us."],
+            ["Officer", "We're following every lead we have. But sir, you have to work with us."],
             ["Madeline", "This is so fucked!", POLICE_MADELINE, 3.05, 4.75],
             ["Richard", "Maddy...", POLICE_RICHARD, 5.55, 6.45],
             ["Madeline", "No, don't. Just... don't.", POLICE_MADELINE, 6.85, 9.2],
@@ -208,11 +208,14 @@ const DATA := {
     },
     "ENDING": {
         "title": "Ending",
-        "images": ["res://Images/flashbacks/escape.png"],
+        "images": ["res://Images/flashbacks/escape_dark.png",
+                   "res://Images/flashbacks/escape.png"],
+        "image_at": {2: 1},
         "lines": [
-            ["", "[PLACEHOLDER - final parallax + voiceover cutscene not written yet]"],
-            ["", "Richard and Madeline drive away from Burgundy Street."],
-            ["", "Behind them, a light comes on in the attic window."],
+            ["", ""],
+            ["", "Richard and Madeline drive away from Burgundy Street"],
+            ["", ""],
+            ["", ""],
         ],
     },
     "ATTIC": {
@@ -220,7 +223,6 @@ const DATA := {
         "images": ["res://Images/flashbacks/attic.png"],
         "art_note": "Richard pulling the bag off Madeline's head in the attic",
         "lines": [
-            ["", "[PLACEHOLDER - final cutscene not written yet]"],
             ["Richard", "Maddy, it's me, your dad.", CALLING_OUT, 31.1, 32.5],
             ["", "He pulls the bag away. She's alive."],
             ["", "Something moves in the dark behind them."],

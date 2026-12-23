@@ -19,3 +19,9 @@ that take on any colour, and stacks the six wall coverings into one picture for 
 | patterns | our own wallpaper motifs: `damask.png` and `nursery.png`, made with `tools/flashback_art` (`jobs/wallpaper.json`) |
 
 Poly Haven (polyhaven.com) and ambientCG (ambientcg.com) release their scans under CC0: free for any use, no credit needed.
+
+`props.py` draws the pictures in `Textures/` that belong to one thing: `attic_beam_normal` and `attic_planks_normal` (bumps made from
+the light and dark of the two wood pictures), `attic_chalk` (the circle, broken where the floorboards under it have gaps, so it only fits
+where it lies now), `attic_window` (the moon behind a dirty pane) and `crib_quilt` with its bumps. It uses no downloads.
+
+    python3 props.py

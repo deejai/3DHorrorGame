@@ -268,19 +268,19 @@ Every step is a beat in `Story/Act1.gd`, `Act2.gd` or `Act3.gd`, run by `Story/S
 | 0 Voicemail | Intro scene | Voicemail audio + subtitles over the parallax art | Final art (ART-1) |
 | 1 Arrival | `arrival` | Car transition, Richard's call-outs, walk to the front door | — |
 | 2 Explore | `explore` | Initial locks per the board; photo of Christina → flashback A | Photo frame model |
-| 2 First encounter | `first_encounter` | The start and end of the cue track (door, steps, keys; door slam), heartbeat, demon walks upstairs and searches the master bedroom; hide in the wardrobe or get caught and restart | Laugh and washer/dryer are subtitles only; wardrobe placeholder |
+| 2 First encounter | `first_encounter` | The start and end of the cue track (door, steps, keys; door slam), heartbeat, demon walks upstairs and comes up to the wardrobe; the lamp dies, she turns and stares at him, lightning shows her face; hide in the wardrobe or get caught and restart | Laugh and washer/dryer are subtitles only |
 | 3/4 Keys & camera | `keys_and_camera` | Keys on the living room table; hatchet breaks the laundry planks; camera pickup → flashback B | Hatchet stands in for the crowbar (WRITE-5); camera model |
 | 5 Monologue | `monologue` | Lines over the building ambience; front door opens, slams and locks | Subtitles only until Mark records it (VO-1) |
 | 6 Kid's room | `kids_room` | Keys open the room; crib + bear → flashback C; the demon comes up the stairs; camera flash stuns it and it flees | Crib/bear models |
 | 7/8 | `free_explore`, `family_photos` | Three photos in any order, memories in fixed order (D → E → F); Christina stands in the upstairs hall after the second | Christina is a glowing drawing |
-| 9 Mirror | `mirror` | Doors slam; Christina in the mirror, then the demon; the office opens by itself | Mirror model, scare sound |
-| 10 Office | `office` | Office photo → flashback G (the Hicks' plan); thrown out of the window; hide in the playground while the demon searches | — |
+| 9 Mirror | `mirror` | Doors slam; Christina behind him in the glass, the candles go out and only her eyes are left, then the demon; the office opens by itself | Mirror model, scare sound |
+| 10 Office | `office` | Office photo → flashback G (the Hicks' plan); the lamp goes out, she stands in the door, then she is on him: thrown out of the window, which stays broken; hide in the playground while the demon searches | — |
 | 11 Backyard | `backyard` | Playground photo → flashback H (the crash) | — |
 | 12 Laundry | `laundry_photo` | Laundry photo → flashback I (summoning), then Richard takes Christina's necklace | Necklace model |
-| 13 Barricade | `rage` | Junk flies, screech. The demon comes out of the laundry room once Richard has run 5 m from it (or from the living room if he stays 8 s), chase to the upstairs bathroom, Richard pushes the cabinet against the door, knocking, pounding, silence, one last bang | The screech, banging and scraping are synthesized |
+| 13 Barricade | `rage` | Junk flies, screech; every room goes dark as he runs through it. The demon comes out of the laundry room once Richard has run 5 m from it (or from the living room if he stays 8 s), chase to the upstairs bathroom, Richard pushes the cabinet against the door, knocking, pounding, silence, one last bang that puts the candles out | The screech, banging and scraping are synthesized |
 | Act 3 memory | `fake_family` | Photo in the kid's room → Maddy's voicemail over dinner with the demon's fake family | — |
-| 14 Attic | `attic` | Attic cord → attic with the chalk circle, the Hicks dead under sheets and Madeline on a chair → final cutscene | Madeline is a flat painted figure (ART-4) |
-| 15 Chase | `escape` | Madeline follows Richard; demon chases; reach the front yard | Madeline is a flat painted figure (ART-4) |
+| 14 Attic | `attic` | Attic cord → attic with the chalk circle, the Hicks dead under sheets and Madeline on a chair ; as he reaches her every flame goes out → final cutscene | Madeline is a flat painted figure (ART-4) |
+| 15 Chase | `escape` | The house is dark and the demon stands in the open front door; flash her, then run for the yard with Madeline while she comes after them | Madeline is a flat painted figure (ART-4) |
 | Ending | `ending` | Ending card, save cleared, back to the main menu | Parallax + voiceover ending (ART-1) |
 
 Flashback voice: the takes in `Audio/Voice/polaroids/` cover all of Richard's and Madeline's lines and the three Hicks scenes. **Christina and the Officer were never recorded**, so their lines are subtitle-only (see `Story/Flashbacks.gd`).

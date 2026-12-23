@@ -22,6 +22,10 @@ static func create() -> Follower:
     follower.add_child(shape)
     var figure: Sprite3D = Placeholder.make_cutout("res://Images/flashbacks/madeline_figure.png", 1.68, true)
     figure.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
+    # She's flat, so right in front of his eyes she would only be a huge face
+    figure.visibility_range_begin = 1.1
+    figure.visibility_range_begin_margin = 0.25
+    figure.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
     follower.add_child(figure)
     follower.nav_agent = NavigationAgent3D.new()
     follower.nav_agent.path_desired_distance = 0.3

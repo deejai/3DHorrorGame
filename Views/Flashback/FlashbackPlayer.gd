@@ -177,7 +177,8 @@ func play_line(line: Array) -> void:
     skip_line = false
     var speaker: String = line[0]
     var text: String = line[1]
-    subtitle_label.text = format_line(speaker, text)
+    # A line without text leaves the picture to speak for itself
+    subtitle_label.text = format_line(speaker, text) if text != "" else ""
     var duration: float = max(MIN_LINE_TIME, text.length() * SECONDS_PER_CHAR)
     if line.size() >= 5 and ResourceLoader.exists(line[2]):
         voice.stream = load(line[2])

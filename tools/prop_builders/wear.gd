@@ -15,11 +15,13 @@ const WORN: String = "res://Materials/Worn/"
 #   bumps     normal map strength
 #   metal     0 to 1
 #   shine     how strongly it reflects, 0 to 1, normally 0.5
-#   dirt      grime, drips, weather, rust, spills or film laid on top, "" for none; dirt_metres is how wide it is
+#   dirt      grime, drips, weather, rust, spills, film or dust laid on top, "" for none; dirt_metres is how wide it is
+#   pale      true: the dirt is lighter than what it lies on, like dust on a dark screen
 #   by_uv     true: the dirt follows the model's UV map, for a model whose normal map has folds and seams in it
 #   by_place  true: puts the model's own picture on by position too, for a mesh without a UV map
 #   matt      true: takes away the model's own roughness map, for one that glitters
 #   unlit     true: takes away the model's own glow
+#   outside   true: shows the faces that look at you, for a model that only showed the inner ones and so was lit from behind
 const LOOKS: Dictionary = {
     "paint": {"from": "painted", "metres": 0.9, "rough": 0.75, "bumps": 0.8, "dirt": "grime", "dirt_metres": 1.1},
     "peeling": {"from": "peeling_wood", "albedo": WORN + "peeling_white.jpg", "metres": 0.9, "rough": 0.9, "bumps": 0.8, "dirt": "grime", "dirt_metres": 1.5},
@@ -35,6 +37,8 @@ const LOOKS: Dictionary = {
     "steel": {"from": "metal", "metres": 0.5, "rough": 1.0, "bumps": 0.6, "metal": 0.8, "dirt": "grime", "dirt_metres": 0.8},
     "chrome": {"from": "metal", "metres": 0.4, "rough": 0.6, "smudges": true, "bumps": 0.15, "metal": 0.9, "dirt": "grime", "dirt_metres": 0.5},
     "glass": {"from": "painted", "metres": 0.4, "rough": 0.25, "smudges": true, "bumps": 0.0, "dirt": "film", "dirt_metres": 0.3},
+    "screen": {"from": "painted", "metres": 0.5, "rough": 0.3, "smudges": true, "bumps": 0.0, "metal": 0.35, "shine": 0.8, "dirt": "dust", "dirt_metres": 0.7, "pale": true},
+    "shower_glass": {"from": "painted", "albedo": WORN + "limescale.png", "metres": 0.8, "rough": 0.2, "smudges": true, "bumps": 0.0, "dirt": "", "outside": true},
     "iron": {"from": "painted", "metres": 0.5, "rough": 0.8, "smudges": true, "bumps": 0.6, "metal": 0.3, "dirt": "rust", "dirt_metres": 0.8},
 }
 
@@ -147,6 +151,7 @@ const OBJECTS: Dictionary = {
         "pult_shershaviy.002": ["plastic", "26241f", {"metres": 0.2, "dirt_metres": 0.2}],
         "pult_tmn_korpus.002": ["plastic", "26241f", {"metres": 0.2, "dirt_metres": 0.2}],
         "tv 1.009": "BlackPlastic",
+        "tv 2.009": ["screen", "2b2f36"],
         "metal.006": "Steel",
         "Material #7.002": ["plastic", "2b2926"],
         "Material #2100456619.002": ["steel", "4a4640"],
@@ -162,6 +167,7 @@ const OBJECTS: Dictionary = {
         "BlackPlastic": "BlackPlastic",
         "plastic touched": "BlackPlastic",
         "Nikon": "BlackPlastic",
+        "Screen": ["screen", "2b2f36"],
     },
     "HouseholdObjects/c1/Old closet/Old closet": {
         "closet": ["keep", "c4beb4", {"dirt": "film", "dirt_metres": 1.8, "shine": 0.25, "bumps": 0.5}],
@@ -210,6 +216,7 @@ const OBJECTS: Dictionary = {
     "HouseholdObjects/c1/Shower corner/Shower corner": {
         "black nater": "BlackIron",
         "nerez dark": ["steel", "77736e", {"dirt": "drips"}],
+        "sklo": ["shower_glass", "c6d1c9d8"],
     },
 
     # Kitchen
@@ -524,7 +531,7 @@ func worn(row: Array, own: Material, size: Vector3, up: int):
 
     if row[0] != "keep":
         if own is BaseMaterial3D:
-            m.cull_mode = own.cull_mode
+            m.cull_mode = BaseMaterial3D.CULL_BACK if look.get("outside", false) else own.cull_mode
         if m.albedo_color.a < 1.0:
             m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
         m.albedo_texture = load(look.get("albedo", HOUSE + look.from + "_albedo.jpg"))
@@ -553,7 +560,7 @@ func worn(row: Array, own: Material, size: Vector3, up: int):
 
     if look.get("dirt", "") != "":
         m.detail_enabled = true
-        m.detail_blend_mode = BaseMaterial3D.BLEND_MODE_MUL
+        m.detail_blend_mode = BaseMaterial3D.BLEND_MODE_MIX if look.get("pale", false) else BaseMaterial3D.BLEND_MODE_MUL
         m.detail_albedo = load(WORN + look.dirt + ".png")
         if look.get("by_uv", false):
             return m

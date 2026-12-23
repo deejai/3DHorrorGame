@@ -28,6 +28,11 @@ var failing: bool = false
 var objects: Node3D
 var heartbeat: AudioStreamPlayer
 var music: AudioStreamPlayer = null
+var mirror: StoryProp
+
+# How close she comes when she catches him, and where her eyes are
+const FACE_DISTANCE: float = 0.75
+const FACE_HEIGHT: float = 1.32
 
 func _init(game_node: Game):
     game = game_node
@@ -55,6 +60,7 @@ func all_beats() -> Array:
     return list
 
 func start():
+    Lamp.rage = 0.0
     # Let physics register the house before props are dropped onto it
     await get_tree().physics_frame
     await get_tree().physics_frame
@@ -110,10 +116,39 @@ func fail():
         return
     failing = true
     player.frozen = true
+    objective("")
+    player.gui.show_subtitle("", 0.0)
+    await face_the_demon()
     play_sound("res://Audio/Voice/Richard/scared/agony.mp3")
-    await game.player.gui.fade_to_black(1.2, "You were caught").finished
-    await wait(1.5)
+    await player.gui.fade_to_black(0.12).finished
+    await wait(0.9)
+    player.gui.fade_to_black(0.1, "You were caught")
+    await wait(2.0)
     reload()
+
+# Wherever she came from, the last thing he sees is her face
+func face_the_demon():
+    var away: Vector3 = ghost.global_position - player.global_position
+    away.y = 0.0
+    if away.length() < 0.1:
+        away = -player.global_basis.z
+    away = away.normalized()
+    ghost.linger(10.0)
+    ghost.global_position = Vector3(player.global_position.x, ghost.global_position.y, player.global_position.z) + away * FACE_DISTANCE
+    ghost.get_node("ladymonstermodel").global_rotation.y = atan2(-away.x, -away.z)
+    ghost.scream(1.0)
+    play_stream(SynthSounds.screech(), 0.0)
+
+    var yaw: float = player.global_rotation.y
+    var pitch: float = player.camera_node.rotation.x
+    var turned: float = 0.0
+    while turned < 1.0:
+        await wait(0.001)
+        turned = min(1.0, turned + get_process_delta_time() / 0.15)
+        var look: Vector3 = ghost.global_position + Vector3.UP * FACE_HEIGHT - player.camera_node.global_position
+        player.global_rotation.y = lerp_angle(yaw, atan2(-look.x, -look.z), turned)
+        player.camera_node.rotation.x = lerp(pitch, atan2(look.y, Vector2(look.x, look.z).length()), turned)
+    await wait(0.6)
 
 func reload():
     get_tree().paused = false
@@ -164,14 +199,17 @@ func ghost_chase_until_gone(high: bool) -> bool:
 
 # ---------------------------------------------------------------- text & sound
 
-func objective(text: String):
-    player.gui.set_objective(text)
+func objective(text: String, urgent: bool = false):
+    player.gui.set_objective("" if failing else text, urgent)
 
 # Tells him to hide, and once he's inside, to stay there
 func objective_hide(text: String, hide: HideSpot):
-    objective("Stay hidden until it's gone" if player.hide_spot == hide else text)
+    if player.hide_spot == hide:
+        objective("Stay hidden until it's gone")
+    else:
+        objective(text, true)
     hide.player_entered.connect(objective.bind("Stay hidden until it's gone"))
-    hide.player_exited.connect(objective.bind(text))
+    hide.player_exited.connect(objective.bind(text, true))
 
 # The danger is over, so climbing out no longer brings the hint back
 func objective_hide_over(hide: HideSpot):
@@ -182,12 +220,15 @@ func objective_hide_over(hide: HideSpot):
 
 ## Shows a subtitle. With `audio`, plays that clip and keeps the line up while it plays.
 func say(speaker: String, text: String, audio: String = "", volume_db: float = 0.0) -> void:
-    var line := text if speaker == "" else speaker + ": " + text
+    # Without a speaker it's a sound
+    var line := "(" + text + ")" if speaker == "" else speaker + ": " + text
     var duration: float = max(2.0, text.length() * 0.065)
     if audio != "":
         var sound := play_sound(audio, volume_db)
         duration = max(duration, sound.stream.get_length())
-    player.gui.show_subtitle(line, duration)
+    # The scene around him runs on for a moment after he is caught, but nobody hears it any more
+    if not failing:
+        player.gui.show_subtitle(line, duration)
     await wait(duration)
 
 func play_sound(path: String, volume_db: float = 0.0) -> AudioStreamPlayer:
@@ -245,6 +286,55 @@ const ALL_DOORS := ["FrontDoor", "CommonInsideDoorBathroomFirstFloor", "CommonIn
 
 func house_node(path: String) -> Node:
     return game.get_node_or_null("NavigationRegion3D/House/" + path)
+
+# A lamp in Objects/House/Lights.tscn
+func lamp(node_name: String) -> Lamp:
+    return game.get_node("Lights/" + node_name)
+
+func put_out(node_names: Array, out: bool = true):
+    for node_name in node_names:
+        lamp(node_name).out = out
+
+func light_everything():
+    for node in get_tree().get_nodes_in_group("lamps"):
+        node.out = false
+
+func strike_lightning():
+    game.get_node("Lights/Moon").strike()
+
+# The demon looks straight at him, all at once or slowly
+func turn_ghost_to_player(seconds: float = 0.0):
+    var model: Node3D = ghost.get_node("ladymonstermodel")
+    var to_player: Vector3 = player.camera_node.global_position - ghost.global_position
+    var from: float = model.global_rotation.y
+    var to: float = atan2(to_player.x, to_player.z)
+    var turned: float = 0.0
+    while turned < 1.0 and seconds > 0.0:
+        await wait(0.001)
+        turned = min(1.0, turned + get_process_delta_time() / seconds)
+        model.global_rotation.y = lerp_angle(from, to, smoothstep(0.0, 1.0, turned))
+    model.global_rotation.y = to
+
+# Walks Richard a few steps and turns his head to something, while he's frozen.
+# Only sideways, so gravity keeps him on the floor.
+func step_and_look(to: Vector3, look_at: Vector3, seconds: float):
+    var from: Vector3 = player.position
+    var yaw: float = player.rotation.y
+    var pitch: float = player.camera_node.rotation.x
+    var look: Vector3 = look_at - to - Vector3.UP * 1.6
+    var moved: float = 0.0
+    while moved < 1.0:
+        await wait(0.001)
+        moved = min(1.0, moved + get_process_delta_time() / seconds)
+        var progress: float = smoothstep(0.0, 1.0, moved)
+        player.position.x = lerp(from.x, to.x, progress)
+        player.position.z = lerp(from.z, to.z, progress)
+        player.rotation.y = lerp_angle(yaw, atan2(-look.x, -look.z), progress)
+        player.camera_node.rotation.x = lerp(pitch, atan2(look.y, Vector2(look.x, look.z).length()), progress)
+
+func fade_in(seconds: float):
+    var fade: Tween = player.gui.create_tween()
+    fade.tween_property(player.gui.fade_rect, "color:a", 0.0, seconds)
 
 ## Drops a local position onto the first surface below it (floor, table, bed).
 func on_surface(local_position: Vector3) -> Vector3:
@@ -309,6 +399,13 @@ func pick_up_photo(photo: StoryTrigger, seconds: float = 2.5):
     player.frozen = was_frozen
 
 # The demon wearing Christina's shape: a flat glowing drawing, like the flashbacks
+# It hangs over the sink from the start, and only answers when the story gets there
+func hang_mirror():
+    mirror = spawn_prop("bathroom mirror", "box", Vector3(0.7, 0.9, 0.05), Color(0.7, 0.8, 0.85), "Look in the mirror",
+        Locations.BATHROOM_MIRROR + Vector3(0.0, 1.1, 0.0), 90.0)
+    mirror.interactive_area.enabled = false
+    use_scene(mirror, "Mirror")
+
 func make_christina(height: float):
     var figure: Sprite3D = Placeholder.make_cutout(CHRISTINA, height, true)
     figure.name = "Christina"
@@ -318,6 +415,8 @@ func make_christina(height: float):
 func spawn_christina(local_position: Vector3):
     var holder: Node3D = Node3D.new()
     var figure: Sprite3D = make_christina(1.8)
+    # Cold as moonlight, against the yellow walls
+    figure.modulate = Color(0.2, 0.3, 0.42)
     figure.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
     holder.add_child(figure)
     place(holder, local_position)
