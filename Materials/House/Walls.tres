@@ -1,0 +1,17 @@
+[gd_resource type="ShaderMaterial" load_steps=7 format=3]
+
+[ext_resource type="Shader" path="res://Shaders/House/Walls.gdshader" id="1"]
+[ext_resource type="CompressedTexture2DArray" path="res://Textures/House/walls_albedo.jpg" id="2"]
+[ext_resource type="CompressedTexture2DArray" path="res://Textures/House/walls_normal.jpg" id="3"]
+[ext_resource type="CompressedTexture2DArray" path="res://Textures/House/walls_orm.jpg" id="4"]
+[ext_resource type="Texture2D" path="res://Textures/House/stains.jpg" id="5"]
+[ext_resource type="Texture2D" path="res://Textures/House/patterns.png" id="6"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1")
+shader_parameter/walls_albedo = ExtResource("2")
+shader_parameter/walls_normal = ExtResource("3")
+shader_parameter/walls_orm = ExtResource("4")
+shader_parameter/stains = ExtResource("5")
+shader_parameter/patterns = ExtResource("6")

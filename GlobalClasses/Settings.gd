@@ -12,12 +12,14 @@ static var master_volume: float = 1.0   # 0..1
 static var brightness: float = 1.0      # multiplies the scene's own brightness
 static var render_scale: float = 1.0
 static var fog: bool = true
+static var detailed_light: bool = true # shadows from the lamps, and shading in the corners
 static var fullscreen: bool = false
 
 static func load_and_apply():
     # Built-in graphics are too slow for full quality in fullscreen
     if RenderingServer.get_video_adapter_type() == RenderingDevice.DEVICE_TYPE_INTEGRATED_GPU:
         render_scale = 0.75
+        detailed_light = false
 
     var cfg := ConfigFile.new()
     if cfg.load(PATH) == OK:
@@ -26,6 +28,7 @@ static func load_and_apply():
         brightness = cfg.get_value("graphics", "brightness", 1.0)
         render_scale = cfg.get_value("graphics", "render_scale", render_scale)
         fog = cfg.get_value("graphics", "fog", true)
+        detailed_light = cfg.get_value("graphics", "detailed_light", detailed_light)
         fullscreen = cfg.get_value("graphics", "fullscreen", false)
         if fullscreen:
             apply_fullscreen()
@@ -46,5 +49,6 @@ static func save():
     cfg.set_value("graphics", "brightness", brightness)
     cfg.set_value("graphics", "render_scale", render_scale)
     cfg.set_value("graphics", "fog", fog)
+    cfg.set_value("graphics", "detailed_light", detailed_light)
     cfg.set_value("graphics", "fullscreen", fullscreen)
     cfg.save(PATH)

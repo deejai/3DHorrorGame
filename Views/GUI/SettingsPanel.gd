@@ -27,6 +27,10 @@ func _ready():
         func(on):
             Settings.fog = on
             apply_graphics())
+    add_checkbox("Lamp shadows (turn off if the game is slow)", Settings.detailed_light,
+        func(on):
+            Settings.detailed_light = on
+            apply_graphics())
     add_checkbox("Fullscreen", Settings.fullscreen,
         func(on):
             Settings.fullscreen = on

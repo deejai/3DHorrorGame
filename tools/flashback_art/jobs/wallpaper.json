@@ -1,0 +1,4 @@
+[
+ {"name": "wp_damask", "seed": 211, "width": 768, "height": 1024, "prompt": "One single ornate Victorian damask wallpaper motif: a tall symmetrical acanthus leaf ornament with a central flower and curling leaves, drawn as a crisp solid white silhouette with cut-out details on a perfectly plain black background. Mirror symmetrical from left to right. The ornament is centred and does not touch the edges. Flat vector stencil, pure black and pure white only, no grey, no shading, no text, no border."},
+ {"name": "wp_nursery", "seed": 214, "width": 768, "height": 768, "prompt": "One small old-fashioned nursery wallpaper motif from the 1950s: a sitting rabbit between two little flowers under a crescent moon and three stars, drawn as a crisp solid white silhouette with a few cut-out details on a perfectly plain black background. Centred, not touching the edges. Flat stencil, pure black and pure white only, no grey, no shading, no text, no border."}
+]

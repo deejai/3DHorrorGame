@@ -1,0 +1,20 @@
+[gd_resource type="ShaderMaterial" load_steps=6 format=3]
+
+[ext_resource type="Shader" path="res://Shaders/House/Door.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://Textures/House/peeling_wood_albedo.jpg" id="2"]
+[ext_resource type="Texture2D" path="res://Textures/House/peeling_wood_normal.jpg" id="3"]
+[ext_resource type="Texture2D" path="res://Textures/House/peeling_wood_orm.jpg" id="4"]
+[ext_resource type="Texture2D" path="res://Textures/House/stains.jpg" id="5"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1")
+shader_parameter/albedo_texture = ExtResource("2")
+shader_parameter/normal_texture = ExtResource("3")
+shader_parameter/orm_texture = ExtResource("4")
+shader_parameter/stains = ExtResource("5")
+shader_parameter/colour = Color(1.0, 1.0, 1.0, 1)
+shader_parameter/saturation = 0.8
+shader_parameter/across = Vector2(0.842, -0.539)
+shader_parameter/leaf = Vector2(0.89, 2.11)
+shader_parameter/metres = 1.8

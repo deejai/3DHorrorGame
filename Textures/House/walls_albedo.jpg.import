@@ -1,0 +1,27 @@
+[remap]
+
+importer="2d_array_texture"
+type="CompressedTexture2DArray"
+uid="uid://2mw7tr6s7i1u"
+path.s3tc="res://.godot/imported/walls_albedo.jpg-e22dbfe01c5e6fe6ac7debc6c066c38f.s3tc.ctexarray"
+metadata={
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
+}
+
+[deps]
+
+source_file="res://Textures/House/walls_albedo.jpg"
+dest_files=["res://.godot/imported/walls_albedo.jpg-e22dbfe01c5e6fe6ac7debc6c066c38f.s3tc.ctexarray"]
+
+[params]
+
+compress/mode=2
+compress/high_quality=false
+compress/lossy_quality=0.7
+compress/hdr_compression=1
+compress/channel_pack=0
+mipmaps/generate=true
+mipmaps/limit=-1
+slices/horizontal=1
+slices/vertical=6

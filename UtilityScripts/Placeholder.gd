@@ -68,7 +68,7 @@ static func make_cutout(path: String, height: float, glowing: bool = false):
     figure.alpha_cut = SpriteBase3D.ALPHA_CUT_OPAQUE_PREPASS
     figure.shaded = not glowing
     if glowing:
-        figure.modulate = Color(0.55, 0.55, 0.55)
+        figure.modulate = Color(0.26, 0.26, 0.26)
     return figure
 
 ## Adds an InteractiveArea sized to the placeholder so the player's grab ray can hit it.

@@ -30,6 +30,9 @@ func _ready():
 func apply_graphics():
     environment.adjustment_brightness = scene_brightness * Settings.brightness
     environment.volumetric_fog_enabled = Settings.fog
+    environment.ssao_enabled = Settings.detailed_light
+    environment.ssil_enabled = Settings.detailed_light
+    get_tree().call_group("lamps", "apply_graphics")
     get_viewport().scaling_3d_scale = Settings.render_scale
 
 func _on_go_upstairs_trigger_entered():

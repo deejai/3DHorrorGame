@@ -93,6 +93,8 @@ Placeholders: anything without real art is built by `UtilityScripts/Placeholder.
 - `Objects/Doors/`: `DoorAssembly` (open/close/lock, key check, story controls), `DoorNavLink` (makes the ghost open the door), `OpenDoorInteractiveArea`.
 - `Objects/StoryProps/`: the props the story spawns. `Objects/Attic/`: the attic. All but `AtticLadder.tscn` were first built by the scripts in `tools/prop_builders/`; running those again overwrites edits made in the editor.
 - `tools/flashback_art/`: how the flashback pictures are made, with the portraits that keep the six faces the same. Read its README before making or changing one.
+- `Objects/House/Lights.tscn`: the moon and every lamp in the house. `Objects/Lamps/`: the lamps (`Lamp.gd` flickers them, and makes them falter when the demon is near), built by `tools/prop_builders/makelamps.gd`.
+- `Shaders/House/`: `Walls` (one material for every inside wall; it works out which room it faces, see below), `Worn` (floors and ceilings), `Door` (sunk panels on the flat door models). Their settings are in `Materials/House/*.tres`, their scans in `Textures/House/` (made by `tools/house_textures/`, all CC0).
 - `Objects/House/`, `Objects/HouseholdObjects/`: the house and its props. `Objects/InventoryItems/`: `InventoryItem` base class, keys, hatchet.
 - `Triggers/`: `StoryTrigger` (the polaroid; the director spawns one for each photo), the old `Cutscenes/Cutscene.gd`, `TraversalTrigger` (ambience intensity).
 - `Views/`: main menu, intro (voicemail with subtitles), credits, inventory GUI, `Flashback/FlashbackPlayer.gd`.
@@ -108,11 +110,15 @@ Placeholders: anything without real art is built by `UtilityScripts/Placeholder.
 
 **Hiding.** `HideSpot.interact()` toggles hiding. Hidden players can't move, have no collision, and are invisible to the ghost, unless it watched them climb in (within 0.75 s), in which case it walks over and catches them.
 
-**Camera flash.** **F** or right mouse, needs the `camera` item, 3 s cooldown. Stuns the ghost if it's within 7 m and roughly in front of the camera; a stunned ghost flees to `flee_point_local` and despawns. `HeldCamera` shows the camera in Richard's hand; its light is red during the cooldown and green when it's ready.
+**Camera flash.** **F** or right mouse, needs the `camera` item, 3 s cooldown. Stuns the ghost if it's within 7 m and roughly in front of the camera; a stunned ghost flees to `flee_point_local` and despawns. The flash also lights up the room for a moment. `HeldCamera` shows the camera in Richard's hand; its light is red during the cooldown and green when it's ready.
 
 **Ghost.** Vision is a ~140° cone with a line-of-sight raycast; it loses the player after 5 s without sight, searches for 8 s, then emits `search_finished`. Catching needs a clear line to the player, so it can't happen through a wall or a closed door, and emits `caught_player` → `StoryDirector.fail()`. `despawn()` moves the node underground and switches its collision shape off; without that the physics body stays behind as an invisible obstacle. Door traversal through `DoorNavLink` is unchanged.
 
 **Flashbacks.** Most scenes were recorded one actor at a time, so `Story/Flashbacks.gd` assembles them line by line from slices of the takes (`[speaker, text, clip, from, to]`). Lines nobody has recorded yet (Christina, the Officer) are subtitle-only. The Hicks scenes are pre-mixed tracks with timed subtitles.
+
+**Light.** The rooms are lit by lamps you can see, plus one moon that comes in through the windows. Every light that reaches a wall needs `shadow_enabled`, or it shines straight through into the next room. The night itself is the environment in `Game.tscn` (fill light, corner shading, fog, glow). `Settings.detailed_light` (off by default on built-in graphics) turns off lamp shadows and corner shading; the moon keeps its shadow. A new lamp belongs in `Lights.tscn` with a visible source.
+
+**Walls.** `Walls.gdshader` picks paper, paint, tiles or panelling per room from the position of the wall (`room_at()`), in the house's own coordinates. Change a room's colour in `Materials/House/Walls.tres`. If a wall moves, update the room limits in `room_at()`; if the house moves in `Game.tscn`, update `house_origin`.
 
 ## Input actions
 
