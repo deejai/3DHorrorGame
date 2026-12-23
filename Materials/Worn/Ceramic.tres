@@ -1,0 +1,27 @@
+[gd_resource type="StandardMaterial3D" load_steps=5 format=3]
+
+[ext_resource type="Texture2D" path="res://Textures/House/painted_albedo.jpg" id="1_6wmab"]
+[ext_resource type="Texture2D" path="res://Materials/Worn/film.png" id="2_0smrx"]
+[ext_resource type="Texture2D" path="res://Textures/House/painted_normal.jpg" id="3_h2rtn"]
+[ext_resource type="Texture2D" path="res://Materials/Worn/smudges.jpg" id="4_63h0i"]
+
+[resource]
+resource_name = "Ceramic"
+albedo_color = Color(0.858824, 0.835294, 0.760784, 1)
+albedo_texture = ExtResource("1_6wmab")
+roughness = 0.4
+roughness_texture = ExtResource("4_63h0i")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_scale = 0.06
+normal_texture = ExtResource("3_h2rtn")
+detail_enabled = true
+detail_blend_mode = 3
+detail_uv_layer = 1
+detail_albedo = ExtResource("2_0smrx")
+uv1_scale = Vector3(1.25, 1.25, 1.25)
+uv1_triplanar = true
+uv1_triplanar_sharpness = 4.0
+uv2_scale = Vector3(1.11111, 1.11111, 1.11111)
+uv2_triplanar = true
+uv2_triplanar_sharpness = 4.0

@@ -1,0 +1,27 @@
+[gd_resource type="StandardMaterial3D" load_steps=5 format=3]
+
+[ext_resource type="Texture2D" path="res://Materials/Worn/peeling_white.jpg" id="1_qexmb"]
+[ext_resource type="Texture2D" path="res://Materials/Worn/grime.png" id="2_kcnfv"]
+[ext_resource type="Texture2D" path="res://Textures/House/peeling_wood_normal.jpg" id="3_chp6g"]
+[ext_resource type="Texture2D" path="res://Textures/House/peeling_wood_orm.jpg" id="4_srpan"]
+
+[resource]
+resource_name = "WindowFrame"
+albedo_color = Color(0.878431, 0.854902, 0.796078, 1)
+albedo_texture = ExtResource("1_qexmb")
+roughness = 0.9
+roughness_texture = ExtResource("4_srpan")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_scale = 0.8
+normal_texture = ExtResource("3_chp6g")
+detail_enabled = true
+detail_blend_mode = 3
+detail_uv_layer = 1
+detail_albedo = ExtResource("2_kcnfv")
+uv1_scale = Vector3(1.25, 1.25, 1.25)
+uv1_triplanar = true
+uv1_triplanar_sharpness = 4.0
+uv2_scale = Vector3(0.666667, 0.666667, 0.666667)
+uv2_triplanar = true
+uv2_triplanar_sharpness = 4.0

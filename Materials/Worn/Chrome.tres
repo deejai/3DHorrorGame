@@ -1,0 +1,28 @@
+[gd_resource type="StandardMaterial3D" load_steps=5 format=3]
+
+[ext_resource type="Texture2D" path="res://Textures/House/metal_albedo.jpg" id="1_ckwau"]
+[ext_resource type="Texture2D" path="res://Materials/Worn/grime.png" id="2_wfq7f"]
+[ext_resource type="Texture2D" path="res://Textures/House/metal_normal.jpg" id="3_0gwj8"]
+[ext_resource type="Texture2D" path="res://Materials/Worn/smudges.jpg" id="4_vmy0a"]
+
+[resource]
+resource_name = "Chrome"
+albedo_color = Color(0.72549, 0.705882, 0.666667, 1)
+albedo_texture = ExtResource("1_ckwau")
+metallic = 0.9
+roughness = 0.6
+roughness_texture = ExtResource("4_vmy0a")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_scale = 0.15
+normal_texture = ExtResource("3_0gwj8")
+detail_enabled = true
+detail_blend_mode = 3
+detail_uv_layer = 1
+detail_albedo = ExtResource("2_wfq7f")
+uv1_scale = Vector3(2.5, 2.5, 2.5)
+uv1_triplanar = true
+uv1_triplanar_sharpness = 4.0
+uv2_scale = Vector3(2, 2, 2)
+uv2_triplanar = true
+uv2_triplanar_sharpness = 4.0

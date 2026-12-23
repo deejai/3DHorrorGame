@@ -180,6 +180,11 @@ func bake_human_map():
     for child in region.get_node("House").get_children():
         if child is DoorAssembly or child.is_queued_for_deletion():
             child.remove_from_group("walking_bot_map")
+        elif child.has_node("Scenery"):
+            # Trees and weeds are only there to look at, and there are far too many of them
+            for part in child.get_children():
+                if part.name != "Scenery":
+                    part.add_to_group("walking_bot_map")
         else:
             child.add_to_group("walking_bot_map")
     var mesh: NavigationMesh = region.navigation_mesh.duplicate()

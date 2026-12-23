@@ -1,0 +1,28 @@
+[gd_resource type="StandardMaterial3D" load_steps=5 format=3]
+
+[ext_resource type="Texture2D" path="res://Textures/House/painted_albedo.jpg" id="1_bybp6"]
+[ext_resource type="Texture2D" path="res://Materials/Worn/rust.png" id="2_2yxcm"]
+[ext_resource type="Texture2D" path="res://Textures/House/painted_normal.jpg" id="3_h1eqp"]
+[ext_resource type="Texture2D" path="res://Materials/Worn/smudges.jpg" id="4_xuee3"]
+
+[resource]
+resource_name = "BlackIron"
+albedo_color = Color(0.184314, 0.172549, 0.164706, 1)
+albedo_texture = ExtResource("1_bybp6")
+metallic = 0.3
+roughness = 0.8
+roughness_texture = ExtResource("4_xuee3")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_scale = 0.6
+normal_texture = ExtResource("3_h1eqp")
+detail_enabled = true
+detail_blend_mode = 3
+detail_uv_layer = 1
+detail_albedo = ExtResource("2_2yxcm")
+uv1_scale = Vector3(2, 2, 2)
+uv1_triplanar = true
+uv1_triplanar_sharpness = 4.0
+uv2_scale = Vector3(1.25, 1.25, 1.25)
+uv2_triplanar = true
+uv2_triplanar_sharpness = 4.0

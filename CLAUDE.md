@@ -96,7 +96,7 @@ Placeholders: anything without real art is built by `UtilityScripts/Placeholder.
 - `Objects/House/Lights.tscn`: the moon and every lamp in the house. `Objects/Lamps/`: the lamps (`Lamp.gd` flickers them, and makes them falter when the demon is near), built by `tools/prop_builders/makelamps.gd`.
 - `Objects/House/Trim.tscn`: window and door casings, skirting, balusters, and the boards that hide the joints of the house model, built by `tools/prop_builders/maketrim.gd`.
 - `Shaders/House/`: `Walls` (one material for every inside wall; it works out which room it faces, see below), `Worn` (floors and ceilings), `Door` (sunk panels on the flat door models). Their settings are in `Materials/House/*.tres`, their scans in `Textures/House/` (made by `tools/house_textures/`, all CC0).
-- `Objects/House/`, `Objects/HouseholdObjects/`: the house and its props. `Objects/InventoryItems/`: `InventoryItem` base class, keys, hatchet.
+- `Objects/House/`, `Objects/HouseholdObjects/`: the house and its props. The furniture's worn materials are surface overrides in each `X.tscn`, set by `tools/prop_builders/wear.gd` (shared ones in `Materials/Worn/`); meshes that came broken are replaced by a small `.res` beside the object (`mend.gd`). `Objects/InventoryItems/`: `InventoryItem` base class, keys, hatchet.
 - `Triggers/`: `StoryTrigger` (the polaroid; the director spawns one for each photo), the old `Cutscenes/Cutscene.gd`, `TraversalTrigger` (ambience intensity).
 - `Views/`: main menu, intro (voicemail with subtitles), credits, inventory GUI, `Flashback/FlashbackPlayer.gd`.
 - `tests/`: the headless playthrough.
