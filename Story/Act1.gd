@@ -96,13 +96,23 @@ func place_heart_key():
     GameStateTracker.flags["heart_key"] = true
     GameStateTracker.save_game_state()
 
-# Once he's in the room, the keys no longer matter
-func look_around():
-    var inside: PlayerTrigger = d.spawn_trigger("kids room", Locations.KIDS_ROOM, Vector3(3.0, 2.0, 5.5))
+# Once he's in the room, how to get in no longer matters
+func objective_inside(place: Vector3, size: Vector3, old_word: String, text: String):
+    var beat: String = d.current_beat
+    var inside: PlayerTrigger = d.spawn_trigger("inside", place, size)
     await d.wait_for_trigger(inside)
     d.remove(inside)
-    if d.current_beat == "kids_room" and "keys" in d.player.gui.objective_label.text:
-        d.objective("Look around the room")
+    if d.current_beat == beat and old_word in d.player.gui.objective_label.text:
+        d.objective(text)
+
+# It waits until she comes through the door
+func shout_at_the_demon():
+    await d.ghost.saw_player
+    if d.current_beat != "kids_room":
+        return
+
+    d.say("Richard", "Get the fuck away from me!")
+    d.play_clip("res://Audio/Voice/Richard/__raw/screams_and_exclamations_1.mp3", 46.1, 48.0)
 
 func set_initial_locks():
     d.hang_mirror()
@@ -200,6 +210,7 @@ func keys_and_camera() -> void:
     # Steps 3/4: keys on the living room table, the hatchet (crowbar on the
     # board) opens the boarded-up laundry room, the camera is inside.
     d.objective("Get into the laundry room")
+    objective_inside(Locations.LAUNDRY_ROOM, Vector3(2.0, 2.0, 1.2), "Get into", "Search the laundry room")
     var camera := d.spawn_item("camera", "Polaroid Camera", Vector3(0.16, 0.12, 0.1),
         Color(0.2, 0.2, 0.22), Locations.LAUNDRY_SHELF)
     d.use_model(camera, d.house_node("Polaroid Camera"))
@@ -242,8 +253,12 @@ func kids_room() -> void:
     if d.door("CommonInsideDoorKidsRoom").locked and not d.player.has_item("set_of_keys"):
         d.objective("Find the keys in the living room")
         await d.wait_for_item("set_of_keys")
-    d.objective("Use the keys on the locked bedroom upstairs")
-    look_around()
+    if d.door("CommonInsideDoorKidsRoom").locked:
+        d.objective("Use the keys on the locked bedroom upstairs")
+    else:
+        d.objective("Search the child's bedroom upstairs")
+    # Well inside the walls, because the stairs are right behind one of them
+    objective_inside(Locations.KIDS_ROOM + Vector3.LEFT * 0.9, Vector3(2.6, 2.0, 6.0), "upstairs", "Look around the room")
     var bear := d.spawn_prop("teddy bear", "sphere", Vector3(0.25, 0.3, 0.25), Color(0.55, 0.35, 0.2), "Pick up the bear",
         Locations.KIDS_CRIB)
     d.use_scene(bear, "TeddyBear")
@@ -265,8 +280,8 @@ func kids_room() -> void:
     # It comes up the stairs, so there's time to hear it, turn round and raise the camera
     d.ghost.spawn_at(Locations.FRONT_DOOR_INSIDE + Vector3.UP * 0.3)
     d.objective("It's coming up the stairs! Flash it with the camera [F] when you see it", true)
-    d.say("Richard", "Get the fuck away from me!")
-    d.play_clip("res://Audio/Voice/Richard/__raw/screams_and_exclamations_1.mp3", 46.1, 48.0)
+    d.objective_after_flash("")
+    shout_at_the_demon()
     await d.ghost_chase_until_gone(true)
     d.set_heartbeat(false)
     d.objective("")

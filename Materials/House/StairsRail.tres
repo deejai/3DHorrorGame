@@ -4,6 +4,6 @@
 [ext_resource type="Texture2D" path="res://3D_Imports/House/horror_single_family_home_v3_gutted_1_stairs_railing_support_003_ROUGH.png" id="2"]
 
 [resource]
-albedo_color = Color(0.72, 0.64, 0.53, 1)
+albedo_color = Color(0.4, 0.31, 0.23, 1)
 albedo_texture = ExtResource("1")
 roughness_texture = ExtResource("2")

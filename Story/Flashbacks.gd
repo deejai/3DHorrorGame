@@ -37,7 +37,7 @@ const DATA := {
         "image_at": {4: 1},
         "lines": [
             ["Richard", "(singing) Oh, when the saints go marching in...", SAINTS, 0.0, 9.0],
-            ["", "Christina laughs. A silver necklace shines at her throat."],
+            ["", "Christina laughs"],
             ["Christina", "So what do you think?"],
             ["Richard", "About what?", DANCE, 0.85, 2.1],
             ["Christina", "You gonna tell your boss that it's time for Richard Mulligan to be the new VP of Sales?"],

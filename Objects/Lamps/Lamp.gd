@@ -8,13 +8,14 @@ enum Flicker {STEADY, CANDLE, FAILING, TELEVISION}
 
 @export var flicker: Flicker = Flicker.STEADY
 @export var swing_angle: float = 0.0 # degrees, for a bulb on a cord
-@export var seen_from_afar: bool = false # a street lamp, lit from any distance even on weak graphics
+@export var seen_from_afar: bool = false # the street lamp and the porch light, lit from any distance even on weak graphics
 @export var light: Light3D
 @export var glowing_parts: Array[MeshInstance3D]
 
 @onready var full_energy: float = light.light_energy
 @onready var full_reach: float = light.distance_fade_begin
 @onready var full_fade: float = light.distance_fade_length
+@onready var full_glint: float = light.light_specular
 
 # On weak graphics only the lamps close by are lit
 const SHORT_REACH: float = 5.0
@@ -47,6 +48,8 @@ func apply_graphics():
     var all_the_way: bool = Settings.detailed_light or seen_from_afar
     light.distance_fade_begin = full_reach if all_the_way else SHORT_REACH
     light.distance_fade_length = full_fade if all_the_way else SHORT_FADE
+    # Without shadows its glint shows on the walls and ceilings of other rooms
+    light.light_specular = full_glint if Settings.detailed_light else 0.0
 
 func _process(delta):
     time_elapsed += delta

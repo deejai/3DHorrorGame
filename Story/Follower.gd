@@ -6,7 +6,7 @@ class_name Follower
 ## A drawn cut-out until there's a character model.
 
 const SPEED: float = 2.6
-const KEEP_DISTANCE: float = 1.3
+const KEEP_DISTANCE: float = 1.9
 
 var nav_agent: NavigationAgent3D
 
@@ -23,8 +23,8 @@ static func create() -> Follower:
     var figure: Sprite3D = Placeholder.make_cutout("res://Images/flashbacks/madeline_figure.png", 1.68, true)
     figure.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
     # She's flat, so right in front of his eyes she would only be a huge face
-    figure.visibility_range_begin = 1.1
-    figure.visibility_range_begin_margin = 0.25
+    figure.visibility_range_begin = 1.3
+    figure.visibility_range_begin_margin = 0.15
     figure.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
     follower.add_child(figure)
     follower.nav_agent = NavigationAgent3D.new()

@@ -10,6 +10,7 @@ const BEATS := ["rage", "fake_family", "attic", "escape", "ending"]
 
 var d: StoryDirector
 var cabinet_layer: int = 1
+var ladder: AtticLadder = null
 
 # Short enough that d.wait() always comes back on the very next frame
 const ONE_FRAME: float = 0.001
@@ -37,7 +38,7 @@ func restore(id: String):
         "rage":
             d.door("CommonInsideDoorSecondFloorBathroom").unlock()
         "attic":
-            spawn_ladder().set_open()
+            ladder = spawn_ladder()
 
 # ---------------------------------------------------------------- beats
 
@@ -140,14 +141,15 @@ func fake_family() -> void:
 
 func attic() -> void:
     # Step 14: the attic cord, the murdered Hicks, Madeline tied to a chair.
-    d.play_sound("res://Audio/sfx/unlock_door.ogg")
+    d.say("", "Something creaks above the hallway")
+    await d.play_clip(StoryDirector.FIRST_ENCOUNTER_CUES, 20.3, 21.3)
     d.objective("Find what creaked above the hallway")
     # The cord hangs from the hall ceiling down to eye level
     var cord: StoryProp = StoryProp.create("attic cord", "cylinder", Vector3(0.03, 0.9, 0.03), Color(0.8, 0.75, 0.6),
         "Pull the attic cord")
     d.use_scene(cord, "AtticCord")
     d.place(cord, d.ceiling_above(Locations.ATTIC_CORD) + Vector3.DOWN * 1.2, 0.0, false)
-    var ladder: AtticLadder = spawn_ladder()
+    ladder = spawn_ladder()
     await cord.interacted
     d.remove(cord)
     # The ladder creaks down (a door creak from the cue track) and hits the floor
@@ -181,9 +183,14 @@ func attic() -> void:
 
 func escape() -> void:
     # Step 15: run out of the house with Madeline.
-    d.player.teleport(Locations.UPSTAIRS_HALL + Vector3.UP * 0.8, 180.0)
+    # He has pushed the ladder up again, so nothing follows them down
+    ladder.close()
+    d.play_stream(SynthSounds.slam(), -8.0)
+    # He looks at her first, or nobody would know that she's with him
+    d.player.teleport(Locations.UPSTAIRS_HALL + Vector3.UP * 0.8, 0.0)
+    d.player.frozen = true
     var madeline := Follower.create()
-    d.place(madeline, Locations.UPSTAIRS_HALL + Vector3(0.6, 0.0, 0.6))
+    d.place(madeline, Locations.UPSTAIRS_HALL + Vector3(0.0, 0.0, -2.1))
     d.door("FrontDoor").unlock()
     d.door("FrontDoor").set_open(true)
     # The fenced backyard is a dead end
@@ -191,7 +198,6 @@ func escape() -> void:
     d.door("GlassWindowDoor").lock()
     # The house is dark, except for the porch lamp behind the open front door. She is waiting there.
     d.put_out(["StairsBulb", "LandingCandles", "LivingRoomLamp", "DiningBulb", "KitchenTube", "MasterLamp", "WardrobeCandles"])
-    d.objective("Get Madeline out of the house!", true)
     d.play_music("res://Audio/Music/halloweenish-theme.mp3")
     d.set_heartbeat(true)
     d.ghost.flee_point_local = Locations.KITCHEN_DOOR_INSIDE
@@ -201,6 +207,10 @@ func escape() -> void:
     var yard := d.spawn_trigger("front yard escape", Locations.FRONT_YARD, Vector3(10.0, 3.0, 2.0))
     # He may get past her sooner than she expects
     wait_in_the_doorway(yard)
+    await d.say("Richard", "Stay right behind me.")
+    await d.step_and_look(Locations.UPSTAIRS_HALL, Vector3(-0.9, 1.6, 2.6), 0.8)
+    d.player.frozen = false
+    d.objective("Get Madeline out of the house!", true)
     await d.wait_for_trigger(yard)
     d.remove(yard)
     d.play_music("res://Audio/Music/life-is-strange-ish-theme.mp3")
@@ -212,9 +222,13 @@ func wait_in_the_doorway(yard: PlayerTrigger):
     await d.wait_for_trigger(halfway)
     d.remove(halfway)
     d.strike_lightning()
-    d.play_stream(SynthSounds.screech(), 0.0)
-    d.objective("Flash it with the camera [F] and run!", true)
-    if d.ghost.active:
+    # He may have flashed her from the stairs already
+    if d.ghost.mode in [Ghost.Mode.STUNNED, Ghost.Mode.FLEE]:
+        await d.ghost.fled
+    elif d.ghost.active:
+        d.play_stream(SynthSounds.screech(), 0.0)
+        d.objective("Flash it with the camera [F] and run!", true)
+        d.objective_after_flash("Run!")
         await d.ghost_chase_until_gone(true)
     if not is_instance_valid(yard):
         return
@@ -226,6 +240,7 @@ func wait_in_the_doorway(yard: PlayerTrigger):
 
 func ending() -> void:
     d.objective("")
+    d.player.frozen = true
     # Black, so the house doesn't come back for a moment after the last picture
     await d.player.gui.fade_to_black(0.6).finished
     await d.flashback("ENDING")

@@ -10,6 +10,7 @@ signal arrived            # finished a walk_to
 signal saw_player
 signal lost_player        # no vision for LOSE_PLAYER_TIME while chasing
 signal caught_player
+signal stunned
 signal fled               # finished fleeing after a stun and despawned
 signal search_finished    # gave up searching after losing the player
 
@@ -310,6 +311,7 @@ func stun():
     mode = Mode.STUNNED
     mode_time_left = STUN_TIME
     play_voice(SynthSounds.screech())
+    stunned.emit()
 
 ## Runs to the flee point (set by the story, defaults to the front door) and vanishes.
 var flee_point_local: Vector3 = Vector3(0, 0, 4.0)

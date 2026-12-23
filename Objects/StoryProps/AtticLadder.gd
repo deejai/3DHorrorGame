@@ -36,9 +36,8 @@ func _process(delta):
 func open():
     opening = true
 
-# For resuming after the player has already pulled it down
-func set_open():
-    time_open = OPEN_TIME
+func close():
+    time_open = 0.0
     update_ladder()
 
 func update_ladder():

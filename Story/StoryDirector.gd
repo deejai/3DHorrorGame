@@ -202,6 +202,13 @@ func ghost_chase_until_gone(high: bool) -> bool:
 func objective(text: String, urgent: bool = false):
     player.gui.set_objective("" if failing else text, urgent)
 
+# The order to flash her is done as soon as he has
+func objective_after_flash(text: String):
+    var order: String = player.gui.objective_label.text
+    await ghost.stunned
+    if player.gui.objective_label.text == order:
+        objective(text, text != "")
+
 # Tells him to hide, and once he's inside, to stay there
 func objective_hide(text: String, hide: HideSpot):
     if player.hide_spot == hide:

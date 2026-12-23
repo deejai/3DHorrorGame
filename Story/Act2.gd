@@ -75,7 +75,7 @@ func restore(id: String):
         "backyard":
             pass
         "laundry_photo":
-            d.give_placeholder_item("necklace", "Christina's Necklace", Color(0.75, 0.77, 0.8))
+            d.give_placeholder_item("necklace", "Christina's necklace", Color(0.75, 0.77, 0.8))
             d.use_scene(d.player.inventory_items["necklace"], "Necklace")
             d.player.use_item("mystery_key")
             spawn_offering_box()
@@ -234,6 +234,7 @@ func family_photos() -> void:
 func mirror() -> void:
     # Step 9: every door slams. Christina looks out of the bathroom mirror, then
     # it's the demon, the glass breaks and the office opens across the hall.
+    d.objective("")
     for name in StoryDirector.ALL_DOORS:
         d.door(name).set_open(name == "CommonInsideDoorSecondFloorBathroom")
     d.play_stream(SynthSounds.slam(), 4.0)
@@ -243,6 +244,8 @@ func mirror() -> void:
     mirror_prop.interactive_area.enabled = true
     await mirror_prop.interacted
     d.objective("")
+    # Or he could back out of the room and miss it
+    d.player.frozen = true
     mirror_prop.interactive_area.enabled = false
     # She stands behind Richard in the glass, then her eyes light up
     mirror_prop.add_child(reflection_of_christina())
@@ -255,12 +258,11 @@ func mirror() -> void:
 
     # Jumpscare: the demon's face in the glass, a flash, the mirror breaks
     d.player.gui.flash_screen()
-    # Back a step if he's right up against the glass, or it would appear behind him. The flash hides it.
-    if d.player.position.x < -3.2:
-        d.player.teleport(Locations.UPSTAIRS_BATHROOM + Vector3(0.7, 0.8, -0.2), 90.0)
-        # Until the next physics step it would still bump into where he stood
-        await d.get_tree().physics_frame
-        await d.get_tree().physics_frame
+    # Back a step and facing the glass, or it would appear behind him. The flash hides it.
+    d.player.teleport(Locations.UPSTAIRS_BATHROOM + Vector3(0.7, 0.8, -0.2), 90.0)
+    # Until the next physics step it would still bump into where he stood
+    await d.get_tree().physics_frame
+    await d.get_tree().physics_frame
     d.ghost.spawn_at(Locations.BATHROOM_MIRROR + Vector3(0.9, 0.3, 0.0))
     d.ghost.can_catch = false
     d.ghost.linger(0.0)
@@ -278,6 +280,7 @@ func mirror() -> void:
     d.remove(mirror_prop)
     spawn_broken_mirror()
     await d.wait(0.5)
+    d.player.frozen = false
     d.fade_in(0.3)
 
     await d.wait(1.2)
@@ -292,6 +295,7 @@ func office() -> void:
     d.objective("Look in the office")
     var photo: StoryTrigger = d.spawn_polaroid("office desk", Locations.OFFICE_DESK, "plan")
     await photo.interacted
+    d.objective("")
     await d.pick_up_photo(photo)
     await d.flashback("G")
 
@@ -365,10 +369,11 @@ func laundry_photo() -> void:
     await d.pick_up_photo(photo)
     await d.flashback("I")
     await open_offering_box()
-    var necklace: InventoryItem = d.spawn_item("necklace", "Christina's Necklace", Vector3(0.12, 0.02, 0.12), Color(0.75, 0.77, 0.8),
+    var necklace: InventoryItem = d.spawn_item("necklace", "Christina's necklace", Vector3(0.12, 0.02, 0.12), Color(0.75, 0.77, 0.8),
         Locations.LAUNDRY_ROOM)
     d.use_scene(necklace, "Necklace")
     necklace.position = offering_box.position + Vector3.UP * 0.07
     d.objective("Take Christina's necklace")
     await d.wait_for_item("necklace")
+    d.objective("")
     await d.say("Richard", "She never took this off.")

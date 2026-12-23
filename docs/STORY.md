@@ -42,7 +42,7 @@ This drops the four unrecorded placeholders: happy family, accident (already in 
 
 **Office: no key.** After the third photo every door slams, except the upstairs bathroom. The mirror breaks, and the office door, across the hall, creaks open by itself.
 
-**Necklace: the turning point into Act 3.** Christina wears it in the dance picture. The Hicks took it from the car for the ritual, and it lies in a locked box beside the laundry polaroid (their offering box; the heart-shaped key on the dining table opens it). Richard taking it back is what sets off the demon's rage.
+**Necklace: the turning point into Act 3.** The framed photo in the house shows her wearing it. The Hicks took it from the car for the ritual, and it lies in a locked box beside the laundry polaroid (their offering box; the heart-shaped key on the dining table opens it). Richard taking it back is what sets off the demon's rage.
 
 **Monologue (step 5), about 15 s.** Ambience goes MIN, WITH_BASS, MAX. After the last line the front door creaks open, then slams when Richard reaches it.
 

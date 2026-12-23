@@ -127,20 +127,37 @@ func mirror(broken):
         var q = QuadMesh.new(); q.size = Vector2(0.6, 0.8)
         add("Glass", q, glass, Vector3(0, 0.45, 0.012))
     else:
-        # What's left of the glass, still stuck in the frame
-        var shards = [[[-0.3, 0.05], [-0.05, 0.05], [-0.22, 0.24]], [[-0.3, 0.05], [-0.22, 0.24], [-0.3, 0.47]], [[-0.05, 0.05], [0.12, 0.05], [0.02, 0.17]],
-            [[0.3, 0.05], [0.3, 0.36], [0.17, 0.05]], [[0.3, 0.36], [0.3, 0.62], [0.19, 0.44]], [[-0.3, 0.85], [-0.3, 0.6], [-0.13, 0.85]],
-            [[-0.13, 0.85], [-0.02, 0.68], [0.08, 0.85]], [[0.3, 0.85], [0.08, 0.85], [0.21, 0.66]]]
-        for s in shards:
-            var a = ArrayMesh.new(); var arr = []; arr.resize(Mesh.ARRAY_MAX)
-            var tilt = 0.004 + 0.003 * (shards.find(s) % 3)
-            var v = PackedVector3Array(); for p in s: v.append(Vector3(p[0], p[1], 0.008 + tilt * (1 if s.find(p) == 1 else 0)))
-            var n = (v[2] - v[0]).cross(v[1] - v[0]).normalized()
-            if n.z < 0: v = PackedVector3Array([v[0], v[2], v[1]]); n = -n
-            arr[Mesh.ARRAY_VERTEX] = v; arr[Mesh.ARRAY_NORMAL] = PackedVector3Array([n, n, n])
-            a.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr); a.surface_set_material(0, glass)
-            var i = MeshInstance3D.new(); i.name = "Shard"; i.mesh = a; prop.add_child(i, true); i.owner = prop
+        shards()
     save(prop.name + ".tscn")
+
+# What's left of the glass: cracks run out from where it was hit, and most of the pieces in the middle have fallen out.
+# Every piece sits a little crooked, so each one mirrors another bit of the room.
+func shards():
+    var glass = mat("shards", Color(0.6, 0.66, 0.68), 0.06, 0.8); glass.specular_mode = BaseMaterial3D.SPECULAR_DISABLED; glass.cull_mode = BaseMaterial3D.CULL_DISABLED
+    var edge = mat("edges", Color(0.62, 0.74, 0.72), 0.3); edge.cull_mode = BaseMaterial3D.CULL_DISABLED
+    var rng = RandomNumberGenerator.new(); rng.seed = 11
+    var hit = Vector2(0.04, 0.5); var pane = PackedVector2Array([Vector2(-0.3, 0.05), Vector2(0.3, 0.05), Vector2(0.3, 0.85), Vector2(-0.3, 0.85)]); var rays = []
+    for k in 14:
+        var hole = rng.randf_range(0.07, 0.2); rays.append([TAU * (k + rng.randf_range(-0.32, 0.32)) / 14.0, hole, hole + rng.randf_range(0.07, 0.17)])
+    var faces = SurfaceTool.new(); faces.begin(Mesh.PRIMITIVE_TRIANGLES); var lines = SurfaceTool.new(); lines.begin(Mesh.PRIMITIVE_TRIANGLES)
+    for k in 14:
+        var one = rays[k]; var two = rays[(k + 1) % 14]
+        for ring in 2:
+            if ring == 0 and rng.randf() < 0.6: continue
+            var near = 1 + ring; var piece = PackedVector2Array([hit + Vector2.from_angle(one[0]) * one[near], hit + Vector2.from_angle(two[0]) * two[near]])
+            piece.append(hit + Vector2.from_angle(two[0]) * (two[2] if ring == 0 else 2.0)); piece.append(hit + Vector2.from_angle(one[0]) * (one[2] if ring == 0 else 2.0))
+            for cut in Geometry2D.intersect_polygons(piece, pane):
+                for part in Geometry2D.offset_polygon(cut, -0.0012):
+                    var lean = Vector2(rng.randf_range(-0.09, 0.09), rng.randf_range(-0.09, 0.09)); var n = Vector3(lean.x, lean.y, 1.0).normalized(); var middle = Vector2.ZERO; var v = []
+                    for q in part: middle += q / part.size()
+                    for q in part: v.append(Vector3(q.x, q.y, 0.014 - (q - middle).dot(lean) * 0.35))
+                    for t in range(1, v.size() - 1):
+                        for corner in [v[0], v[t], v[t + 1]]: faces.set_normal(n); faces.add_vertex(corner)
+                    for t in v.size():
+                        var from = v[t]; var to = v[(t + 1) % v.size()]; var side = (to - from).cross(Vector3.BACK).normalized() * 0.0016
+                        for corner in [from, to, to + side, from, to + side, from + side]: lines.set_normal(n); lines.add_vertex(corner + Vector3(0, 0, 0.0008))
+    var mesh = faces.commit(); lines.commit(mesh); mesh.surface_set_material(0, glass); mesh.surface_set_material(1, edge)
+    var i = MeshInstance3D.new(); i.name = "Shards"; i.mesh = mesh; prop.add_child(i, true); i.owner = prop
 
 func necklace():
     start("Necklace")

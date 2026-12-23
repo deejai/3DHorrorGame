@@ -117,10 +117,13 @@ func _process(delta):
     update_hiding_prompt(delta)
 
 func update_objective(delta):
-    notice_time_left = max(0.0, notice_time_left - delta)
-    var announcing: bool = objective_label.text != "" and (objective_urgent or notice_time_left > 0.0)
+    # It waits while he looks at a photo
+    var waiting: bool = objective_label.text == "" or photo_rect.visible
+    if not waiting:
+        notice_time_left = max(0.0, notice_time_left - delta)
+    var announcing: bool = not waiting and (objective_urgent or notice_time_left > 0.0)
     fade(notice, 1.0 if announcing else 0.0, 2.5 * delta)
-    fade(objective_label, 0.0 if announcing or objective_label.text == "" else 1.0, 2.5 * delta)
+    fade(objective_label, 0.0 if announcing or waiting else 1.0, 2.5 * delta)
     objective_shade.modulate.a = objective_label.modulate.a
 
     # The line under an urgent one beats like a heart

@@ -27,7 +27,7 @@ const FRIDGE_FRONT := Vector3(0.55, 0.0, -4.0)
 const LAUNDRY_ROOM := Vector3(-3.6, 0.0, -1.4)
 const OFFERING_BOX := Vector3(-4.65, 0.0, -1.3) # against the wall under the window, beside the photo
 const OFFERING_BOX_YAW := 90.0
-const LAUNDRY_SHELF := Vector3(-4.0, 0.0, -0.9)
+const LAUNDRY_SHELF := Vector3(-4.3, 0.0, -0.45)
 
 # Upstairs
 const UPSTAIRS_HALL := Vector3(-0.8, UP, -0.9)
