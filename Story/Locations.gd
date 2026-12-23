@@ -38,12 +38,12 @@ const MASTER_PICTURE := Vector3(2.95, UP, 4.55) # on the writing desk
 const MASTER_POLAROID := Vector3(2.95, UP, 4.5) # on the writing desk
 const KIDS_ROOM := Vector3(-2.6, UP, 1.6)
 const KIDS_CRIB := Vector3(-2.27, UP, 0.35) # against the wall
-const KIDS_HIDE := Vector3(-4.55, UP, 1.65) # against the outside wall
+const KIDS_HIDE := Vector3(-4.58, UP, 0.36) # against the outside wall, clear of the window
 const KIDS_BED_POLAROID := Vector3(-2.4, UP, 3.1)
 const OFFICE_DESK := Vector3(4.4, UP, -3.55) # beside the TV
 const UPSTAIRS_BATHROOM := Vector3(-3.6, UP, -4.1) # the middle of the floor between the door, the sink and the tub
 const BATHROOM_MIRROR := Vector3(-4.88, UP, -4.37) # on the wall above the sink
-const BATHROOM_CABINET: Vector3 = Vector3(-3.75, UP, -4.7) # under the window
+const BATHROOM_CABINET: Vector3 = Vector3(-3.5, UP, -4.7) # under the window, clear of the sink
 const BATHROOM_BARRICADE: Vector3 = Vector3(-2.75, UP, -4.08) # against the door
 const ATTIC_CORD := Vector3(-0.9, UP, -2.85) # the open end of the landing, clear of the doors
 

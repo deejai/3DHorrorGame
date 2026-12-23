@@ -77,7 +77,7 @@ func tube():
 
 func porch_light():
     start("PorchLight", Lamp.Flicker.FAILING); var iron = scan("metal", Color(0.07, 0.065, 0.06), 6.0, 0.5); var b = BoxMesh.new(); b.size = Vector3(0.1, 0.16, 0.02); part("Plate", b, iron, Vector3(0, 0, 0.01)); part("Arm", tin(0.009, 0.009, 0.13, 8), iron, Vector3(0, 0.05, 0.08), Vector3(90, 0, 0))
-    part("Hood", tin(0.085, 0.025, 0.05, 6), iron, Vector3(0, 0.045, 0.14)); part("Glass", tin(0.045, 0.06, 0.12, 6), glow(Color(1.0, 0.6, 0.26), 2.4), Vector3(0, -0.045, 0.14)); part("Bottom", tin(0.03, 0.05, 0.015, 6), iron, Vector3(0, -0.112, 0.14))
+    part("Hood", tin(0.085, 0.025, 0.05, 6), iron, Vector3(0, 0.045, 0.14)).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; part("Glass", tin(0.045, 0.06, 0.12, 6), glow(Color(1.0, 0.6, 0.26), 2.4), Vector3(0, -0.045, 0.14)); part("Bottom", tin(0.03, 0.05, 0.015, 6), iron, Vector3(0, -0.112, 0.14)).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
     shine(Vector3(0, -0.05, 0.24), Color(1.0, 0.62, 0.3), 1.6, 6.5, 2.0); save("PorchLight")
 
 func television():      # sits on the glass of the old TV in the kids' room

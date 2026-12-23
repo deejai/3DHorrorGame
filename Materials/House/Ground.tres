@@ -1,0 +1,22 @@
+[gd_resource type="ShaderMaterial" load_steps=9 format=3]
+
+[ext_resource type="Shader" path="res://Shaders/House/Ground.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://Textures/House/leaves_albedo.jpg" id="2"]
+[ext_resource type="Texture2D" path="res://Textures/House/leaves_normal.jpg" id="3"]
+[ext_resource type="Texture2D" path="res://Textures/House/lawn_albedo.jpg" id="4"]
+[ext_resource type="Texture2D" path="res://Textures/House/lawn_normal.jpg" id="5"]
+[ext_resource type="Texture2D" path="res://Textures/House/mud_albedo.jpg" id="6"]
+[ext_resource type="Texture2D" path="res://Textures/House/mud_normal.jpg" id="7"]
+[ext_resource type="Texture2D" path="res://Textures/House/stains.jpg" id="8"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1")
+shader_parameter/leaves_albedo = ExtResource("2")
+shader_parameter/leaves_normal = ExtResource("3")
+shader_parameter/lawn_albedo = ExtResource("4")
+shader_parameter/lawn_normal = ExtResource("5")
+shader_parameter/mud_albedo = ExtResource("6")
+shader_parameter/mud_normal = ExtResource("7")
+shader_parameter/stains = ExtResource("8")
+shader_parameter/colour = Color(1.35, 1.25, 1.2, 1)

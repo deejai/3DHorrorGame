@@ -6,7 +6,4 @@
 render_priority = 0
 shader = ExtResource("1_08d1d")
 shader_parameter/albedo = Color(1, 1, 1, 1)
-shader_parameter/use_draw_range = null
-shader_parameter/draw_range_start = null
-shader_parameter/draw_range_end = null
-shader_parameter/texture_albedo = null
+shader_parameter/use_draw_range = false

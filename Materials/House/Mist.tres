@@ -1,0 +1,11 @@
+[gd_resource type="ShaderMaterial" load_steps=3 format=3]
+
+[ext_resource type="Shader" path="res://Shaders/House/Mist.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://Textures/House/stains.jpg" id="2"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1")
+shader_parameter/stains = ExtResource("2")
+shader_parameter/thickness = 0.06
+shader_parameter/colour = Color(0.86, 0.9, 0.95, 1)

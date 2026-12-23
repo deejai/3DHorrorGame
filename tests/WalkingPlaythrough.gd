@@ -241,6 +241,12 @@ func plan():
     path = human_path(goal)
     if reaches(path, goal):
         return
+    # The nearest bit of floor may be on the other side of the wall it hangs on
+    for side in [Vector3.FORWARD, Vector3.BACK, Vector3.LEFT, Vector3.RIGHT]:
+        var around: PackedVector3Array = human_path(goal + side * 0.7)
+        if reaches(around, goal):
+            path = around
+            return
     # Planks may have gone since the last bake. Once per walk is enough.
     if not rebaked:
         rebaked = true
