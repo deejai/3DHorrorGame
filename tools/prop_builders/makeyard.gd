@@ -430,7 +430,7 @@ func wires():
 
 # ---- The street lamp: an arm on the pole, a sodium bulb, and its cone in the fog ----
 func street_lamp():
-    var lamp = Lamp.new(); lamp.name = "StreetLamp"; lamp.flicker = Lamp.Flicker.STEADY; var iron = load(MAT + "Galvanised.tres"); var s = Soup.new(); var head = Vector3(0, 7.15, -2.3)
+    var lamp = Lamp.new(); lamp.name = "StreetLamp"; lamp.flicker = Lamp.Flicker.STEADY; lamp.seen_from_afar = true; var iron = load(MAT + "Galvanised.tres"); var s = Soup.new(); var head = Vector3(0, 7.15, -2.3)
     var mine = func(node): lamp.add_child(node, true); node.owner = lamp; return node
     s.tube([Vector3(0, 6.35, -0.1), Vector3(0, 6.7, -0.5), Vector3(0, 6.98, -1.1), Vector3(0, 7.12, -1.75), Vector3(0, 7.17, -2.1)], [0.03, 0.03, 0.028, 0.028, 0.028], 7)
     s.tube([head + Vector3(0, 0.02, 0.32), head + Vector3(0, 0.03, 0.25), head + Vector3(0, 0.04, 0.05), head + Vector3(0, 0.035, -0.18), head + Vector3(0, 0.02, -0.34)], [0.02, 0.06, 0.12, 0.13, 0.03], 10)

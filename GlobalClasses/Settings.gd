@@ -18,7 +18,7 @@ static var fullscreen: bool = false
 static func load_and_apply():
     # Built-in graphics are too slow for full quality in fullscreen
     if RenderingServer.get_video_adapter_type() == RenderingDevice.DEVICE_TYPE_INTEGRATED_GPU:
-        render_scale = 0.75
+        render_scale = 0.7
         detailed_light = false
         fog = false
 
