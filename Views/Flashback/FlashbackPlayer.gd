@@ -102,6 +102,13 @@ func _ready():
     voice.process_mode = Node.PROCESS_MODE_ALWAYS
     add_child(voice)
 
+    # Without it there is dead silence between the lines, and where nobody has recorded one yet
+    var film: AudioStreamPlayer = AudioStreamPlayer.new()
+    film.stream = SynthSounds.old_film()
+    film.volume_db = -18.0
+    add_child(film)
+    film.play()
+
     line_timer = Timer.new()
     line_timer.one_shot = true
     line_timer.process_mode = Node.PROCESS_MODE_ALWAYS
@@ -162,7 +169,8 @@ func show_image(data: Dictionary, index: int):
     else:
         image_rect.texture = null
         art_note_label.text = "[ART PLACEHOLDER]\n" + data.get("art_note", data.get("title", ""))
-    if image_rect.texture:
+    # The next picture of the same scene carries on from where the first one has got to
+    if image_rect.texture and index == 0:
         image_rect.pivot_offset = get_viewport().get_visible_rect().size / 2.0
         image_rect.scale = Vector2.ONE
         var push := create_tween()
@@ -183,6 +191,8 @@ func play_line(line: Array) -> void:
     if line.size() >= 5 and ResourceLoader.exists(line[2]):
         voice.stream = load(line[2])
         voice.volume_db = Flashbacks.VOLUME.get(line[2], 0.0)
+        if line.size() > 5:
+            voice.volume_db += line[5]
         var from: float = line[3]
         duration = float(line[4]) - from
         voice.play(from)

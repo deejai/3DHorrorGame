@@ -157,8 +157,9 @@ func explore() -> void:
         Color(0.55, 0.42, 0.3), "Look at the photo", Locations.MASTER_PICTURE, 200.0)
     d.use_scene(picture, "PictureFrame")
     await picture.interacted
-    d.remove(picture)
+    picture.interactive_area.enabled = false
     await d.say("Richard", "Christy? What's your picture doing in this house?")
+    d.remove(picture)
     await d.flashback("A")
 
 func first_encounter() -> void:

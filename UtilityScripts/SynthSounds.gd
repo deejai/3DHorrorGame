@@ -131,6 +131,25 @@ static func washer_dryer():
         wav.loop_end = count
         return wav)
 
+# An old film running: a soft hiss, a hum and a few crackles. Loops every 4 s.
+static func old_film():
+    return _cached("old_film", func():
+        var count: int = RATE * 4
+        var samples: PackedFloat32Array = PackedFloat32Array()
+        samples.resize(count)
+        var hiss: float = 0.0
+        var crackle: float = 0.0
+        for i in range(count):
+            hiss += (randf_range(-1.0, 1.0) - hiss) * 0.2
+            crackle *= 0.86
+            if randf() < 0.00025:
+                crackle = randf_range(-1.0, 1.0)
+            samples[i] = hiss * 0.25 + crackle * 0.3 + sin(TAU * 60.0 * i / RATE) * 0.05
+        var wav: AudioStreamWAV = _make(samples)
+        wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
+        wav.loop_end = count
+        return wav)
+
 # Two soft low beats and a rest. Loops. The overtones are for small speakers, which can't play anything below 150 Hz.
 static func heartbeat():
     return _cached("heartbeat", func():

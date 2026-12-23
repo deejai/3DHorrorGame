@@ -310,6 +310,8 @@ func stun():
         return
     mode = Mode.STUNNED
     mode_time_left = STUN_TIME
+    # He can get past her, even in a doorway
+    add_collision_exception_with(Main.game.player)
     play_voice(SynthSounds.screech())
     stunned.emit()
 

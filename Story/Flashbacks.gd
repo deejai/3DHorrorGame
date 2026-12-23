@@ -8,6 +8,7 @@ class_name Flashbacks
 ## so they're assembled line by line from slices of those takes:
 ##   [speaker, text]                      subtitle only (not recorded yet)
 ##   [speaker, text, clip, from, to]      play clip from..to seconds
+##   [speaker, text, clip, from, to, db]  the same, louder or softer than the rest of the take
 ## Christina and the Officer have no recordings yet.
 ## The three Hicks scenes are pre-mixed, so they use "track".
 ##
@@ -106,7 +107,7 @@ const DATA := {
             ["Christina", "Maddy? It's past midnight."],
             ["Madeline", "Mom, I told you I'd be late. Jake's band was playing.", LATE_MADELINE, 6.85, 10.5],
             ["Richard", "Your phone died again?", LATE_RICHARD, 5.3, 6.9],
-            ["Madeline", "Sorry, I forgot to charge it.", LATE_MADELINE, 12.7, 14.6],
+            ["Madeline", "Sorry, I forgot to charge it.", LATE_MADELINE, 12.7, 14.6, -5.0],
             ["Christina", "We were worried sick."],
             ["Madeline", "I know, Mom. I can take care of myself.", LATE_MADELINE, 16.7, 19.5],
             ["Richard", "Just... call next time, okay?", LATE_RICHARD, 14.5, 17.15],
@@ -215,19 +216,21 @@ const DATA := {
         "lines": [
             ["Madeline", "I met the girl from there today after school.", VOICEMAIL, 5.7, 7.9],
             ["Madeline", "Her family is really nice and they invited me to dinner.", VOICEMAIL, 8.1, 10.7],
-            ["", "The family smiles at her. None of them are breathing."],
+            ["", ""],
             ["Madeline", "Interesting, right?", VOICEMAIL, 10.95, 12.2],
-            ["", "Their eyes begin to glow."],
+            ["", ""],
+            ["", ""],
         ],
     },
     "ENDING": {
         "title": "Ending",
         "images": ["res://Images/flashbacks/escape_dark.png",
                    "res://Images/flashbacks/escape.png"],
-        "image_at": {2: 1},
+        "image_at": {3: 1},
         "lines": [
             ["", ""],
-            ["", "Richard and Madeline drive away from Burgundy Street"],
+            ["", ""],
+            ["", ""],
             ["", ""],
             ["", ""],
         ],
@@ -238,8 +241,8 @@ const DATA := {
         "art_note": "Richard pulling the bag off Madeline's head in the attic",
         "lines": [
             ["Richard", "Maddy, it's me, your dad.", CALLING_OUT, 31.1, 32.5],
-            ["", "He pulls the bag away. She's alive."],
-            ["", "Something moves in the dark behind them."],
+            ["", ""],
+            ["", "Slow footsteps behind them", CUES, 22.1, 24.9],
         ],
     },
 }

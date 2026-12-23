@@ -151,6 +151,7 @@ func attic() -> void:
     d.place(cord, d.ceiling_above(Locations.ATTIC_CORD) + Vector3.DOWN * 1.2, 0.0, false)
     ladder = spawn_ladder()
     await cord.interacted
+    d.objective("")
     d.remove(cord)
     # The ladder creaks down (a door creak from the cue track) and hits the floor
     d.player.frozen = true
@@ -171,7 +172,6 @@ func attic() -> void:
     d.player.teleport(Locations.ATTIC_ORIGIN + Vector3(0, 0.9, 3.0), 0.0)
     var fade := d.player.gui.create_tween()
     fade.tween_property(d.player.gui.fade_rect, "color:a", 0.0, 1.0)
-    d.objective("")
     await d.say("Richard", "Oh, fuck.", "res://Audio/Voice/Richard/scared/oh_fuck.mp3", 7.0)
     await d.wait_for_trigger(madeline_trigger)
     # Every flame goes out. She is a shape against the window.

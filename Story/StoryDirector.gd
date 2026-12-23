@@ -312,10 +312,26 @@ func lamp(node_name: String) -> Lamp:
 func put_out(node_names: Array, out: bool = true):
     for node_name in node_names:
         lamp(node_name).out = out
+    dim_reflections()
 
 func light_everything():
     for node in get_tree().get_nodes_in_group("lamps"):
         node.out = false
+    dim_reflections()
+
+const REFLECTION: float = 0.8
+const DARK_REFLECTION: float = 0.1
+
+# The reflections in a room were recorded with its lamps on, and would go on shining without them
+func dim_reflections():
+    for probe in game.get_node("Lights/Reflections").get_children():
+        var room: AABB = AABB(probe.global_position - probe.size / 2.0, probe.size)
+        var lamps: Array = get_tree().get_nodes_in_group("lamps").filter(func(node): return room.has_point(node.global_position))
+        if lamps.is_empty():
+            continue
+
+        var burning: int = lamps.filter(func(node): return not node.out).size()
+        probe.intensity = max(DARK_REFLECTION, REFLECTION * burning / lamps.size())
 
 func strike_lightning():
     game.get_node("Lights/Moon").strike()

@@ -24,6 +24,8 @@ Size: **S** ≈ under a day, **M** ≈ a few days, **L** ≈ a week or more (par
 
 **2026-12-23, fourth round of the critics:** Richard's car stands at the gate. Puddles look like water, the kitchen ceiling is calm, the stairwell and the window openings have clean edges, and the mirror scare holds her face for a second. Sound: every voice in the flashbacks is about equally loud (`Flashbacks.VOLUME`), doors, hiding places, picked-up things and Madeline's steps can be heard, the heartbeat has overtones for small speakers, and the ambience and music fade instead of switching. The levels were measured and calculated; nobody has listened to the result yet. Still silent: the baby in flashback B.
 
+**2026-12-23, fifth round of the critics (films with sound):** a dead lamp no longer leaves its glow on the furniture (`StoryDirector.dim_reflections`), the camera flash covers the whole view up close, the player can get past the stunned demon in a doorway, she is out of sight before she vanishes at the playground, Christina's photo stays on the desk while he asks about it, and the order goes away once the attic cord is pulled. Flashbacks: a quiet old-film sound instead of dead silence, no captions for what the picture already shows, no jump when the picture changes.
+
 ## Critical path
 
 ```

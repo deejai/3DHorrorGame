@@ -237,8 +237,11 @@ func mirror() -> void:
     d.objective("")
     for name in StoryDirector.ALL_DOORS:
         d.door(name).set_open(name == "CommonInsideDoorSecondFloorBathroom")
-    d.play_stream(SynthSounds.slam(), 4.0)
-    await d.say("", "Doors slam all over the house")
+    d.say("", "Doors slam all over the house")
+    for volume_db in [4.0, -4.0, 0.0, -7.0]:
+        d.play_stream(SynthSounds.slam(), volume_db).pitch_scale = randf_range(0.8, 1.2)
+        await d.wait(randf_range(0.15, 0.35))
+    await d.wait(1.0)
     d.objective("Check the upstairs bathroom")
     var mirror_prop: StoryProp = d.mirror
     mirror_prop.interactive_area.enabled = true
@@ -333,7 +336,8 @@ func office() -> void:
     # A few seconds to get out of sight, then it comes out of the kitchen door
     # and searches the playground. It only chases if it actually sees Richard.
     await d.wait(5.0)
-    d.ghost.flee_point_local = Locations.KITCHEN_DOOR_OUTSIDE
+    # Far enough past the corner that he can't see her vanish
+    d.ghost.flee_point_local = Locations.KITCHEN_DOOR_OUTSIDE + Vector3(0.0, 0.0, 1.8)
     d.door("GlassWindowDoor").unlock()
     d.ghost.spawn_at(Locations.KITCHEN_DOOR_INSIDE + Vector3.UP * 0.3)
     await d.ghost_walk(Locations.PLAYGROUND)
