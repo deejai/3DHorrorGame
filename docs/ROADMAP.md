@@ -28,6 +28,8 @@ Size: **S** ≈ under a day, **M** ≈ a few days, **L** ≈ a week or more (par
 
 **2026-12-23, sixth round (a careless player, and the low quality setting):** getting caught, wandering off, the menus and the inventory hold up. With "Shadows and glow" off, table lamps light their rooms again (the pattern of the lampshade, `light_projector`, only works with shadows, so they gave almost no light), and the lamps of the other storey go out, because their light came through the floor (`Lamp.gd`; a lamp seen from both storeys needs `over_the_stairs`).
 
+**2026-12-23, builds to share:** the exports leave out 260 MB of source models nothing in the game uses (`exclude_filter` in `export_presets.cfg`). If a scene starts using something from one of those folders in `3D_Imports/`, take it off that list, or it will be missing from the build only.
+
 ## Critical path
 
 ```
