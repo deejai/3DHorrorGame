@@ -206,6 +206,21 @@ static func scrape():
             s[i] = (low * 1.2 + (slip - 0.5) * 0.5) * slip * minf(t / 0.1, 1.0) * minf((1.8 - t) / 0.3, 1.0) * 0.8
         return _make(s))
 
+# Thunder a few miles off: a slow roll of very low noise with a couple of swells
+static func thunder():
+    return _cached("thunder", func():
+        var s: PackedFloat32Array = PackedFloat32Array()
+        s.resize(int(RATE * 5.5))
+        var low: float = 0.0
+        var lower: float = 0.0
+        for i in range(s.size()):
+            var t: float = float(i) / RATE
+            low += (randf_range(-1.0, 1.0) - low) * 0.035
+            lower += (low - lower) * 0.05
+            var roll: float = exp(-pow((t - 0.7) / 0.5, 2.0)) + 0.7 * exp(-pow((t - 2.1) / 0.8, 2.0)) + 0.35 * exp(-pow((t - 3.7) / 0.9, 2.0))
+            s[i] = (lower * 6.0 + low * 0.7) * roll * minf(t / 0.2, 1.0) * minf((5.5 - t) / 0.8, 1.0)
+        return _make(s))
+
 ## The demon's shriek: a detuned sawtooth wobbling in pitch, with breath noise.
 static func screech() -> AudioStreamWAV:
     return _cached("screech", func():
