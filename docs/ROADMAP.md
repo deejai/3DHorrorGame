@@ -26,6 +26,8 @@ Size: **S** ≈ under a day, **M** ≈ a few days, **L** ≈ a week or more (par
 
 **2026-12-23, fifth round of the critics (films with sound):** a dead lamp no longer leaves its glow on the furniture (`StoryDirector.dim_reflections`), the camera flash covers the whole view up close, the player can get past the stunned demon in a doorway, she is out of sight before she vanishes at the playground, Christina's photo stays on the desk while he asks about it, and the order goes away once the attic cord is pulled. Flashbacks: a quiet old-film sound instead of dead silence, no captions for what the picture already shows, no jump when the picture changes.
 
+**2026-12-23, sixth round (a careless player, and the low quality setting):** getting caught, wandering off, the menus and the inventory hold up. With "Shadows and glow" off, table lamps light their rooms again (the pattern of the lampshade, `light_projector`, only works with shadows, so they gave almost no light), and the lamps of the other storey go out, because their light came through the floor (`Lamp.gd`; a lamp seen from both storeys needs `over_the_stairs`).
+
 ## Critical path
 
 ```

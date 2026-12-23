@@ -9,6 +9,7 @@ enum Flicker {STEADY, CANDLE, FAILING, TELEVISION}
 @export var flicker: Flicker = Flicker.STEADY
 @export var swing_angle: float = 0.0 # degrees, for a bulb on a cord
 @export var seen_from_afar: bool = false # the street lamp and the porch light, lit from any distance even on weak graphics
+@export var over_the_stairs: bool = false # seen from both storeys
 @export var light: Light3D
 @export var glowing_parts: Array[MeshInstance3D]
 
@@ -16,10 +17,15 @@ enum Flicker {STEADY, CANDLE, FAILING, TELEVISION}
 @onready var full_reach: float = light.distance_fade_begin
 @onready var full_fade: float = light.distance_fade_length
 @onready var full_glint: float = light.light_specular
+@onready var full_pattern: Texture2D = light.light_projector
 
 # On weak graphics only the lamps close by are lit
 const SHORT_REACH: float = 5.0
 const SHORT_FADE: float = 1.5
+# And without shadows nothing stops their light at the floor, so they go out when he's on the other storey
+const STOREY_FADE_SPEED: float = 2.0
+# A table lamp that has lost the pattern of its shade is too bright at the sides
+const NO_PATTERN_LEVEL: float = 0.6
 const DEMON_DISTANCE: float = 7.0
 # How much every lamp in the house falters when the demon is furious, wherever she is
 static var rage: float = 0.0
@@ -33,6 +39,8 @@ var falter_cd: float = 0.0
 var falter: float = 1.0
 var failing_cd: float = 3.0
 var glow_energy: Array[float] = []
+var storey_level: float = 1.0
+var pattern_level: float = 1.0
 
 func _ready():
     add_to_group("lamps")
@@ -50,6 +58,9 @@ func apply_graphics():
     light.distance_fade_length = full_fade if all_the_way else SHORT_FADE
     # Without shadows its glint shows on the walls and ceilings of other rooms
     light.light_specular = full_glint if Settings.detailed_light else 0.0
+    # The pattern a lampshade throws only works with shadows. Without them the lamp gives next to no light.
+    light.light_projector = full_pattern if Settings.detailed_light else null
+    pattern_level = NO_PATTERN_LEVEL if full_pattern and not Settings.detailed_light else 1.0
 
 func _process(delta):
     time_elapsed += delta
@@ -71,9 +82,18 @@ func _process(delta):
     if out:
         level = 0.0
 
-    light.light_energy = full_energy * level
+    storey_level = move_toward(storey_level, 0.0 if is_a_storey_away() else 1.0, STOREY_FADE_SPEED * delta)
+    light.light_energy = full_energy * level * storey_level * pattern_level
     for i in range(len(glowing_parts)):
         glowing_parts[i].material_override.emission_energy_multiplier = glow_energy[i] * level
+
+func is_a_storey_away():
+    if Settings.detailed_light or seen_from_afar or over_the_stairs or not is_instance_valid(Main.game):
+        return false
+
+    # From the stairs he can already see the landing, but no longer the rooms below
+    var height: float = Main.game.player.position.y
+    return height > 1.6 if position.y < 2.45 else height < 1.0
 
 # How bright the lamp is until the next flicker
 func get_falter():

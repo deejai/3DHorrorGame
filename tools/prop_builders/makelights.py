@@ -35,7 +35,7 @@ script = ExtResource("Moon")
 
 [node name="Thunder" type="AudioStreamPlayer" parent="Moon"]
 '''
-for n,k,p,y in L: s+=f'\n[node name="{n}" parent="." instance=ExtResource("{k}")]\ntransform = {T(p,y)}\n'
+for n,k,p,y in L: s+=f'\n[node name="{n}" parent="." instance=ExtResource("{k}")]\ntransform = {T(p,y)}\n'+('over_the_stairs = true\n' if n=='StairsBulb' else '')
 # what mirrors, taps and polished wood reflect: one picture per room, taken when the house loads
 PROBES=[('GroundFloor',(1.6,1.2,1.35),(6.7,2.5,7.2)),('Kitchen',(0,1.2,-3.6),(9.9,2.5,2.85)),('Laundry',(-3.3,1.2,-1.2),(3.2,2.5,2.1)),('BathroomDown',(-3.3,1.2,1.5),(3.2,2.5,3.4)),('Kids',(-3.3,3.7,1.5),(3.2,2.5,6.8)),('Master',(2.4,3.7,1.5),(5.1,2.5,6.9)),('Landing',(-0.9,3.7,-3.4),(3.0,2.5,3.0)),('Stairs',(-0.92,3.7,0.75),(1.5,2.5,5.2)),('Office',(2.8,3.7,-3.45),(4.4,2.5,3.1)),('BathroomUp',(-3.7,3.7,-3.4),(2.5,2.5,3.1))]
 s+='\n[node name="Reflections" type="Node3D" parent="."]\n'
