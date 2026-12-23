@@ -25,16 +25,16 @@ func _init():
             board(n + "Post", o[0], side, a - WIDTH, a, low, top, 0.024, m); board(n + "Post", o[0], side, b, b + WIDTH, low, top, 0.024, m)
             board(n + "Head", o[0], side, a - WIDTH - 0.02, b + WIDTH + 0.02, top, top + WIDTH + 0.01, 0.032, m)
             board(n + "Sill", o[0], side, a - WIDTH - 0.04, b + WIDTH + 0.04, low - 0.035, low, 0.075, m); board(n + "Apron", o[0], side, a - WIDTH, b + WIDTH, low - 0.035 - 0.07, low - 0.035, 0.02, m)
+            lining(n, o[0], side, o[1], o[2], o[3], o[4], m)
     for d in DOORS:
         for side in ["Inside", "Outside"]:
             var m = load("res://Materials/House/Trim%s.tres" % side); var n = "%sDoor%s" % [side, d[0].capitalize()]; var a = d[1] + 0.012; var b = d[2] - 0.012; var top = d[3] - 0.012
             board(n + "Post", d[0], side, a - WIDTH, a, 0.0, top, 0.024, m); board(n + "Post", d[0], side, b, b + WIDTH, 0.0, top, 0.024, m); board(n + "Head", d[0], side, a - WIDTH - 0.02, b + WIDTH + 0.02, top, top + WIDTH + 0.01, 0.032, m)
             lining(n, d[0], side, d[1], d[2], 0.0, d[3], m)
-    for side in ["Inside", "Outside"]: lining(side + "BathroomWindow", "back", side, -4.021, -3.211, 3.425, 4.115, load("res://Materials/House/Trim%s.tres" % side))
     var dark = load("res://Materials/House/TrimInside.tres"); var pale = load("res://Materials/House/OldWhitePaint.tres")
     skirting(dark)
     # The upstairs wall over the foot of the stairs hung past the corner below it, and the two walls met in an open crack
-    block("StairsCorner", Vector3(-1.68, 2.402, 3.262), Vector3(-0.07, 4.9, 3.45), load("res://Materials/House/Walls.tres")); block("StairsCornerCeiling", Vector3(-1.69, 2.3975, 3.255), Vector3(-0.06, 2.404, 3.51), load("res://Materials/House/Ceiling.tres")); block("StairsJoint", Vector3(-1.685, 2.36, -1.1), Vector3(-1.66, 2.48, 3.262), dark)
+    block("StairsCorner", Vector3(-1.68, 2.402, 3.262), Vector3(-0.07, 4.9, 3.45), load("res://Materials/House/Walls.tres")); block("StairsCornerCeiling", Vector3(-1.69, 2.3975, 3.255), Vector3(-0.06, 2.404, 3.51), load("res://Materials/House/Ceiling.tres")); block("StairsJoint", Vector3(-1.685, 2.36, -1.1), Vector3(-1.66, 2.505, 3.262), dark); block("StairsJoint", Vector3(-1.685, 2.385, 3.243), Vector3(-0.07, 2.505, 3.264), dark)
     # The office's wall to the landing stops 13 mm short of the back wall, and light came through the slot
     block("OfficeCorner", Vector3(0.68, 2.5, -4.935), Vector3(0.712, 4.9, -4.895), load("res://Materials/House/Walls.tres"))
     # Stairs: a tread is 0.15 high and 0.272 deep, two balusters on each, up to the underside of the rail
@@ -60,6 +60,7 @@ func lining(n, wall, side, a, b, low, top, m):
         var near = Vector3(one[0], one[2], from); var far = Vector3(one[1], one[3], to)
         if wall == "back": near = Vector3(one[0], one[2], -to); far = Vector3(one[1], one[3], -from)
         if wall == "right": near = Vector3(from, one[2], one[0]); far = Vector3(to, one[3], one[1])
+        if wall == "left": near = Vector3(-to, one[2], one[0]); far = Vector3(-from, one[3], one[1])
         block(n + "Lining", near, far, m)
 
 func block(n, from, to, m):

@@ -64,12 +64,16 @@ func trigger_event(event: TriggeredEvent, node_to_free: Node3D = null):
         match event:
             TriggeredEvent.INTRO_CALL_MADDY_1:
                 AudioManager.get_node("GlobalSoundClips/MaddyCalm2").play()
+                Main.game.player.gui.show_subtitle("Richard: Maddy?", 2.0)
             TriggeredEvent.INTRO_CALL_MADDY_2:
                 AudioManager.get_node("GlobalSoundClips/MadelineCalm2").play()
+                Main.game.player.gui.show_subtitle("Richard: Madeline?", 2.0)
             TriggeredEvent.INTRO_CALL_MADDY_3:
                 AudioManager.get_node("GlobalSoundClips/MaddySharp").play()
+                Main.game.player.gui.show_subtitle("Richard: Maddy!", 2.0)
             TriggeredEvent.INTRO_CALL_MADDY_4:
                 AudioManager.get_node("GlobalSoundClips/MadelineSharp").play()
+                Main.game.player.gui.show_subtitle("Richard: Madeline!", 2.0)
                 if not Main.debug:
                     Main.game.player.speed = Main.game.player.DEFAULT_SPEED
 

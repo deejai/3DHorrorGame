@@ -27,6 +27,7 @@ var interact_cd: float = 0.0
 
 var being_traversed_by_npc: bool = false
 
+const NEARLY_SHUT: float = 0.04 # when it falls into the frame
 const SHAKE_ANGLE: float = 0.07
 var shake: float = 0.0
 
@@ -47,6 +48,8 @@ func _process(delta):
     interact_cd = max(0.0, interact_cd - delta)
 
     if being_traversed_by_npc:
+        if state == State.CLOSED:
+            creak(-8.0)
         state = State.OPENED
         if open_progress < 1.0:
             in_motion = true
@@ -70,6 +73,8 @@ func _process(delta):
                     open_progress = 0.0
                     in_motion = false
                 else:
+                    if open_progress > NEARLY_SHUT and updated_progress <= NEARLY_SHUT:
+                        play_from_door(SynthSounds.door_bang(), -22.0, 1.2)
                     open_progress = updated_progress
 
                 if open_progress < 0.3:
@@ -98,6 +103,11 @@ func openclose():
     else:
         in_motion = true
         state = State.OPENED if state == State.CLOSED else State.CLOSED
+        if state == State.OPENED:
+            creak(-16.0)
+
+func creak(volume_db: float):
+    play_from_door(SynthSounds.floor_creak(), volume_db, randf_range(0.5, 0.62))
 
 func get_prompt():
     if state == State.OPENED:

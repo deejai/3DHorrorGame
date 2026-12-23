@@ -12,6 +12,7 @@ uniform sampler2D stains : filter_linear_mipmap_anisotropic, repeat_enable;
 
 uniform vec3 colour : source_color = vec3(1.0);
 uniform float bumps : hint_range(0.0, 3.0) = 1.2;
+uniform vec3 water_shine : source_color = vec3(0.13, 0.16, 0.24);
 uniform float damp : hint_range(0.0, 1.0) = 0.5; // how much the bare ground shines
 
 varying vec2 place;
@@ -54,7 +55,8 @@ void fragment() {
 	albedo *= colour * (1.0 + 0.25 * middle + 0.2 * big) * mix(1.0, 0.55, wet);
 
 	ALBEDO = clamp(albedo, 0.0, 1.0);
-	ROUGHNESS = mix(mix(0.92, 0.5, wet), 0.07, water);
+	ROUGHNESS = mix(mix(0.92, 0.5, wet), 0.12, water);
+	EMISSION = water_shine * water * mix(0.03, 1.0, pow(1.0 - clamp(dot(normalize(NORMAL), VIEW), 0.0, 1.0), 4.0)); // the same as on the street
 	SPECULAR = 0.4;
 	vec3 n = normalize(facing);
 	NORMAL = normalize((VIEW_MATRIX * vec4(normalize(vec3(bump.x, 0.0, -bump.y) + n), 0.0)).xyz);

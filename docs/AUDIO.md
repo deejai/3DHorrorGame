@@ -55,6 +55,8 @@ Lines that were recorded but unused before 2026-12-21. The game now uses the fir
 
 Music in use: `parasite-eve-ish-calm-buildup` (main menu), `tense-chase-music` (car). Unused: `ambient-horror-vibe`, `halloweenish-theme`, `life-is-strange-ish-theme`.
 
+`paper_ripping.wav` and `police_radio.wav` in `Audio/Placeholders/` are stand-ins for flashbacks C and E, made by `tools/sound_effects/make.py`. The recordings differ a lot in loudness; a new one needs a line in `Flashbacks.VOLUME` that brings it to about -18 LUFS.
+
 ## Crash scene subtitle times
 
 Measured times, now used by flashback `H` in `Story/Flashbacks.gd`:

@@ -19,6 +19,9 @@ const FLASH_TIME: float = 0.75
 var flash_time_left: float = 0.0
 var lightning_cd: float = 5.0
 
+const MUSIC_FADE_SPEED: float = 25.0
+var leaving: bool = false
+
 func _ready():
     Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
     AudioManager.ambience_player.stop()
@@ -36,6 +39,9 @@ func _ready():
     buttons[0].grab_focus()
 
 func _process(delta):
+    if leaving:
+        $AudioStreamPlayer.volume_db -= MUSIC_FADE_SPEED * delta
+
     erase_cd = max(0.0, erase_cd - delta)
 
     lightning_cd = max(0.0, lightning_cd - delta)
@@ -79,6 +85,7 @@ func leave_to(scene: PackedScene):
 
     for button in buttons:
         button.disabled = true
+    leaving = true
     Settings.save()
     Main.transition_node.transition_to(scene)
 

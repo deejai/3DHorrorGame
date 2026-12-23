@@ -7,8 +7,11 @@ class_name Follower
 
 const SPEED: float = 2.6
 const KEEP_DISTANCE: float = 1.9
+const STEP_TIME: float = 0.42
 
 var nav_agent: NavigationAgent3D
+var steps: AudioStreamPlayer3D
+var step_cd: float = 0.0
 
 static func create() -> Follower:
     var follower := Follower.new()
@@ -31,6 +34,11 @@ static func create() -> Follower:
     follower.nav_agent.path_desired_distance = 0.3
     follower.nav_agent.target_desired_distance = KEEP_DISTANCE
     follower.add_child(follower.nav_agent)
+    # So he can hear that she's still behind him
+    follower.steps = AudioStreamPlayer3D.new()
+    follower.steps.unit_size = 4.0
+    follower.steps.volume_db = -6.0
+    follower.add_child(follower.steps)
     # Don't block the player in doorways
     follower.collision_layer = 0
     follower.collision_mask = 1
@@ -52,3 +60,14 @@ func _physics_process(delta):
     if global_position.distance_to(player.global_position) > 8.0:
         global_position = player.global_position - player.global_transform.basis.z * -1.0
     move_and_slide()
+    update_footsteps(delta)
+
+func update_footsteps(delta):
+    step_cd = max(0.0, step_cd - delta)
+    if step_cd > 0.0 or Vector2(velocity.x, velocity.z).length() < 0.2:
+        return
+
+    step_cd = STEP_TIME
+    steps.stream = SynthSounds.footstep(FloorType.at(position))
+    steps.pitch_scale = randf_range(1.3, 1.6)
+    steps.play()

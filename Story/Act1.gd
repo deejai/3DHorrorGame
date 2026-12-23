@@ -74,7 +74,8 @@ func keys_node() -> InventoryItem:
 func start_washer_dryer():
     washer_dryer = AudioStreamPlayer3D.new()
     washer_dryer.stream = SynthSounds.washer_dryer()
-    washer_dryer.unit_size = 4.0
+    # Only a murmur upstairs, or it would cover her footsteps
+    washer_dryer.unit_size = 1.5
     d.place(washer_dryer, Locations.LAUNDRY_ROOM)
     washer_dryer.play()
 
@@ -112,7 +113,7 @@ func shout_at_the_demon():
         return
 
     d.say("Richard", "Get the fuck away from me!")
-    d.play_clip("res://Audio/Voice/Richard/__raw/screams_and_exclamations_1.mp3", 46.1, 48.0)
+    d.play_clip("res://Audio/Voice/Richard/__raw/screams_and_exclamations_1.mp3", 46.1, 48.0, -4.0)
 
 func set_initial_locks():
     d.hang_mirror()
@@ -243,7 +244,7 @@ func monologue() -> void:
     d.door("FrontDoor").lock()
     d.objective("")
     ambience.set_mode(AmbiencePlayer.Mode.MIN)
-    await d.say("Richard", "I gotta get the fuck outta here!", "res://Audio/Voice/Richard/scared/i_gotta_get_the_fuck_outta_here.mp3")
+    await d.say("Richard", "I gotta get the fuck outta here!", "res://Audio/Voice/Richard/scared/i_gotta_get_the_fuck_outta_here.mp3", 4.0)
 
 func kids_room() -> void:
     # Step 6: the keys open Peggy's room. Maddy's bear, taken from Christina's

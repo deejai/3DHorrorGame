@@ -37,7 +37,7 @@ const LOOKS: Dictionary = {
     "steel": {"from": "metal", "metres": 0.5, "rough": 1.0, "bumps": 0.6, "metal": 0.8, "dirt": "grime", "dirt_metres": 0.8},
     "chrome": {"from": "metal", "metres": 0.4, "rough": 0.6, "smudges": true, "bumps": 0.15, "metal": 0.9, "dirt": "grime", "dirt_metres": 0.5},
     "glass": {"from": "painted", "metres": 0.4, "rough": 0.25, "smudges": true, "bumps": 0.0, "dirt": "film", "dirt_metres": 0.3},
-    "screen": {"from": "painted", "metres": 0.5, "rough": 0.3, "smudges": true, "bumps": 0.0, "metal": 0.35, "shine": 0.8, "dirt": "dust", "dirt_metres": 0.7, "pale": true},
+    "screen": {"from": "painted", "metres": 0.5, "rough": 0.3, "smudges": true, "bumps": 0.0, "metal": 0.35, "shine": 0.8, "dirt": "film", "dirt_metres": 1.6},
     "shower_glass": {"from": "painted", "albedo": WORN + "limescale.png", "metres": 0.8, "rough": 0.2, "smudges": true, "bumps": 0.0, "dirt": "", "outside": true},
     "iron": {"from": "painted", "metres": 0.5, "rough": 0.8, "smudges": true, "bumps": 0.6, "metal": 0.3, "dirt": "rust", "dirt_metres": 0.8},
 }
@@ -387,14 +387,14 @@ const OBJECTS: Dictionary = {
         "WindowFrame.002_BM_Custom_Material": "WindowFrame",
         "Window_material": "WindowFrame",
         "Sill_material": "WindowFrame",
-        "Blind_plastic_material": ["plastic", "a89f8a", {"dirt": "drips"}],
+        "Blind_plastic_material": ["cloth", "8f7f5c", {"metres": 0.3, "dirt": "drips"}],
         "Plastic_Handle_material": "Brass",
     },
     "Windows/LargeWindowWithBlinds": {
         "WindowFrame#0": "WindowFrame",
         "Window_material": "WindowFrame",
         "Sill_material": "WindowFrame",
-        "Blind_plastic_material": ["plastic", "a89f8a", {"dirt": "drips"}],
+        "Blind_plastic_material": ["cloth", "8f7f5c", {"metres": 0.3, "dirt": "drips"}],
         "Plastic_Handle_material": "Brass",
     },
     "Windows/LaundryRoomWindow": {

@@ -56,6 +56,7 @@ func add_closet_glow():
 func interact():
     var player: Player = Main.game.player
     show_from_inside(not occupied)
+    Main.game.director.play_stream(SynthSounds.floor_creak(), -8.0)
     if occupied:
         occupied = false
         player.exit_hiding()

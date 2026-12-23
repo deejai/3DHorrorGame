@@ -131,7 +131,7 @@ static func washer_dryer():
         wav.loop_end = count
         return wav)
 
-# Two soft low beats and a rest. Loops.
+# Two soft low beats and a rest. Loops. The overtones are for small speakers, which can't play anything below 150 Hz.
 static func heartbeat():
     return _cached("heartbeat", func():
         var count: int = int(RATE * 0.95)
@@ -139,10 +139,12 @@ static func heartbeat():
         samples.resize(count)
         for i in range(count):
             var t: float = float(i) / RATE
-            samples[i] = sin(TAU * 52.0 * t) * exp(-t * 22.0) * minf(t / 0.008, 1.0) * 0.9
+            var beat: float = sin(TAU * 52.0 * t) + (0.5 * sin(TAU * 104.0 * t) + 0.4 * sin(TAU * 208.0 * t)) * exp(-t * 6.0)
+            samples[i] = beat * exp(-t * 22.0) * minf(t / 0.008, 1.0) * 0.9
             if t > 0.28:
                 var t2: float = t - 0.28
-                samples[i] += sin(TAU * 46.0 * t2) * exp(-t2 * 20.0) * minf(t2 / 0.008, 1.0) * 0.65
+                beat = sin(TAU * 46.0 * t2) + (0.5 * sin(TAU * 92.0 * t2) + 0.4 * sin(TAU * 184.0 * t2)) * exp(-t2 * 6.0)
+                samples[i] += beat * exp(-t2 * 20.0) * minf(t2 / 0.008, 1.0) * 0.65
         var wav: AudioStreamWAV = _make(samples)
         wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
         wav.loop_end = count

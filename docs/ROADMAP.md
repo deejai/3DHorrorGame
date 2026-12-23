@@ -22,6 +22,8 @@ Size: **S** ≈ under a day, **M** ≈ a few days, **L** ≈ a week or more (par
 
 **2026-12-23, third round of the critics:** Madeline can be seen at the start of the escape (Richard has pushed the attic ladder up), the front door no longer cuts through the demon, flashing her early in the escape counts, and orders disappear once they are carried out. The broken mirror and the yard's shards look like glass. Richard's car from the last picture is parked at the gate (`car()` in `makeyard.gd`).
 
+**2026-12-23, fourth round of the critics:** Richard's car stands at the gate. Puddles look like water, the kitchen ceiling is calm, the stairwell and the window openings have clean edges, and the mirror scare holds her face for a second. Sound: every voice in the flashbacks is about equally loud (`Flashbacks.VOLUME`), doors, hiding places, picked-up things and Madeline's steps can be heard, the heartbeat has overtones for small speakers, and the ambience and music fade instead of switching. The levels were measured and calculated; nobody has listened to the result yet. Still silent: the baby in flashback B.
+
 ## Critical path
 
 ```

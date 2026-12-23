@@ -73,7 +73,7 @@ light = .16 + .22 * np.exp(-far * 1.2) + sky * (.16 + .55 * np.exp(-(far / .6) *
 light = ndimage.gaussian_filter(light, 1.6)      # old glass
 grime = clouds(rng, M, 26, 5); grime = ramp(grime, .38, .75); drip = ndimage.gaussian_filter(rng.random((M, M)), (46, 1.3), mode="wrap"); drip = ramp((drip - drip.min()) / np.ptp(drip), .58, .85)
 corner = ramp(np.minimum(np.abs(x), np.abs(y)) + (grime - .5) * .10, .13, .0) * .45 + ramp(r + (grime - .5) * .12, .80, 1.04) * .8       # dirt collects along the bars and the frame
-light *= 1 - np.clip(corner + grime * .32 + drip * .28, 0, .93)
+light *= 1 - np.clip(corner + grime * .32 + drip * .05, 0, .93)
 fleck = ndimage.gaussian_filter((rng.random((M, M)) > .9985) * rng.random((M, M)) ** 2, 1.0); light *= 1 - np.clip(fleck * 5, 0, .6)
 crack = Image.new("L", (M, M))
 p = [(300, 512), (318, 455), (352, 420), (366, 366), (410, 330), (428, 286), (512, 262)]; d = ImageDraw.Draw(crack); d.line(p, fill=255, width=2); d.line([(366, 366), (330, 330), (322, 296)], fill=200, width=1); d.line([(410, 330), (440, 372), (490, 380)], fill=200, width=1)

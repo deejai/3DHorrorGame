@@ -257,7 +257,7 @@ func mirror() -> void:
     await d.wait(1.1)
 
     # Jumpscare: the demon's face in the glass, a flash, the mirror breaks
-    d.player.gui.flash_screen()
+    d.player.gui.flash_screen(0.15)
     # Back a step and facing the glass, or it would appear behind him. The flash hides it.
     d.player.teleport(Locations.UPSTAIRS_BATHROOM + Vector3(0.7, 0.8, -0.2), 90.0)
     # Until the next physics step it would still bump into where he stood
@@ -271,8 +271,8 @@ func mirror() -> void:
     d.ghost.scream(1.0)
     d.play_stream(SynthSounds.glass_smash(), 2.0)
     d.play_stream(SynthSounds.screech(), -6.0)
-    d.play_sound("res://Audio/Voice/Richard/scared/quick_scream.mp3")
-    await d.wait(1.0)
+    d.play_sound("res://Audio/Voice/Richard/scared/quick_scream.mp3", 8.0)
+    await d.wait(1.2)
     # She is gone between one blink and the next
     await d.player.gui.fade_to_black(0.05).finished
     d.ghost.scream(0.0)
@@ -318,7 +318,7 @@ func office() -> void:
     d.put_out(["OfficeLamp"], false)
     d.player.frozen = false
     d.play_stream(SynthSounds.glass_smash(), 0.0)
-    d.play_sound("res://Audio/Voice/Richard/scared/uagh.mp3")
+    d.play_sound("res://Audio/Voice/Richard/scared/uagh.mp3", 8.0)
     d.player.teleport(Locations.BELOW_OFFICE_WINDOW + Vector3.UP * 0.8, 0.0) # facing the playground
     break_office_window()
     await d.wait(2.6)

@@ -286,11 +286,11 @@ func set_hiding(on: bool):
     prompt_label.position.y = HIDING_PROMPT_HEIGHT if on else PROMPT_HEIGHT
     hiding_prompt_time_left = HIDING_PROMPT_TIME
 
-func flash_screen():
+func flash_screen(seconds: float = 0.6):
     flash_rect.visible = true
     flash_rect.color.a = 1.0
     var tween := create_tween()
-    tween.tween_property(flash_rect, "color:a", 0.0, 0.6)
+    tween.tween_property(flash_rect, "color:a", 0.0, seconds)
     tween.tween_callback(func(): flash_rect.visible = false)
 
 func fade_to_black(duration: float, text: String = "") -> Tween:

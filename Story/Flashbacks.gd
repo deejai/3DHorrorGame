@@ -28,6 +28,20 @@ const DRUNK_MADELINE := VO + "4v drunk dad.wav"
 const VOICEMAIL: String = "res://Audio/Voice/phonecall_no_street.mp3"
 const SAINTS: String = "res://Audio/Voice/Richard/saints_go_marching_in_sing_along.mp3"
 const CALLING_OUT: String = "res://Audio/Voice/Richard/__raw/calling_out_to_maddy.mp3"
+const CUES: String = "res://Audio/Placeholders/firstencountercues.mp3"
+const PAPER: String = "res://Audio/Placeholders/paper_ripping.wav"
+const RADIO: String = "res://Audio/Placeholders/police_radio.wav"
+
+# The takes were recorded at very different levels. This brings every voice to about -18 LUFS.
+const VOLUME: Dictionary = {
+    DANCE: -6.0, LAYOFF: -6.0, BDAY_RICHARD: -6.0, LATE_RICHARD: -6.0,
+    BDAY_MADELINE: 4.0, SAINTS: 4.0, LATE_MADELINE: 6.0,
+    POLICE_RICHARD: -3.0, POLICE_MADELINE: -3.0, DRUNK_RICHARD: -4.0, DRUNK_MADELINE: -1.0,
+    VOICEMAIL: 15.0, CALLING_OUT: -15.0, CUES: 7.0,
+    VO + "Scene - Hicks Devise plan.mp3": -8.0,
+    VO + "Scene - Hicks Car Crash.mp3": -6.0,
+    VO + "Scene - Hicks Summon the Demon.mp3": -6.0,
+}
 
 const DATA := {
     "A": {
@@ -72,7 +86,7 @@ const DATA := {
         "images": ["res://Images/flashbacks/birthday.png"],
         "art_note": "Little Madeline tearing the paper off a dollhouse, Christina and Richard behind her",
         "lines": [
-            ["", "Paper ripping"],
+            ["", "Paper ripping", PAPER, 0.0, 1.9],
             ["Madeline", "Oh my gosh!", BDAY_MADELINE, 0.9, 2.2],
             ["Christina", "Happy birthday, honey!"],
             ["Madeline", "It's the dollhouse!", BDAY_MADELINE, 4.8, 6.25],
@@ -88,7 +102,7 @@ const DATA := {
         "title": "Past midnight",
         "images": ["res://Images/flashbacks/late.png"],
         "lines": [
-            ["", "The front door opens"],
+            ["", "The front door opens", CUES, 0.0, 1.4],
             ["Christina", "Maddy? It's past midnight."],
             ["Madeline", "Mom, I told you I'd be late. Jake's band was playing.", LATE_MADELINE, 6.85, 10.5],
             ["Richard", "Your phone died again?", LATE_RICHARD, 5.3, 6.9],
@@ -104,12 +118,12 @@ const DATA := {
         "images": ["res://Images/flashbacks/police.png"],
         "art_note": "An officer with a notepad at the kitchen table; Madeline storming out",
         "lines": [
-            ["", "Police radio chatter in the background"],
+            ["", "Police radio chatter in the background", RADIO, 0.0, 3.4],
             ["Officer", "We're following every lead we have. But sir, you have to work with us."],
             ["Madeline", "This is so fucked!", POLICE_MADELINE, 3.05, 4.75],
             ["Richard", "Maddy...", POLICE_RICHARD, 5.55, 6.45],
             ["Madeline", "No, don't. Just... don't.", POLICE_MADELINE, 6.85, 9.2],
-            ["", "Madeline's footsteps stomp away"],
+            ["", "Madeline's footsteps stomp away", CUES, 8.0, 11.0],
             ["Officer", "Sir, when you're ready..."],
             ["Richard", "Yeah, go ahead.", POLICE_RICHARD, 13.35, 15.4],
         ],
@@ -119,14 +133,14 @@ const DATA := {
         "images": ["res://Images/flashbacks/drunk.png"],
         "art_note": "Richard slumped in an armchair with a bottle; teenage Madeline on the stairs",
         "lines": [
-            ["", "A door creaks open"],
+            ["", "A door creaks open", CUES, 20.3, 21.3],
             ["Richard", "Oh... you're home.", DRUNK_RICHARD, 1.95, 3.8],
             ["Madeline", "Christ, Dad. You're wasted.", DRUNK_MADELINE, 0.8, 3.25],
             ["Richard", "No...", DRUNK_RICHARD, 7.2, 8.2],
             ["Madeline", "It's a Tuesday night.", DRUNK_MADELINE, 5.1, 6.8],
             ["Richard", "Don't lecture me. I'm still your father.", DRUNK_RICHARD, 11.05, 13.4],
             ["Madeline", "Then act like it.", DRUNK_MADELINE, 10.15, 11.3],
-            ["", "Hurried footsteps on the stairs"],
+            ["", "Footsteps on the stairs", CUES, 8.0, 11.0],
         ],
     },
     "G": {

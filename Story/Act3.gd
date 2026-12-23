@@ -66,7 +66,7 @@ func rage() -> void:
     d.objective("")
     d.player.frozen = true
     # Clear of where the cabinet ends up, and watching it
-    d.step_and_look(Locations.UPSTAIRS_BATHROOM, Locations.BATHROOM_BARRICADE + Vector3.UP * 1.35, 0.7)
+    d.step_and_look(Locations.UPSTAIRS_BATHROOM, Locations.BATHROOM_BARRICADE + Vector3.UP * 1.05, 0.7)
     await push_cabinet(Locations.BATHROOM_BARRICADE, -90.0)
     d.player.frozen = false
     # It knocks, then it pounds, then nothing, then once more
@@ -172,7 +172,7 @@ func attic() -> void:
     var fade := d.player.gui.create_tween()
     fade.tween_property(d.player.gui.fade_rect, "color:a", 0.0, 1.0)
     d.objective("")
-    await d.say("Richard", "Oh, fuck.", "res://Audio/Voice/Richard/scared/oh_fuck.mp3")
+    await d.say("Richard", "Oh, fuck.", "res://Audio/Voice/Richard/scared/oh_fuck.mp3", 7.0)
     await d.wait_for_trigger(madeline_trigger)
     # Every flame goes out. She is a shape against the window.
     var attic: Node3D = madeline_trigger.get_parent()
@@ -193,6 +193,8 @@ func escape() -> void:
     d.place(madeline, Locations.UPSTAIRS_HALL + Vector3(0.0, 0.0, -2.1))
     d.door("FrontDoor").unlock()
     d.door("FrontDoor").set_open(true)
+    # Nobody wants to shut it now
+    d.door("FrontDoor").blocked = true
     # The fenced backyard is a dead end
     d.door("GlassWindowDoor").set_open(false)
     d.door("GlassWindowDoor").lock()
@@ -243,11 +245,12 @@ func ending() -> void:
     d.player.frozen = true
     # Black, so the house doesn't come back for a moment after the last picture
     await d.player.gui.fade_to_black(0.6).finished
+    AudioManager.ambience_player.stop()
     await d.flashback("ENDING")
     d.player.gui.fade_to_black(0.1, "The Haunting on Burgundy Street")
     await d.wait(4.0)
     GameStateTracker.clear_save()
-    AudioManager.ambience_player.stop()
+    d.fade_out_music()
     # If the game was resumed at this beat, the fade from loading may still be running
     while Main.transition_node.mouse_screen.visible:
         await d.wait(0.2)

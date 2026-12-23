@@ -226,6 +226,7 @@ func pickup_item(item: InventoryItem):
     gui.generate_feedback("Picked up " + name_in_a_sentence(item))
     # Getting items back at a checkpoint isn't the first time he sees them
     if Main.game.director.current_beat != "":
+        Main.game.director.play_stream(SynthSounds.clatter(), -12.0)
         if item.lookup_name == "camera":
             gui.show_hint("flash", "[F] or [Right mouse] Camera flash")
         gui.show_hint("inventory", "[I] Look at what you're carrying")

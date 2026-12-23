@@ -182,6 +182,7 @@ func play_line(line: Array) -> void:
     var duration: float = max(MIN_LINE_TIME, text.length() * SECONDS_PER_CHAR)
     if line.size() >= 5 and ResourceLoader.exists(line[2]):
         voice.stream = load(line[2])
+        voice.volume_db = Flashbacks.VOLUME.get(line[2], 0.0)
         var from: float = line[3]
         duration = float(line[4]) - from
         voice.play(from)
@@ -192,6 +193,7 @@ func play_line(line: Array) -> void:
 func play_track(data: Dictionary) -> void:
     skip_line = false
     voice.stream = load(data.track)
+    voice.volume_db = Flashbacks.VOLUME.get(data.track, 0.0)
     voice.play()
     var subs: Array = data.get("subs", [])
     var image_times: Dictionary = data.get("image_times", {}).duplicate()

@@ -17,7 +17,11 @@ func _ready():
     add_slider("Volume", 0.0, 1.0, Settings.master_volume,
         func(v):
             Settings.master_volume = v
-            Settings.apply())
+            Settings.apply()
+            # The game is silent while it's paused, so there would be nothing to go by
+            var example: AudioStreamPlayer = AudioManager.get_node("MiscSFX/DoorUnlocked")
+            if not example.playing:
+                example.play())
     add_slider("Brightness", 0.5, 2.5, Settings.brightness,
         func(v):
             Settings.brightness = v

@@ -12,6 +12,7 @@ uniform float width = 6.4;
 uniform vec3 paint : source_color = vec3(0.62, 0.6, 0.52);
 uniform float wetness : hint_range(0.0, 1.0) = 0.6;
 uniform float bumps : hint_range(0.0, 3.0) = 1.0;
+uniform vec3 water_shine : source_color = vec3(0.13, 0.16, 0.24);
 
 varying vec2 place;
 
@@ -64,7 +65,9 @@ void fragment() {
 	albedo *= mix(1.0, 0.5, clamp(wet, 0.0, 1.0));
 
 	ALBEDO = clamp(albedo, 0.0, 1.0);
-	ROUGHNESS = mix(clamp(texture(orm_texture, uv).g * mix(1.0, 0.55, wet), 0.2, 1.0), 0.05, water);
+	ROUGHNESS = mix(clamp(texture(orm_texture, uv).g * mix(1.0, 0.55, wet), 0.2, 1.0), 0.12, water);
+	// There is no sky to mirror, so the water gets some of its colour, most of it far away
+	EMISSION = water_shine * water * mix(0.03, 1.0, pow(1.0 - clamp(dot(normalize(NORMAL), VIEW), 0.0, 1.0), 4.0));
 	SPECULAR = 0.5;
 	bump *= 1.0 - water;
 	NORMAL = normalize((VIEW_MATRIX * vec4(normalize(vec3(bump.x, 1.0, bump.y)), 0.0)).xyz);

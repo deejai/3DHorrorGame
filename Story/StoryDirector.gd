@@ -49,7 +49,7 @@ func _ready():
 
     heartbeat = AudioStreamPlayer.new()
     heartbeat.stream = SynthSounds.heartbeat()
-    heartbeat.volume_db = -4.0
+    heartbeat.volume_db = -5.0
     add_child(heartbeat)
 
 func all_beats() -> Array:
@@ -73,6 +73,8 @@ func start():
         resume_id = ""
     var resuming := resume_id != ""
     var reached := not resuming
+    # Whatever was playing where the last game stopped
+    AudioManager.ambience_player.set_mode(AmbiencePlayer.Mode.MIN)
     for beat in all_beats():
         if not reached and beat.id == resume_id:
             reached = true
@@ -80,6 +82,8 @@ func start():
             if start_at:
                 # Locations are on the floor; the player's centre is 0.8 m above his feet
                 player.teleport(start_at[0] + Vector3.UP * 0.8, start_at[1])
+                if start_at[0].y > 2.0:
+                    AudioManager.ambience_player.set_mode(AmbiencePlayer.Mode.WITH_BASS)
         if not reached:
             if Main.debug or OS.has_feature("headless"):
                 printerr("[story] restore: ", beat.id)
@@ -119,7 +123,7 @@ func fail():
     objective("")
     player.gui.show_subtitle("", 0.0)
     await face_the_demon()
-    play_sound("res://Audio/Voice/Richard/scared/agony.mp3")
+    play_sound("res://Audio/Voice/Richard/scared/agony.mp3", 6.0)
     await player.gui.fade_to_black(0.12).finished
     await wait(0.9)
     player.gui.fade_to_black(0.1, "You were caught")
@@ -260,9 +264,16 @@ func play_music(path: String, volume_db: float = -10.0):
     add_child(music)
     music.play()
 
+const MUSIC_FADE_SPEED: float = 9.0
+
+func fade_out_music():
+    while is_instance_valid(music) and music.volume_db > -70.0:
+        await wait(0.001)
+        music.volume_db -= MUSIC_FADE_SPEED * get_process_delta_time()
+
 # Plays part of a recording and waits for it to finish
-func play_clip(path: String, from: float, to: float):
-    var sound: AudioStreamPlayer = play_sound(path)
+func play_clip(path: String, from: float, to: float, volume_db: float = 0.0):
+    var sound: AudioStreamPlayer = play_sound(path, volume_db)
     sound.seek(from)
     await wait(to - from)
     if is_instance_valid(sound):

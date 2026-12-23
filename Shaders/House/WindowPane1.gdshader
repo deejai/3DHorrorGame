@@ -29,7 +29,6 @@ void fragment() {
 	ALPHA = min(0.95, alpha + (1.0 - alpha) * mix(dist_alpha, fresnel, 0.5 + 0.5 * fresnel - 0.5 * dist_alpha) * (1.0 - noise_value));
 }
 
-// Only the dirt on it catches the light of a lamp, and faintly. Lit like a wall, it looked like a painted board.
+// Lamps don't light it. Lit like a wall, it looked like a painted board.
 void light() {
-	DIFFUSE_LIGHT += clamp(dot(NORMAL, LIGHT), 0.0, 1.0) * ATTENUATION * LIGHT_COLOR * 0.05;
 }

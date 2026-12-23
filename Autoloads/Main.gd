@@ -14,6 +14,8 @@ func _ready():
     get_window().title = "The Haunting on Burgundy Street"
     debug = debug and OS.is_debug_build()
     Settings.load_and_apply()
+    # The biggest scares play several loud sounds at once
+    AudioServer.add_bus_effect(0, AudioEffectHardLimiter.new())
 
 
 func _process(delta):
