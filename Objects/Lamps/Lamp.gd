@@ -12,7 +12,10 @@ enum Flicker {STEADY, CANDLE, FAILING, TELEVISION}
 @export var glowing_parts: Array[MeshInstance3D]
 
 @onready var full_energy: float = light.light_energy
+@onready var full_reach: float = light.distance_fade_begin
 
+# On weak graphics only the lamps close by are lit
+const SHORT_REACH: float = 5.5
 const DEMON_DISTANCE: float = 7.0
 const FALTER_TIME: float = 0.06
 const SWING_SPEED: float = 1.3
@@ -34,6 +37,7 @@ func _ready():
 
 func apply_graphics():
     light.shadow_enabled = Settings.detailed_light
+    light.distance_fade_begin = full_reach if Settings.detailed_light else min(full_reach, SHORT_REACH)
 
 func _process(delta):
     time_elapsed += delta

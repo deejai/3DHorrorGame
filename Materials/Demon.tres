@@ -1,0 +1,13 @@
+[gd_resource type="ShaderMaterial" load_steps=5 format=3]
+
+[ext_resource type="Shader" path="res://Shaders/Demon.gdshader" id="1"]
+[ext_resource type="Texture2D" path="res://Textures/Demon/demon_albedo.png" id="2"]
+[ext_resource type="Texture2D" path="res://Textures/Demon/demon_normal.jpg" id="3"]
+[ext_resource type="Texture2D" path="res://Textures/House/stains.jpg" id="4"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1")
+shader_parameter/albedo_texture = ExtResource("2")
+shader_parameter/normal_texture = ExtResource("3")
+shader_parameter/stains = ExtResource("4")

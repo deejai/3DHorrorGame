@@ -13,6 +13,14 @@ class_name Moon
 @onready var moon_color: Color = light_color
 @onready var environment: Environment = get_world_3d().environment
 
+# On weak graphics the moon casts no shadows, and then it would shine straight through the walls.
+# So it only lights what is outside: these parts of the house, on a layer of their own. (The "Fridge" is the air conditioner.)
+const EVERYTHING: int = 0xFFFFF
+const OUTDOORS: int = 1 << 10
+const OUTDOOR_PARTS: Array[String] = ["Yard", "FenceNodes", "Playgroundequipment", "Fridge", "Gardenhoe", "Gardenhosemounted",
+    "Trashcan", "Sewagehole", "Box wood 1", "FrontDoor", "GlassWindowDoor",
+    "HouseSkeleton/horror_single_family_home_v3_gutted/house_outer_walls_outside", "HouseSkeleton/horror_single_family_home_v3_gutted/Roof"]
+
 const FLASH_TIME: float = 0.75
 const FLASH_COLOR: Color = Color(0.82, 0.88, 1.0)
 const SKY_BRIGHTNESS: float = 3.5
@@ -23,7 +31,28 @@ var thunder_cd: float = -1.0
 func _ready():
     lightning_cd = randf_range(min_wait, max_wait) * 0.6
     thunder.stream = SynthSounds.thunder()
+    mark_outdoors()
+    apply_graphics()
     show_flash(0.0)
+
+func apply_graphics():
+    shadow_enabled = Settings.detailed_light
+    light_cull_mask = EVERYTHING if Settings.detailed_light else OUTDOORS
+
+func mark_outdoors():
+    var house: Node = get_node("../../NavigationRegion3D/House")
+    for part in OUTDOOR_PARTS:
+        if not house.has_node(part):
+            printerr("Moon: no such part of the house: ", part)
+            continue
+        var node: Node = house.get_node(part)
+        if node is GeometryInstance3D:
+            node.layers |= OUTDOORS
+        for mesh in node.find_children("*", "GeometryInstance3D", true, false):
+            mesh.layers |= OUTDOORS
+    for board in house.get_node("Trim").get_children():
+        if board.name.begins_with("Outside"):
+            board.layers |= OUTDOORS
 
 func _process(delta):
     lightning_cd = max(0.0, lightning_cd - delta)
