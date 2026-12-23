@@ -66,6 +66,7 @@ func _ready():
     street_lamp()
     var lamp = load("res://Objects/Lamps/StreetLamp.tscn").instantiate(); lamp.position = Vector3(POLES[0], 0, POLE_Z); own(lamp, "Scenery/Street")
     mist()
+    car()
     var p = PackedScene.new(); p.pack(yard); var file = "res://Objects/House/Yard.tscn"; print("Yard.tscn ", ResourceSaver.save(p, file))
     var text = FileAccess.get_file_as_string(file); if not "uid=\"uid://bo50qe0bn4mp5\"" in text.left(200): FileAccess.open(file, FileAccess.WRITE).store_string(text.replace(" format=3]\n", " format=3 uid=\"uid://bo50qe0bn4mp5\"]\n"))      # House.tscn finds the yard by this number
     get_tree().quit()
@@ -456,3 +457,93 @@ func street_lamp():
 func mist():
     for f in [["StreetMist", Vector3(0, 0.6, 20.0), Vector3(48, 2.6, 18.5)], ["YardMist", Vector3(0, 0.3, 8.0), Vector3(17.8, 1.4, 5.4)], ["BackMist", Vector3(0, 0.6, -15.0), Vector3(40, 2.4, 18.6)]]:
         var v = FogVolume.new(); v.name = f[0]; v.position = f[1]; v.size = f[2]; v.shape = RenderingServer.FOG_VOLUME_SHAPE_BOX; v.material = load(MAT + "Mist.tres"); own(v, "Scenery/Mist")
+
+# ---- Richard's car: the old sedan from the last picture of the story, parked at the kerb beside the gate ----
+# Its front is at +x here; it's turned round when it's put on the street. Heights are above the road.
+const CAR_AT = Vector3(4.15, -0.114, 18.62)
+const ROAD_SLOPE = 1.64       # degrees, up to the middle of the road
+const WHEELS = [1.4, -1.34]
+const WHEEL = 0.31
+func along(x, table):       # reads a height or width from a table of [x, value]
+    for k in table.size() - 1:
+        if x <= table[k + 1][0]: return lerpf(table[k][1], table[k + 1][1], clampf((x - table[k][0]) / (table[k + 1][0] - table[k][0]), 0.0, 1.0))
+    return table[-1][1]
+func strip(s, one: Array, two: Array, out: Vector3):       # a band between two lines, smooth along its length, seen from the side that out points to
+    var flat = []
+    for k in one.size() - 1:
+        var n = (one[k + 1] - one[k]).cross(two[k] - one[k]) + (two[k + 1] - two[k]).cross(two[k + 1] - one[k + 1]); n = n.normalized(); flat.append(n if n.dot(out) >= 0.0 else -n)
+    var first = s.v.size()
+    for k in one.size():
+        var n = (flat[max(k - 1, 0)] + flat[min(k, flat.size() - 1)]).normalized(); s.corner(one[k], n, Vector2(one[k].x, one[k].y)); s.corner(two[k], n, Vector2(two[k].x, two[k].y + 0.3))
+    for k in one.size() - 1:
+        var q = first + k * 2; var turned = (one[k + 1] - one[k]).cross(two[k] - one[k]).dot(out) > 0.0
+        s.i.append_array(PackedInt32Array([q, q + 1, q + 2, q + 1, q + 3, q + 2] if turned else [q, q + 2, q + 1, q + 1, q + 2, q + 3]))
+func on_face(f, a, b, lift, out): return f[0].lerp(f[1], a).lerp(f[3].lerp(f[2], a), b) + out * lift       # a place on a slanted side of the cabin
+func disc(s, at, size, side, bulge):
+    for k in 24:
+        var a = TAU * k / 24.0; var b = TAU * (k + 1) / 24.0; var p = at + Vector3(cos(a), sin(a), 0) * size; var q = at + Vector3(cos(b), sin(b), 0) * size; var m = at + Vector3(0, 0, side * bulge)
+        if side > 0: s.tri(m, q, p)
+        else: s.tri(m, p, q)
+func bar(s, x, y, z, size): s.block(Transform3D(Basis.IDENTITY, Vector3(x, y, z)), size)
+
+func car():
+    var paint = Soup.new(); var glass = Soup.new(); var black = Soup.new(); var metal = Soup.new(); var lamp = Soup.new(); var red = Soup.new(); var plate = Soup.new()
+    var wide = [[-2.3, 0.7], [-2.22, 0.79], [-1.9, 0.83], [0.9, 0.84], [1.9, 0.82], [2.18, 0.78], [2.28, 0.7]]
+    var top = [[-2.3, 0.86], [-2.24, 0.92], [-1.5, 0.95], [-1.3, 0.94], [0.8, 0.93], [1.0, 0.93], [2.1, 0.83], [2.28, 0.78]]
+    var xs = []; var x = -2.3
+    while x < 2.281: xs.append(x); x += 0.0458
+    # The side of the body from the sill up, then the bonnet and the boot. The lower lines rise over the wheels.
+    for side in [-1.0, 1.0]:
+        var lines_up = [[], [], [], [], [], []]
+        for at in xs:
+            var w = along(at, wide); var t = along(at, top); var low = 0.21 if abs(at) < 2.0 else 0.3
+            for wheel in WHEELS:
+                if abs(at - wheel) < 0.385: low = max(low, WHEEL + sqrt(0.385 * 0.385 - (at - wheel) * (at - wheel)))
+            var k = 0
+            for q in [[w - 0.05, 0.2], [w, 0.3], [w + 0.012, t - 0.22], [w - 0.012, t - 0.05], [w - 0.05, t], [0.0, t + 0.03]]: lines_up[k].append(Vector3(at, max(q[1], min(low, t - 0.1) if k < 4 else 0.0), q[0] * side)); k += 1
+        for k in 5: strip(paint, lines_up[k], lines_up[k + 1], Vector3(0, 0.05 if k < 4 else 1.0, side if k < 4 else 0.0))
+        for end in [0, -1]:
+            for k in 5: var a = lines_up[k][end]; var b = lines_up[k + 1][end]; strip(paint, [a, Vector3(a.x, a.y, 0)], [b, Vector3(b.x, b.y, 0)], Vector3(-1 if end == 0 else 1, 0, 0))
+        # Gaps of the doors, the rubber strip, handles, mirror
+        for gap in [0.72, -0.3, -1.12]: bar(black, gap, 0.6, 0.845 * side, Vector3(0.012, 0.6 if gap > -1.0 else 0.4, 0.012))
+        bar(black, -0.0, 0.5, 0.85 * side, Vector3(2.0, 0.05, 0.022)); bar(metal, 0.0, 0.533, 0.85 * side, Vector3(2.0, 0.012, 0.024))
+        for handle in [-0.17, -0.98]: bar(metal, handle, 0.8, 0.852 * side, Vector3(0.15, 0.028, 0.03))
+        bar(black, 0.6, 1.0, 0.86 * side, Vector3(0.09, 0.11, 0.17))
+        for wheel in WHEELS:
+            var middle = Vector3(wheel, WHEEL, 0.7 * side); var round = []; var sizes = []
+            for q in [[-0.1, 0.27], [-0.085, 0.3], [-0.05, WHEEL], [0.05, WHEEL], [0.085, 0.3], [0.1, 0.27]]: round.append(middle + Vector3(0, 0, q[0] * side)); sizes.append(q[1])
+            black.tube(round, sizes, 28); disc(black, middle + Vector3(0, 0, 0.1 * side), 0.27, side, -0.012); disc(metal, middle + Vector3(0, 0, 0.098 * side), 0.185, side, 0.022)
+            for k in 8: var a = TAU * k / 8.0; black.block(Transform3D(Basis(Vector3(0, 0, 1), a), middle + Vector3(cos(a) * 0.125, sin(a) * 0.125, 0.112 * side)), Vector3(0.05, 0.022, 0.012))
+        bar(lamp, 2.283, 0.655, 0.53 * side, Vector3(0.03, 0.14, 0.3)); bar(metal, 2.27, 0.655, 0.53 * side, Vector3(0.03, 0.17, 0.33))
+        bar(red, -2.3, 0.69, 0.51 * side, Vector3(0.03, 0.15, 0.34)); bar(black, -2.29, 0.69, 0.51 * side, Vector3(0.03, 0.18, 0.37))
+    # Under the body it's dark, and the road beneath it too, even when there are no shadows
+    bar(black, 0.0, 0.46, 0.0, Vector3(4.3, 0.5, 1.16))
+    var shade = Soup.new(); var dark = Color(0, 0, 0, 0.8); var clear = Color(0, 0, 0, 0); var xx = [-2.75, -2.05, 2.05, 2.75]; var zz = [-1.2, -0.65, 0.65, 1.2]
+    for j in 3:
+        for k in 3:
+            var at = []; var tones = []
+            for q in [[j, k], [j + 1, k], [j + 1, k + 1], [j, k + 1]]: at.append(Vector3(xx[q[0]], 0.02, zz[q[1]])); tones.append(dark if q[0] in [1, 2] and q[1] in [1, 2] else clear)
+            shade.quad(at[0], at[1], at[2], at[3], Vector3.UP, [Vector2.ZERO, Vector2.RIGHT, Vector2.ONE, Vector2.DOWN], tones)
+    # Bumpers, grille, number plates
+    for end in [[2.33, 1], [-2.35, -1]]:
+        bar(black, end[0], 0.43, 0, Vector3(0.13, 0.15, 1.62)); bar(metal, end[0] + 0.062 * end[1], 0.455, 0, Vector3(0.02, 0.035, 1.6))
+        for side in [-1, 1]: bar(black, end[0] - 0.16 * end[1], 0.43, 0.8 * side, Vector3(0.36, 0.13, 0.06))
+        bar(plate, end[0] + (0.07 if end[1] > 0 else -0.012) * end[1], 0.41 if end[1] > 0 else 0.68, 0, Vector3(0.02, 0.15, 0.3))
+    bar(black, 2.275, 0.655, 0, Vector3(0.03, 0.17, 0.72))
+    for k in 5: bar(metal, 2.293, 0.595 + k * 0.03, 0, Vector3(0.008, 0.008, 0.7))
+    # The cabin: four slanted sides and a roof, with the windows laid on them
+    var b = [Vector3(0.86, 0.93, 0.76), Vector3(-1.5, 0.945, 0.76), Vector3(-0.98, 1.36, 0.585), Vector3(0.12, 1.36, 0.585)]; var flip = Vector3(1, 1, -1)
+    var faces = [[b, Vector3(0, 0.3, 1), [[0.13, 0.46], [0.5, 0.86]]], [[b[1] * flip, b[0] * flip, b[3] * flip, b[2] * flip], Vector3(0, 0.3, -1), [[0.14, 0.5], [0.54, 0.87]]],
+        [[b[0] * flip, b[0], b[3], b[3] * flip], Vector3(1, 0.6, 0), [[0.05, 0.95]]], [[b[1], b[1] * flip, b[2] * flip, b[2]], Vector3(-1, 0.6, 0), [[0.07, 0.93]]]]
+    for f in faces:
+        var out = (f[0][1] - f[0][0]).cross(f[0][3] - f[0][0]).normalized(); out = out if out.dot(f[1]) > 0 else -out
+        strip(paint, [f[0][0], f[0][1]], [f[0][3], f[0][2]], out)
+        for w in f[2]:
+            for layer in [[black, 0.0, 0.003], [glass, 0.012, 0.007]]:
+                var q = [on_face(f[0], w[0] + layer[1], 0.05 + layer[1] * 2, layer[2], out), on_face(f[0], w[1] - layer[1], 0.05 + layer[1] * 2, layer[2], out), on_face(f[0], w[1] - layer[1], 0.9 - layer[1] * 2, layer[2], out), on_face(f[0], w[0] + layer[1], 0.9 - layer[1] * 2, layer[2], out)]
+                strip(layer[0], [q[0], q[1]], [q[3], q[2]], out)
+    for side in [-1.0, 1.0]:
+        var edge = []; var inner = []; var ridge = []
+        for q in [[-0.98, 1.36], [-0.8, 1.375], [-0.4, 1.383], [-0.1, 1.38], [0.12, 1.36]]: edge.append(Vector3(q[0], 1.36, 0.585 * side)); inner.append(Vector3(q[0], q[1], 0.52 * side)); ridge.append(Vector3(q[0], q[1] + 0.012, 0))
+        strip(paint, edge, inner, Vector3(0, 1, 0.3 * side)); strip(paint, inner, ridge, Vector3.UP)
+    put("Car", save("Car", [[paint, "CarPaint"], [glass, "CarGlass"], [black, "CarRubber"], [metal, "Galvanised"], [lamp, "CarLamp"], [red, "CarRedLamp"], [plate, "OldWhitePaint"], [shade, "CarShade"]]), "Scenery/Street", Transform3D(Basis(Vector3.RIGHT, deg_to_rad(-ROAD_SLOPE)) * Basis(Vector3.UP, PI - 0.02), CAR_AT))

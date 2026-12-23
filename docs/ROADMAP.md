@@ -20,7 +20,7 @@ Size: **S** ≈ under a day, **M** ≈ a few days, **L** ≈ a week or more (par
 
 **2026-12-22, second round:** a careless-player bot (`tests/WanderingPlaythrough.tscn`) and another review found nine more, now fixed: fences without collision, the mirror scare appearing behind the player, a hiding prompt that vanished up close, the crib disappearing, pausing making the demon give up, found photos not saved.
 
-**2026-12-23, third round of the critics:** Madeline can be seen at the start of the escape (Richard has pushed the attic ladder up), the front door no longer cuts through the demon, flashing her early in the escape counts, and orders disappear once they are carried out. The broken mirror and the yard's shards look like glass. Still missing: a car on the street, though he drives here and they drive away.
+**2026-12-23, third round of the critics:** Madeline can be seen at the start of the escape (Richard has pushed the attic ladder up), the front door no longer cuts through the demon, flashing her early in the escape counts, and orders disappear once they are carried out. The broken mirror and the yard's shards look like glass. Richard's car from the last picture is parked at the gate (`car()` in `makeyard.gd`).
 
 ## Critical path
 
