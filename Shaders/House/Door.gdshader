@@ -1,4 +1,5 @@
 shader_type spatial;
+render_mode cull_disabled; // the leaf is a single sheet in places
 // A door leaf with four sunk panels, drawn on the flat slab of the model. Everything is measured on the
 // door itself, so it moves with the door.
 
@@ -37,7 +38,7 @@ void vertex() {
 }
 
 void fragment() {
-    vec3 n = normalize(flat_normal);
+    vec3 n = normalize(flat_normal) * (FRONT_FACING ? 1.0 : -1.0);
     vec3 wide = vec3(across.x, 0.0, across.y);
     vec2 p = vec2(dot(spot, wide), spot.y);
     bool face = abs(dot(n, wide)) < 0.5 && abs(n.y) < 0.5;

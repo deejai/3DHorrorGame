@@ -94,6 +94,7 @@ Placeholders: anything without real art is built by `UtilityScripts/Placeholder.
 - `Objects/StoryProps/`: the props the story spawns. `Objects/Attic/`: the attic. All but `AtticLadder.tscn` were first built by the scripts in `tools/prop_builders/`; running those again overwrites edits made in the editor.
 - `tools/flashback_art/`: how the flashback pictures are made, with the portraits that keep the six faces the same. Read its README before making or changing one.
 - `Objects/House/Lights.tscn`: the moon and every lamp in the house. `Objects/Lamps/`: the lamps (`Lamp.gd` flickers them, and makes them falter when the demon is near), built by `tools/prop_builders/makelamps.gd`.
+- `Objects/House/Trim.tscn`: window and door casings, skirting, balusters, and the boards that hide the joints of the house model, built by `tools/prop_builders/maketrim.gd`.
 - `Shaders/House/`: `Walls` (one material for every inside wall; it works out which room it faces, see below), `Worn` (floors and ceilings), `Door` (sunk panels on the flat door models). Their settings are in `Materials/House/*.tres`, their scans in `Textures/House/` (made by `tools/house_textures/`, all CC0).
 - `Objects/House/`, `Objects/HouseholdObjects/`: the house and its props. `Objects/InventoryItems/`: `InventoryItem` base class, keys, hatchet.
 - `Triggers/`: `StoryTrigger` (the polaroid; the director spawns one for each photo), the old `Cutscenes/Cutscene.gd`, `TraversalTrigger` (ambience intensity).

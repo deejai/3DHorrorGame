@@ -78,7 +78,7 @@ func porch_light():
     part("Hood", tin(0.085, 0.025, 0.05, 6), iron, Vector3(0, 0.045, 0.14)); part("Glass", tin(0.045, 0.06, 0.12, 6), glow(Color(1.0, 0.6, 0.26), 2.4), Vector3(0, -0.045, 0.14)); part("Bottom", tin(0.03, 0.05, 0.015, 6), iron, Vector3(0, -0.112, 0.14))
     shine(Vector3(0, -0.05, 0.24), Color(1.0, 0.62, 0.3), 1.6, 6.5, 2.0); save("PorchLight")
 
-func television():      # sits just in front of a screen; its size is set where it is placed
-    start("Television", Lamp.Flicker.TELEVISION); var s = ShaderMaterial.new(); s.shader = load("res://Shaders/Static.gdshader"); var q = QuadMesh.new(); q.size = Vector2(0.34, 0.26); part("Screen", q, s, Vector3.ZERO).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+func television():      # sits on the glass of the old TV in the kids' room
+    start("Television", Lamp.Flicker.TELEVISION); var s = ShaderMaterial.new(); s.shader = load("res://Shaders/Static.gdshader"); var q = QuadMesh.new(); q.size = Vector2(0.3, 0.235); part("Screen", q, s, Vector3.ZERO).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
     var l = SpotLight3D.new(); l.name = "Light"; l.position = Vector3(0, 0, -0.02); l.rotation_degrees = Vector3(0, 180, 0); l.light_color = Color(0.62, 0.78, 1.0); l.light_energy = 6.0; l.spot_range = 7.0; l.spot_angle = 68.0; l.spot_attenuation = 1.1; l.spot_angle_attenuation = 0.7; l.light_size = 0.1; l.light_volumetric_fog_energy = 1.5
     l.shadow_enabled = true; l.shadow_bias = 0.04; l.shadow_blur = 2.0; l.distance_fade_enabled = true; l.distance_fade_begin = 14.0; l.distance_fade_shadow = 9.0; l.distance_fade_length = 3.0; own(l); lamp.light = l; save("Television")
