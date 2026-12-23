@@ -98,5 +98,9 @@ DEBUG_next_checkpoint={
 
 [rendering]
 
+lights_and_shadows/positional_shadow/atlas_quadrant_0_subdiv=3
+lights_and_shadows/positional_shadow/atlas_quadrant_1_subdiv=3
+lights_and_shadows/positional_shadow/atlas_quadrant_2_subdiv=3
+lights_and_shadows/positional_shadow/atlas_quadrant_3_subdiv=3
 renderer/rendering_method.mobile="gl_compatibility"
 occlusion_culling/use_occlusion_culling=true

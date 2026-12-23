@@ -1,6 +1,8 @@
 extends Node
 # Builds the lamps of the house out of simple shapes and saves them as small text scenes in Objects/Lamps
 # Run it as a scene (makelamps.tscn), because Lamp.gd needs the autoloads
+# Nothing that swings may cast a shadow: it would make every lamp near it redraw its own shadows all the time.
+# No light gets a light_size either: soft shadows of that kind double the cost.
 const OUT = "res://Objects/Lamps/"
 const SCAN = "res://Textures/House/"
 var lamp: Lamp
@@ -31,8 +33,8 @@ func tin(bottom, top, height, sides = 20, open = false):
     var c = CylinderMesh.new(); c.bottom_radius = bottom; c.top_radius = top; c.height = height; c.radial_segments = sides; c.rings = 1; c.cap_top = not open; c.cap_bottom = not open; return c
 func ball(r, high):
     var s = SphereMesh.new(); s.radius = r; s.height = high; s.radial_segments = 16; s.rings = 8; return s
-func shine(pos, color, energy, reach, fog = 1.0, size = 0.03):
-    var l = OmniLight3D.new(); l.name = "Light"; l.position = pos; l.light_color = color; l.light_energy = energy; l.omni_range = reach; l.omni_attenuation = 1.3; l.light_volumetric_fog_energy = fog; l.light_size = size
+func shine(pos, color, energy, reach, fog = 1.0):
+    var l = OmniLight3D.new(); l.name = "Light"; l.position = pos; l.light_color = color; l.light_energy = energy; l.omni_range = reach; l.omni_attenuation = 1.3; l.light_volumetric_fog_energy = fog
     l.shadow_enabled = true; l.shadow_bias = 0.04; l.shadow_blur = 1.6; l.distance_fade_enabled = true; l.distance_fade_begin = 14.0; l.distance_fade_shadow = 9.0; l.distance_fade_length = 3.0
     own(l); lamp.light = l
 # What gets out of the lampshade: bright cones above and below, and a dim orange glow through the cloth
@@ -64,7 +66,7 @@ func table_lamp():
 
 func hanging_bulb():
     start("HangingBulb", Lamp.Flicker.FAILING); lamp.swing_angle = 5.0      # hangs from its own origin, so it swings from the ceiling
-    var black = plain(Color(0.03, 0.03, 0.03), 0.5); part("Rose", tin(0.03, 0.045, 0.03), black, Vector3(0, -0.015, 0)); part("Cord", tin(0.004, 0.004, 0.5, 6), black, Vector3(0, -0.27, 0)).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+    var black = plain(Color(0.03, 0.03, 0.03), 0.5); part("Rose", tin(0.03, 0.045, 0.03), black, Vector3(0, -0.015, 0)).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; part("Cord", tin(0.004, 0.004, 0.5, 6), black, Vector3(0, -0.27, 0)).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
     part("Socket", tin(0.017, 0.02, 0.06), black, Vector3(0, -0.545, 0)).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; part("Bulb", ball(0.03, 0.078), glow(Color(1.0, 0.7, 0.36), 8.0), Vector3(0, -0.61, 0))
     shine(Vector3(0, -0.62, 0), Color(1.0, 0.75, 0.48), 1.7, 6.5, 0.6); save("HangingBulb")
 
@@ -80,5 +82,5 @@ func porch_light():
 
 func television():      # sits on the glass of the old TV in the kids' room
     start("Television", Lamp.Flicker.TELEVISION); var s = ShaderMaterial.new(); s.shader = load("res://Shaders/Static.gdshader"); var q = QuadMesh.new(); q.size = Vector2(0.3, 0.235); part("Screen", q, s, Vector3.ZERO).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-    var l = SpotLight3D.new(); l.name = "Light"; l.position = Vector3(0, 0, -0.02); l.rotation_degrees = Vector3(0, 180, 0); l.light_color = Color(0.62, 0.78, 1.0); l.light_energy = 6.0; l.spot_range = 7.0; l.spot_angle = 68.0; l.spot_attenuation = 1.1; l.spot_angle_attenuation = 0.7; l.light_size = 0.1; l.light_volumetric_fog_energy = 1.5
+    var l = SpotLight3D.new(); l.name = "Light"; l.position = Vector3(0, 0, -0.02); l.rotation_degrees = Vector3(0, 180, 0); l.light_color = Color(0.62, 0.78, 1.0); l.light_energy = 6.0; l.spot_range = 7.0; l.spot_angle = 68.0; l.spot_attenuation = 1.1; l.spot_angle_attenuation = 0.7; l.light_volumetric_fog_energy = 1.5
     l.shadow_enabled = true; l.shadow_bias = 0.04; l.shadow_blur = 2.0; l.distance_fade_enabled = true; l.distance_fade_begin = 14.0; l.distance_fade_shadow = 9.0; l.distance_fade_length = 3.0; own(l); lamp.light = l; save("Television")
